@@ -33,6 +33,7 @@ String emitHaving(Model model, Imports imports) {
   }
 
   final name = model.name;
+  final type = model.type;
   final having = '${name}Having';
   final implementation = '_\$${name}Having';
   final omitted = '_\$${name}Omitted';
@@ -56,7 +57,7 @@ String emitHaving(Model model, Imports imports) {
       '${parameter.isNamed ? '${parameter.name}: ' : ''}'
           '${parameter.name} is $omitted '
           '? _\$model.${parameter.name} '
-          ': ${parameter.name}${_cast(types[position])},',
+          ': ${parameter.name}${_cast(parameter.type, types[position])},',
   ].join('\n');
 
   final omittedClass = parameters.isEmpty
@@ -69,9 +70,9 @@ class $omitted {
 
   final extensions =
       [
-            ('${name}FixtureHaving', 'FixtureFactory<$name>'),
+            ('${name}FixtureHaving', 'FixtureFactory<$type>'),
             // Also for a Model without JSON: a hand-written JSON Factory may have it.
-            ('${name}JsonFixtureHaving', 'JsonFixtureFactory<$name>'),
+            ('${name}JsonFixtureHaving', 'JsonFixtureFactory<$type>'),
           ]
           .map((extension) {
             final (extensionName, factory) = extension;
@@ -86,14 +87,14 @@ extension $extensionName on $factory {
 
   return '''
 /// The type of `having` on the Factories of [$name].
-abstract class $having<F extends FixtureFactory<$name>> {
+abstract class $having<F extends FixtureFactory<$type>> {
   F call($declared);
 }
 
-class $implementation<F extends FixtureFactory<$name>> implements $having<F> {
+class $implementation<F extends FixtureFactory<$type>> implements $having<F> {
   $implementation(this._redefine);
 
-  final F Function($name Function($name model) change) _redefine;
+  final F Function($type Function($type model) change) _redefine;
 
   @override
   F call($implemented) =>
@@ -126,8 +127,13 @@ bool _hasField(Model model, ModelParameter parameter) {
 }
 
 /// The cast that gives a passed value the type written as [type].
-String _cast(String type) =>
-    type == 'Object?' || type == 'dynamic' ? '' : ' as $type';
+String _cast(DartType type, String code) {
+  final takesAnything =
+      type is DynamicType ||
+      type.isDartCoreObject &&
+          type.nullabilitySuffix == NullabilitySuffix.question;
+  return takesAnything ? '' : ' as $code';
+}
 
 /// [type] as generated code writes it, importing what it names, or `null` when
 /// it cannot be named from another library.
@@ -143,9 +149,9 @@ String? _typeCode(DartType type, Imports imports) {
       for (final argument in arguments) _typeCode(argument, imports),
     ];
     if (codes.contains(null)) return null;
-    if (element.library!.uri.toString() != 'dart:core') imports.add(element);
+    imports.add(element);
     final generics = codes.isEmpty ? '' : '<${codes.join(', ')}>';
-    return '${element.name}$generics$suffix';
+    return '${typeRef(element)}$generics$suffix';
   }
 
   final alias = type.alias;

@@ -1,4 +1,6 @@
 import 'package:data_fixture_dart/data_fixture_dart.dart';
+import 'package:example/models/payment.dart';
+import 'package:example/models/shape.dart';
 import 'package:test/test.dart';
 
 import 'fixtures.fixture.dart';
@@ -72,5 +74,44 @@ void main() {
     expect(user.name, 'Ada');
     expect(json['name'], 'Ada');
     expect(json['isVerified'], isTrue);
+  });
+
+  test('a sealed Model picks a subtype, reproducible from the Seed', () {
+    List<Type> types() => PaymentFixture.factory()
+        .using(Faker(seed: 7))
+        .makeMany(30)
+        .map((payment) => payment.runtimeType)
+        .toList();
+
+    expect(types(), types());
+    expect(types().toSet(), {Cash, Card, Transfer});
+    expect(ElectronicFixture.factory().make(), isA<Electronic>());
+    expect(TransferFixture.factory().having(iban: 'IT1').make().iban, 'IT1');
+  });
+
+  test('a primary constructor takes its annotations', () {
+    final book = BookFixture.factory().having(id: 3).make();
+
+    expect(book.id, 3);
+    expect(book.title, isNotEmpty);
+    expect(book.payment, isA<Payment>());
+  });
+
+  test('a Freezed union has a Factory per case, and JSON', () {
+    final shapes = ShapeFixture.factory().makeMany(30);
+    expect(
+      shapes.map((shape) => shape.id),
+      List.generate(30, (index) => index),
+    );
+    expect(shapes.whereType<Circle>(), isNotEmpty);
+    expect(shapes.whereType<Circle>(), isNot(hasLength(30)));
+
+    final circle = CircleFixture.factory().having(radius: 2).makeJson();
+    expect(circle['radius'], 2);
+
+    final (square, json) = ShapeFixture.square().makeWithJson();
+    expect(json, square.toJson());
+    expect(json['side'], inInclusiveRange(1, 9));
+    expect(ShapeFixture.factory().makeJson(), contains('runtimeType'));
   });
 }

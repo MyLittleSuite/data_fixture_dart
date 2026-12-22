@@ -5,3 +5,4 @@
 * Lists and sets have 3 elements, maps are empty, enums get a constant and nullable fields are filled. `@Fake.count` and `@Fake.nullable` change this.
 * Recursive Models end.
 * `having` sets the fields of the Fixtures of one test.
+* Sealed, `final`, Freezed and primary-constructor Models, and prefixed imports for types with the same name.

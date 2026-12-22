@@ -5,8 +5,9 @@ import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:source_gen/source_gen.dart';
 
-import '../model.dart';
 import '../emit/helpers_emitter.dart';
+import '../imports.dart';
+import '../model.dart';
 import '../model_reader.dart';
 import 'fake_annotation.dart';
 import 'fixture_value.dart';
@@ -136,10 +137,13 @@ FixtureValue _inferred(Model model, ModelParameter parameter, DartType type) {
   if (element is EnumElement) {
     if (!element.isPrivate) {
       return FixtureValue(
-        'faker.pick(${element.name}.values)',
+        'faker.pick(${typeRef(element)}.values)',
         usesFaker: true,
         imports: [element],
-        choices: Choices('${element.name}.values', element.constants.length),
+        choices: Choices(
+          '${typeRef(element)}.values',
+          element.constants.length,
+        ),
       );
     }
     reason = '${element.name} is private';
