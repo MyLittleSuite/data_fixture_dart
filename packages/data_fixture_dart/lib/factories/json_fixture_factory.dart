@@ -2,69 +2,66 @@ part of 'fixture_factory.dart';
 
 /// Creates the Fixtures of one Model, and their JSON.
 ///
-/// Traits that keep JSON are declared in an extension on this type.
+/// The Model and its JSON receive the same Index. Traits that keep JSON are
+/// declared in an extension on this type.
 abstract class JsonFixtureFactory<Model> extends FixtureFactory<Model>
     implements JsonFixtureMaker<Model> {
   /// The default JSON definition.
   JsonFixtureDefinition<Model> jsonDefinition();
 
-  /// Creates a JSON definition.
-  JsonFixtureDefinition<Model> defineJson(
-    JsonFixtureDefinitionBuilder<Model> builder,
-  ) =>
-      JsonFixtureDefinition._(builder);
+  /// Creates a JSON definition, with `defineJson((model) => ...)` or
+  /// `defineJson.indexed((model, index) => ...)`.
+  DefineJson<Model> get defineJson => DefineJson._();
 
+  /// Redefines the Models of this Factory, whose JSON follows, with
+  /// `redefine((model) => ...)`, `redefine.indexed((model, index) => ...)` or
+  /// `redefine.sequence(values, (model, value) => ...)`.
   @override
   JsonRedefine<Model> get redefine => JsonRedefine._(this);
+
+  /// Redefines only the JSON of this Factory, with
+  /// `redefineJson((json) => ...)` or
+  /// `redefineJson.indexed((json, index) => ...)`.
+  RedefineJson<Model> get redefineJson => RedefineJson._(this);
 
   @override
   JsonFixtureFactory<Model> using(Faker faker) =>
       _UsingJsonFixtureFactory(this, faker);
 
   @override
-  List<Map<String, dynamic>> makeJsonArray(int number) {
-    final recipe = jsonDefinition();
-    return _scope.run(
-      (_) => List.generate(
-        number,
-        (index) => recipe._builder(make(), index),
-      ),
-    );
-  }
+  Map<String, dynamic> makeJson() => makeManyJson(1).first;
 
   @override
-  List<Map<String, dynamic>> makeJsonArrayFromMany(List<Model> objects) {
-    final recipe = jsonDefinition();
-    return _scope.run(
-      (_) => objects
-          .map((model) => recipe._builder(model, objects.indexOf(model)))
-          .toList(),
-    );
-  }
+  List<Map<String, dynamic>> makeManyJson(int number) =>
+      makeManyWithJson(number).map((fixture) => fixture.$2).toList();
 
   @override
-  Map<String, dynamic> makeJsonObject() => makeJsonArray(1).first;
+  (Model, Map<String, dynamic>) makeWithJson() => makeManyWithJson(1).first;
 
   @override
-  Map<String, dynamic> makeJsonObjectFromSingle(Model object) =>
-      makeJsonArrayFromMany([object]).first;
-
-  @override
-  List<FixtureTuple<Model>> makeManyWithJsonArray(int number) {
+  List<(Model, Map<String, dynamic>)> makeManyWithJson(int number) {
     final recipe = jsonDefinition();
     return _scope.run((_) {
       final models = makeMany(number);
       return List.generate(
         number,
-        (index) => FixtureTuple(
-          object: models[index],
-          json: recipe._builder(models[index], index),
-        ),
+        (index) => (models[index], recipe._builder(models[index], index)),
       );
     });
   }
 
   @override
-  FixtureTuple<Model> makeSingleWithJsonObject() =>
-      makeManyWithJsonArray(1).first;
+  Map<String, dynamic> makeJsonFrom(Model model) =>
+      makeManyJsonFrom([model]).first;
+
+  @override
+  List<Map<String, dynamic>> makeManyJsonFrom(List<Model> models) {
+    final recipe = jsonDefinition();
+    return _scope.run(
+      (_) => List.generate(
+        models.length,
+        (index) => recipe._builder(models[index], index),
+      ),
+    );
+  }
 }

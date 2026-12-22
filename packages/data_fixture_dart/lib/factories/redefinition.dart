@@ -66,3 +66,29 @@ class JsonRedefine<Model> extends Redefine<Model> {
   ) =>
       indexed(Redefine._inTurn(values, change));
 }
+
+/// A change applied to the JSON of a Model, which receives its Index.
+typedef _JsonChange = Map<String, dynamic> Function(
+    Map<String, dynamic> json, int index);
+
+/// Redefines the JSON of a Factory and leaves its Models as they are.
+///
+/// The change receives a copy of the JSON, which it may edit and return. The
+/// maps and lists nested in it are not copied.
+class RedefineJson<Model> {
+  RedefineJson._(this._source);
+
+  final JsonFixtureFactory<Model> _source;
+
+  /// Changes every JSON.
+  JsonFixtureFactory<Model> call(
+    Map<String, dynamic> Function(Map<String, dynamic> json) change,
+  ) =>
+      indexed((json, _) => change(json));
+
+  /// Changes every JSON, knowing its Index.
+  JsonFixtureFactory<Model> indexed(
+    Map<String, dynamic> Function(Map<String, dynamic> json, int index) change,
+  ) =>
+      _JsonRedefinedFixtureFactory(_source, change);
+}

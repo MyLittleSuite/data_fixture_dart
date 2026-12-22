@@ -78,3 +78,32 @@ class _RedefinedJsonFixtureFactory<Model> extends JsonFixtureFactory<Model>
   @override
   JsonFixtureDefinition<Model> jsonDefinition() => _source.jsonDefinition();
 }
+
+/// A Redefinition of the JSON only: the Models are those of the source, whose
+/// Faker it shares.
+class _JsonRedefinedFixtureFactory<Model> extends JsonFixtureFactory<Model> {
+  _JsonRedefinedFixtureFactory(this._source, this._change);
+
+  final JsonFixtureFactory<Model> _source;
+
+  final _JsonChange _change;
+
+  @override
+  FakerScope get _scope => _source._scope;
+
+  @override
+  FixtureDefinition<Model> definition() => _source.definition();
+
+  @override
+  JsonFixtureDefinition<Model> jsonDefinition() {
+    final source = _source.jsonDefinition();
+    return JsonFixtureDefinition._(
+      // A copy, which the change can edit even if the source gives a constant
+      // or typed map.
+      (model, index) => _change(
+        Map<String, dynamic>.of(source._builder(model, index)),
+        index,
+      ),
+    );
+  }
+}

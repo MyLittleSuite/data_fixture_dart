@@ -28,8 +28,8 @@ class _DogFixtureFactory extends JsonFixtureFactory<Dog> {
 
   @override
   JsonFixtureDefinition<Dog> jsonDefinition() => defineJson(
-        (dog, [int index = 0]) => {
-          "id": index,
+        (dog) => {
+          "id": dog.id,
           "name": dog.name,
           "age": dog.age,
         },

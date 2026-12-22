@@ -1,7 +1,6 @@
 import 'package:dart_faker/dart_faker.dart';
 import 'package:data_fixture_dart/makers/fixture_maker.dart';
 import 'package:data_fixture_dart/makers/json_fixture_maker.dart';
-import 'package:data_fixture_dart/misc/fixture_tuple.dart';
 import 'package:data_fixture_dart/src/faker_scope.dart';
 
 part '../definitions/fixture_definition.dart';

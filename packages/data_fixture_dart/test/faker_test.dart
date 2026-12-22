@@ -11,7 +11,7 @@ void main() {
   // Three levels: a company, its employees and their dogs.
   Map<String, dynamic> graph(int seed) {
     final company = CompanyFixture.factory().using(Faker(seed: seed)).make();
-    return CompanyFixture.factory().makeJsonObjectFromSingle(company);
+    return CompanyFixture.factory().makeJsonFrom(company);
   }
 
   test('the same Seed gives the same graph, Nested factories included', () {
@@ -21,7 +21,7 @@ void main() {
 
   test('the same Seed gives the same JSON', () {
     List<Map<String, dynamic>> json() =>
-        CompanyFixture.factory().using(Faker(seed: 42)).makeJsonArray(2);
+        CompanyFixture.factory().using(Faker(seed: 42)).makeManyJson(2);
 
     expect(json(), equals(json()));
   });
@@ -43,8 +43,8 @@ void main() {
     final nested = _Factory((inherited, _) => fakers..add(inherited));
     final root = _JsonFactory(() => nested.make()).using(faker);
 
-    root.makeJsonObject();
-    root.makeJsonObjectFromSingle(0);
+    root.makeJson();
+    root.makeJsonFrom(0);
 
     expect(fakers, [same(faker), same(faker)]);
   });
@@ -192,7 +192,7 @@ class _JsonFactory extends JsonFixtureFactory<int> {
   FixtureDefinition<int> definition() => define((_) => 0);
 
   @override
-  JsonFixtureDefinition<int> jsonDefinition() => defineJson((value, [_ = 0]) {
+  JsonFixtureDefinition<int> jsonDefinition() => defineJson((value) {
         _onJson();
         return {'value': value};
       });

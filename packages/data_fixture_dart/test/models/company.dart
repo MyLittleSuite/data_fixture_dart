@@ -30,11 +30,11 @@ class _CompanyFixtureFactory extends JsonFixtureFactory<Company> {
 
   @override
   JsonFixtureDefinition<Company> jsonDefinition() => defineJson(
-        (company, [int index = 0]) => {
-          "id": index,
+        (company) => {
+          "id": company.id,
           "name": company.name,
           "employees":
-              PersonFixture.factory().makeJsonArrayFromMany(company.employees),
+              PersonFixture.factory().makeManyJsonFrom(company.employees),
         },
       );
 }

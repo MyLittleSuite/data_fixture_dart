@@ -35,7 +35,7 @@ void main() {
   });
 
   test('make one json object', () {
-    final result = PersonFixture.factory().makeJsonObject();
+    final result = PersonFixture.factory().makeJson();
 
     ["id", "firstName", "lastName", "dogs", "birthday"].forEach((element) {
       expect(result[element], isNotNull);
@@ -45,7 +45,7 @@ void main() {
   test('make one json object with redefinition', () {
     final result = PersonFixture.factory()
         .withFields(firstName: expectedString1, lastName: expectedString2)
-        .makeJsonObject();
+        .makeJson();
 
     expect(result["id"], equals(0));
     expect(result["firstName"], equals(expectedString1));
@@ -56,17 +56,17 @@ void main() {
   test('make one object with associated json object with redefinition', () {
     final result = PersonFixture.factory()
         .withFields(firstName: expectedString2, lastName: expectedString1)
-        .makeSingleWithJsonObject();
+        .makeWithJson();
 
-    expect(result.object.id, equals(0));
-    expect(result.object.firstName, equals(expectedString2));
-    expect(result.object.lastName, equals(expectedString1));
-    expect(result.object.birthday, isNull);
+    expect(result.$1.id, equals(0));
+    expect(result.$1.firstName, equals(expectedString2));
+    expect(result.$1.lastName, equals(expectedString1));
+    expect(result.$1.birthday, isNull);
 
-    expect(result.json["id"], equals(0));
-    expect(result.json["firstName"], equals(expectedString2));
-    expect(result.json["lastName"], equals(expectedString1));
-    expect(result.json["birthday"], isNull);
+    expect(result.$2["id"], equals(0));
+    expect(result.$2["firstName"], equals(expectedString2));
+    expect(result.$2["lastName"], equals(expectedString1));
+    expect(result.$2["birthday"], isNull);
   });
 
   test('make many objects', () {
@@ -95,15 +95,15 @@ void main() {
   });
 
   test('make one object with associated json object', () {
-    final result = DogFixture.factory().makeSingleWithJsonObject();
+    final result = DogFixture.factory().makeWithJson();
 
-    expect(result.json["id"], equals(0));
-    expect(result.json["name"], equals(result.object.name));
-    expect(result.json["age"], equals(result.object.age));
+    expect(result.$2["id"], equals(0));
+    expect(result.$2["name"], equals(result.$1.name));
+    expect(result.$2["age"], equals(result.$1.age));
   });
 
   test('make one json array', () {
-    final results = PersonFixture.factory().makeJsonArray(3);
+    final results = PersonFixture.factory().makeManyJson(3);
 
     expect(results.length, equals(3));
     results.forEach((result) {
@@ -120,7 +120,7 @@ void main() {
           lastName: expectedString2,
           birthday: expectedDate1,
         )
-        .makeJsonArray(3);
+        .makeManyJson(3);
 
     expect(results.length, equals(3));
     expect(results.map((e) => e["id"]).toList(), [0, 1, 2]);
@@ -132,13 +132,13 @@ void main() {
   });
 
   test('make many objects with associated json array', () {
-    final results = DogFixture.factory().old().makeManyWithJsonArray(3);
+    final results = DogFixture.factory().old().makeManyWithJson(3);
 
     expect(results.length, equals(3));
-    expect(results.map((e) => e.json["id"]).toList(), [0, 1, 2]);
+    expect(results.map((e) => e.$2["id"]).toList(), [0, 1, 2]);
     results.forEach((result) {
-      expect(result.json["name"], equals(result.object.name));
-      expect(result.json["age"], equals(result.object.age));
+      expect(result.$2["name"], equals(result.$1.name));
+      expect(result.$2["age"], equals(result.$1.age));
     });
   });
 
@@ -148,26 +148,26 @@ void main() {
             firstName: expectedString1,
             lastName: expectedString2,
             birthday: expectedDate1)
-        .makeManyWithJsonArray(3);
+        .makeManyWithJson(3);
 
     expect(results.length, equals(3));
-    expect(results.map((e) => e.json["id"]).toList(), [0, 1, 2]);
-    expect(results.map((e) => e.object.id).toList(), [0, 1, 2]);
+    expect(results.map((e) => e.$2["id"]).toList(), [0, 1, 2]);
+    expect(results.map((e) => e.$1.id).toList(), [0, 1, 2]);
 
     results.forEach((result) {
-      expect(result.object.firstName, equals(expectedString1));
-      expect(result.object.lastName, equals(expectedString2));
-      expect(result.object.birthday, equals(expectedDate1));
+      expect(result.$1.firstName, equals(expectedString1));
+      expect(result.$1.lastName, equals(expectedString2));
+      expect(result.$1.birthday, equals(expectedDate1));
 
-      expect(result.json["firstName"], equals(expectedString1));
-      expect(result.json["lastName"], equals(expectedString2));
-      expect(result.json["birthday"], equals(expectedDate1.toIso8601String()));
+      expect(result.$2["firstName"], equals(expectedString1));
+      expect(result.$2["lastName"], equals(expectedString2));
+      expect(result.$2["birthday"], equals(expectedDate1.toIso8601String()));
     });
   });
 
   test('make objects from json', () {
     final companies = CompanyFixture.factory().makeMany(3);
-    final results = CompanyFixture.factory().makeJsonArrayFromMany(companies);
+    final results = CompanyFixture.factory().makeManyJsonFrom(companies);
 
     expect(results.length, companies.length);
     expect(companies.map((e) => e.id), results.map((e) => e["id"]));
@@ -189,7 +189,7 @@ void main() {
 
   test('make object from json', () {
     final dog = DogFixture.factory().make();
-    final result = DogFixture.factory().makeJsonObjectFromSingle(dog);
+    final result = DogFixture.factory().makeJsonFrom(dog);
 
     expect(result["name"], equals(dog.name));
     expect(result["age"], equals(dog.age));
@@ -201,10 +201,10 @@ void main() {
 
     expect(dogs.makeMany(1)..add(dogs.make()), hasLength(2));
     expect(dogs.old().makeMany(1)..add(dogs.make()), hasLength(2));
-    expect(dogs.makeJsonArray(1)..add({}), hasLength(2));
-    expect(dogs.makeJsonArrayFromMany(dogs.makeMany(1))..add({}), hasLength(2));
+    expect(dogs.makeManyJson(1)..add({}), hasLength(2));
+    expect(dogs.makeManyJsonFrom(dogs.makeMany(1))..add({}), hasLength(2));
     expect(
-      dogs.makeManyWithJsonArray(1)..add(dogs.makeSingleWithJsonObject()),
+      dogs.makeManyWithJson(1)..add(dogs.makeWithJson()),
       hasLength(2),
     );
   });

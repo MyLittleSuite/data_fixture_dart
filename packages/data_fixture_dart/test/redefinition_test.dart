@@ -96,10 +96,10 @@ void main() {
       (dog, name) => Dog(id: dog.id, name: name, age: dog.age),
     ).using(Faker(seed: 42));
 
-    final results = dogs.makeManyWithJsonArray(2);
+    final results = dogs.makeManyWithJson(2);
 
-    expect(results.map((e) => e.json['name']), ['Rex', 'Fido']);
-    expect(results.map((e) => e.json['age']), [20, 20]);
+    expect(results.map((e) => e.$2['name']), ['Rex', 'Fido']);
+    expect(results.map((e) => e.$2['age']), [20, 20]);
   });
 }
 

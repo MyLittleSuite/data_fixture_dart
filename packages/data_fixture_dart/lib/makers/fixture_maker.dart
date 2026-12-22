@@ -1,8 +1,8 @@
-/// This class define a fixture maker.
+/// Creates Fixtures as Models.
 abstract mixin class FixtureMaker<Model> {
-  /// Create a list of models.
+  /// [number] new Models, in a growable list.
   List<Model> makeMany(int number);
 
-  /// Create a single model.
+  /// A new Model.
   Model make();
 }

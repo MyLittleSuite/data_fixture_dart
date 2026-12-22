@@ -1,23 +1,25 @@
 import 'package:data_fixture_dart/makers/fixture_maker.dart';
-import 'package:data_fixture_dart/misc/fixture_tuple.dart';
 
-/// This class define a JSON fixture maker.
+/// Creates Fixtures as Models and as JSON.
 abstract class JsonFixtureMaker<Model> extends FixtureMaker<Model> {
-  /// Create a JSON Array of models.
-  List<Map<String, dynamic>> makeJsonArray(int number);
+  /// The JSON of a new Model.
+  Map<String, dynamic> makeJson();
 
-  /// Create a JSON Array of a sequence of models.
-  List<Map<String, dynamic>> makeJsonArrayFromMany(List<Model> objects);
+  /// The JSON of [number] new Models, in a growable list.
+  List<Map<String, dynamic>> makeManyJson(int number);
 
-  /// Create an array of both model and its relative JSON Object.
-  List<FixtureTuple<Model>> makeManyWithJsonArray(int number);
+  /// A new Model with its JSON.
+  (Model, Map<String, dynamic>) makeWithJson();
 
-  /// Create a JSON Object.
-  Map<String, dynamic> makeJsonObject();
+  /// [number] new Models, each with its JSON, in a growable list.
+  List<(Model, Map<String, dynamic>)> makeManyWithJson(int number);
 
-  /// Create a JSON Object from a model.
-  Map<String, dynamic> makeJsonObjectFromSingle(Model object);
+  /// The JSON of [model], which already exists: the changes of `redefineJson`
+  /// apply to it, those of `redefine` do not.
+  Map<String, dynamic> makeJsonFrom(Model model);
 
-  /// Create a tuple of model and its relative JSON Object.
-  FixtureTuple<Model> makeSingleWithJsonObject();
+  /// The JSON of [models], which already exist, each with its position in the
+  /// list as Index. The changes of `redefineJson` apply, those of `redefine` do
+  /// not.
+  List<Map<String, dynamic>> makeManyJsonFrom(List<Model> models);
 }

@@ -36,12 +36,12 @@ class _PersonFixtureFactory extends JsonFixtureFactory<Person> {
 
   @override
   JsonFixtureDefinition<Person> jsonDefinition() => defineJson(
-        (person, [int index = 0]) => {
-          "id": index,
+        (person) => {
+          "id": person.id,
           "firstName": person.firstName,
           "lastName": person.lastName,
           "birthday": person.birthday?.toIso8601String(),
-          "dogs": DogFixture.factory().makeJsonArrayFromMany(person.dogs),
+          "dogs": DogFixture.factory().makeManyJsonFrom(person.dogs),
         },
       );
 }

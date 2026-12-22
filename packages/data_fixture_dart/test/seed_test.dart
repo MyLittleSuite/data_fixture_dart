@@ -38,14 +38,14 @@ void main() {
   });
 
   test('a Nested factory in a JSON definition is not reported', () {
-    CompanyFixture.factory().makeSingleWithJsonObject();
-    CompanyFixture.factory().makeJsonArray(2);
+    CompanyFixture.factory().makeWithJson();
+    CompanyFixture.factory().makeManyJson(2);
 
     expect(seeds.map((seen) => seen.$1), [Company, Company]);
   });
 
   test('a Faker passed to using is not reported', () {
-    DogFixture.factory().using(Faker(seed: 42)).makeJsonObject();
+    DogFixture.factory().using(Faker(seed: 42)).makeJson();
     CompanyFixture.factory().using(Faker(seed: 42)).make();
 
     expect(seeds, isEmpty);
@@ -55,7 +55,7 @@ void main() {
     final factory = DogFixture.factory()..make();
 
     factory.redefine((dog) => dog).make();
-    factory.old().makeJsonObject();
+    factory.old().makeJson();
 
     expect(seeds, hasLength(1));
   });
@@ -65,14 +65,14 @@ void main() {
 
     final derived = factory.old().named('Rex');
     derived.make();
-    derived.makeManyWithJsonArray(2);
+    derived.makeManyWithJson(2);
 
     expect(seeds, hasLength(1));
   });
 
   test('the reported Seed, passed to using, gives the same values', () {
     Map<String, dynamic> json(Company company) =>
-        CompanyFixture.factory().makeJsonObjectFromSingle(company);
+        CompanyFixture.factory().makeJsonFrom(company);
 
     final factory = CompanyFixture.factory();
     final first = factory.make();
@@ -103,7 +103,7 @@ void main() {
     final printed = <String>[];
 
     runZoned(
-      () => CompanyFixture.factory().makeSingleWithJsonObject(),
+      () => CompanyFixture.factory().makeWithJson(),
       zoneSpecification: ZoneSpecification(
         print: (_, __, ___, line) => printed.add(line),
       ),
