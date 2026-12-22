@@ -20,18 +20,29 @@ sealed class Declaration {
 
 /// A Model that a constructor builds.
 class Model extends Declaration {
-  const Model({
+  Model({
     required ClassElement element,
     required this.constructor,
-    required this.parameters,
+    required List<ModelParameter> parameters,
     required this.hasJson,
     this.variant,
-  }) : super(element);
+  }) : parameters = [
+         ...parameters.where((parameter) => !parameter.isDiscriminator),
+       ],
+       discriminator = parameters
+           .where((parameter) => parameter.isDiscriminator)
+           .firstOrNull,
+       super(element);
 
   /// The constructor that builds the Model.
   final ConstructorElement constructor;
 
+  /// The parameters that take a value: all but the [discriminator].
   final List<ModelParameter> parameters;
+
+  /// The parameter that names the case of a Freezed union in its JSON. It is
+  /// left to its default.
+  final ModelParameter? discriminator;
 
   /// Whether the Factory has JSON.
   final bool hasJson;
@@ -95,4 +106,7 @@ class ModelParameter {
   DartType get type => element.type;
 
   bool get isNamed => element.isNamed;
+
+  /// Whether Freezed wrote this parameter to tell the cases of a union apart.
+  bool get isDiscriminator => element.isOptionalNamed && name == r'$type';
 }

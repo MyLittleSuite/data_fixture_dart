@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:data_fixture_dart/data_fixture_dart.dart';
+import 'package:example/models/event.dart';
 import 'package:example/models/payment.dart';
 import 'package:example/models/shape.dart';
 import 'package:test/test.dart';
@@ -113,5 +116,34 @@ void main() {
     expect(json, square.toJson());
     expect(json['side'], inInclusiveRange(1, 9));
     expect(ShapeFixture.factory().makeJson(), contains('runtimeType'));
+  });
+
+  test('the JSON of every case of a union is read back', () {
+    /// [model] after its JSON went through a string and `fromJson`.
+    T roundTrip<T>(
+      (T, Map<String, dynamic>) made,
+      T Function(Map<String, dynamic> json) fromJson,
+    ) => fromJson(jsonDecode(jsonEncode(made.$2)) as Map<String, dynamic>);
+
+    for (final made in [
+      CircleFixture.factory().makeWithJson(),
+      CircleFixture.factory().having(radius: 2).makeWithJson(),
+      ShapeFixture.square().makeWithJson(),
+      ...ShapeFixture.factory().makeManyWithJson(20),
+    ]) {
+      expect(roundTrip<Shape>(made, Shape.fromJson), made.$1);
+    }
+
+    for (final made in [
+      ClickFixture.factory().makeWithJson(),
+      ClickFixture.factory().having(x: 1).makeWithJson(),
+      CloseFixture.factory().makeWithJson(),
+      CloseFixture.factory().having().makeWithJson(),
+      EventFixture.scroll().makeWithJson(),
+      ...EventFixture.factory().makeManyWithJson(30),
+    ]) {
+      expect(made.$2, contains('kind'));
+      expect(roundTrip<Event>(made, Event.fromJson), made.$1);
+    }
   });
 }

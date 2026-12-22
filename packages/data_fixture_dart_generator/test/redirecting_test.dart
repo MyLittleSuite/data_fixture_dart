@@ -98,4 +98,44 @@ void main() {
     expect(output, '0 Ada, 1 Ada');
     expect(build.warnings, isEmpty);
   });
+
+  test('the discriminator of a Freezed union is left to its default', () async {
+    // What Freezed writes for a case of a union that has JSON.
+    final build = await _build(r'''
+class Circle {
+  final int radius;
+  final String $type;
+
+  const Circle({required this.radius, String? $type})
+      : $type = $type ?? 'circle';
+}
+''', 'Circle');
+    expect(build.warnings, isEmpty);
+
+    final output = await build.run(r'''
+  final factory = CircleFixture.factory();
+  print(factory.make().$type);
+  print(factory.having(radius: 1).make().$type);
+  final other = factory.redefine((c) => Circle(radius: 2, $type: 'other'));
+  print(other.having(radius: 3).make().$type);
+''', imports: ['model.dart']);
+
+    expect(output, 'circle\ncircle\nother');
+  });
+
+  test('having does not list the discriminator', () async {
+    final build = await _build(r'''
+class Circle {
+  final String $type;
+
+  const Circle({String? $type}) : $type = $type ?? 'circle';
+}
+''', 'Circle');
+
+    final errors = await build.compileErrors(
+      r"  CircleFixture.factory().having($type: 'x');",
+    );
+
+    expect(errors, contains('No named parameter'));
+  });
 }

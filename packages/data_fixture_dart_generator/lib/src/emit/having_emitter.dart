@@ -59,7 +59,13 @@ String emitHaving(Model model, Imports imports) {
           '${parameter.name} is $omitted '
           '? _\$model.${parameter.name} '
           ': ${parameter.name}${_cast(parameter.type, types[position])},',
-  ].join('\n');
+  ];
+  // Kept as it is in the Model.
+  final discriminator = model.discriminator;
+  if (discriminator != null && _hasField(model, discriminator)) {
+    final kept = discriminator.name;
+    arguments.add('$kept: _\$model.$kept,');
+  }
 
   final omittedClass = parameters.isEmpty
       ? ''
@@ -89,7 +95,7 @@ class $implementation<F extends FixtureFactory<$type>> implements $having<F> {
 
   @override
   F call($implemented) =>
-      _redefine((_\$model) => ${model.constructorCall}($arguments));
+      _redefine((_\$model) => ${model.constructorCall}(${arguments.join('\n')}));
 }
 
 $omittedClass

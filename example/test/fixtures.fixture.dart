@@ -10,6 +10,7 @@
 import 'package:data_fixture_dart/data_fixture_dart.dart';
 import 'package:example/models/book.dart';
 import 'package:example/models/dog.dart';
+import 'package:example/models/event.dart';
 import 'package:example/models/owner.dart';
 import 'package:example/models/payment.dart';
 import 'package:example/models/shape.dart';
@@ -89,7 +90,7 @@ extension OwnerFixtureHaving on FixtureFactory<Owner> {
   OwnerHaving<FixtureFactory<Owner>> get having => _$OwnerHaving(redefine.call);
 }
 
-extension OwnerJsonFixtureHaving on JsonFixtureFactory<Owner> {
+extension OwnerFixtureHavingJson on JsonFixtureFactory<Owner> {
   /// A Factory whose Models have the passed values in these fields.
   OwnerHaving<JsonFixtureFactory<Owner>> get having =>
       _$OwnerHaving(redefine.call);
@@ -143,7 +144,7 @@ extension BookFixtureHaving on FixtureFactory<Book> {
   BookHaving<FixtureFactory<Book>> get having => _$BookHaving(redefine.call);
 }
 
-extension BookJsonFixtureHaving on JsonFixtureFactory<Book> {
+extension BookFixtureHavingJson on JsonFixtureFactory<Book> {
   /// A Factory whose Models have the passed values in these fields.
   BookHaving<JsonFixtureFactory<Book>> get having =>
       _$BookHaving(redefine.call);
@@ -176,6 +177,39 @@ class _$Shape$squareFixtureFactory extends JsonFixtureFactory<Shape> {
 
   @override
   JsonFixtureDefinition<Shape> jsonDefinition() =>
+      defineJson((model) => model.toJson());
+}
+
+Event _$createEvent(Faker faker, int index) =>
+    faker.pick(<Event Function(Faker, int)>[
+      _$createClick,
+      _$createClose,
+      _$createEvent$scroll,
+    ])(faker, index);
+
+class _$EventFixtureFactory extends JsonFixtureFactory<Event> {
+  @override
+  FixtureDefinition<Event> definition() => define.indexed(_$createEvent);
+
+  @override
+  JsonFixtureDefinition<Event> jsonDefinition() =>
+      defineJson((model) => model.toJson());
+}
+
+extension EventFixture on Event {
+  static JsonFixtureFactory<Event> factory() => _$EventFixtureFactory();
+  static JsonFixtureFactory<Event> scroll() => _$Event$scrollFixtureFactory();
+}
+
+Event _$createEvent$scroll(Faker faker, int index) =>
+    Event.scroll(offset: faker.integer(min: 0, max: 99));
+
+class _$Event$scrollFixtureFactory extends JsonFixtureFactory<Event> {
+  @override
+  FixtureDefinition<Event> definition() => define.indexed(_$createEvent$scroll);
+
+  @override
+  JsonFixtureDefinition<Event> jsonDefinition() =>
       defineJson((model) => model.toJson());
 }
 
@@ -236,7 +270,7 @@ extension UserFixtureHaving on FixtureFactory<User> {
   UserHaving<FixtureFactory<User>> get having => _$UserHaving(redefine.call);
 }
 
-extension UserJsonFixtureHaving on JsonFixtureFactory<User> {
+extension UserFixtureHavingJson on JsonFixtureFactory<User> {
   /// A Factory whose Models have the passed values in these fields.
   UserHaving<JsonFixtureFactory<User>> get having =>
       _$UserHaving(redefine.call);
@@ -290,7 +324,7 @@ extension DogFixtureHaving on FixtureFactory<Dog> {
   DogHaving<FixtureFactory<Dog>> get having => _$DogHaving(redefine.call);
 }
 
-extension DogJsonFixtureHaving on JsonFixtureFactory<Dog> {
+extension DogFixtureHavingJson on JsonFixtureFactory<Dog> {
   /// A Factory whose Models have the passed values in these fields.
   DogHaving<JsonFixtureFactory<Dog>> get having => _$DogHaving(redefine.call);
 }
@@ -308,11 +342,8 @@ extension PaymentFixture on Payment {
   static FixtureFactory<Payment> factory() => _$PaymentFixtureFactory();
 }
 
-Circle _$createCircle(Faker faker, int index) => Circle(
-  id: index,
-  radius: faker.integer(min: 1, max: 9),
-  $type: faker.lorem.word(),
-);
+Circle _$createCircle(Faker faker, int index) =>
+    Circle(id: index, radius: faker.integer(min: 1, max: 9));
 
 class _$CircleFixtureFactory extends JsonFixtureFactory<Circle> {
   @override
@@ -329,7 +360,7 @@ extension CircleFixture on Circle {
 
 /// The type of `having` on the Factories of [Circle].
 abstract class CircleHaving<F extends FixtureFactory<Circle>> {
-  F call({int id, int radius, String? $type});
+  F call({int id, int radius});
 }
 
 class _$CircleHaving<F extends FixtureFactory<Circle>>
@@ -342,12 +373,11 @@ class _$CircleHaving<F extends FixtureFactory<Circle>>
   F call({
     Object? id = const _$CircleOmitted(),
     Object? radius = const _$CircleOmitted(),
-    Object? $type = const _$CircleOmitted(),
   }) => _redefine(
     (_$model) => Circle(
       id: id is _$CircleOmitted ? _$model.id : id as int,
       radius: radius is _$CircleOmitted ? _$model.radius : radius as int,
-      $type: $type is _$CircleOmitted ? _$model.$type : $type as String?,
+      $type: _$model.$type,
     ),
   );
 }
@@ -362,10 +392,104 @@ extension CircleFixtureHaving on FixtureFactory<Circle> {
       _$CircleHaving(redefine.call);
 }
 
-extension CircleJsonFixtureHaving on JsonFixtureFactory<Circle> {
+extension CircleFixtureHavingJson on JsonFixtureFactory<Circle> {
   /// A Factory whose Models have the passed values in these fields.
   CircleHaving<JsonFixtureFactory<Circle>> get having =>
       _$CircleHaving(redefine.call);
+}
+
+Click _$createClick(Faker faker, int index) =>
+    Click(x: faker.integer(min: 0, max: 99), y: faker.integer(min: 0, max: 99));
+
+class _$ClickFixtureFactory extends JsonFixtureFactory<Click> {
+  @override
+  FixtureDefinition<Click> definition() => define.indexed(_$createClick);
+
+  @override
+  JsonFixtureDefinition<Click> jsonDefinition() =>
+      defineJson((model) => model.toJson());
+}
+
+extension ClickFixture on Click {
+  static JsonFixtureFactory<Click> factory() => _$ClickFixtureFactory();
+}
+
+/// The type of `having` on the Factories of [Click].
+abstract class ClickHaving<F extends FixtureFactory<Click>> {
+  F call({int x, int y});
+}
+
+class _$ClickHaving<F extends FixtureFactory<Click>> implements ClickHaving<F> {
+  _$ClickHaving(this._redefine);
+
+  final F Function(Click Function(Click model) change) _redefine;
+
+  @override
+  F call({
+    Object? x = const _$ClickOmitted(),
+    Object? y = const _$ClickOmitted(),
+  }) => _redefine(
+    (_$model) => Click(
+      x: x is _$ClickOmitted ? _$model.x : x as int,
+      y: y is _$ClickOmitted ? _$model.y : y as int,
+      $type: _$model.$type,
+    ),
+  );
+}
+
+class _$ClickOmitted {
+  const _$ClickOmitted();
+}
+
+extension ClickFixtureHaving on FixtureFactory<Click> {
+  /// A Factory whose Models have the passed values in these fields.
+  ClickHaving<FixtureFactory<Click>> get having => _$ClickHaving(redefine.call);
+}
+
+extension ClickFixtureHavingJson on JsonFixtureFactory<Click> {
+  /// A Factory whose Models have the passed values in these fields.
+  ClickHaving<JsonFixtureFactory<Click>> get having =>
+      _$ClickHaving(redefine.call);
+}
+
+Close _$createClose(Faker faker, int index) => Close();
+
+class _$CloseFixtureFactory extends JsonFixtureFactory<Close> {
+  @override
+  FixtureDefinition<Close> definition() => define.indexed(_$createClose);
+
+  @override
+  JsonFixtureDefinition<Close> jsonDefinition() =>
+      defineJson((model) => model.toJson());
+}
+
+extension CloseFixture on Close {
+  static JsonFixtureFactory<Close> factory() => _$CloseFixtureFactory();
+}
+
+/// The type of `having` on the Factories of [Close].
+abstract class CloseHaving<F extends FixtureFactory<Close>> {
+  F call();
+}
+
+class _$CloseHaving<F extends FixtureFactory<Close>> implements CloseHaving<F> {
+  _$CloseHaving(this._redefine);
+
+  final F Function(Close Function(Close model) change) _redefine;
+
+  @override
+  F call() => _redefine((_$model) => Close($type: _$model.$type));
+}
+
+extension CloseFixtureHaving on FixtureFactory<Close> {
+  /// A Factory whose Models have the passed values in these fields.
+  CloseHaving<FixtureFactory<Close>> get having => _$CloseHaving(redefine.call);
+}
+
+extension CloseFixtureHavingJson on JsonFixtureFactory<Close> {
+  /// A Factory whose Models have the passed values in these fields.
+  CloseHaving<JsonFixtureFactory<Close>> get having =>
+      _$CloseHaving(redefine.call);
 }
 
 Cash _$createCash(Faker faker, int index) =>
@@ -411,7 +535,7 @@ extension CashFixtureHaving on FixtureFactory<Cash> {
   CashHaving<FixtureFactory<Cash>> get having => _$CashHaving(redefine.call);
 }
 
-extension CashJsonFixtureHaving on JsonFixtureFactory<Cash> {
+extension CashFixtureHavingJson on JsonFixtureFactory<Cash> {
   /// A Factory whose Models have the passed values in these fields.
   CashHaving<JsonFixtureFactory<Cash>> get having =>
       _$CashHaving(redefine.call);
@@ -474,7 +598,7 @@ extension CardFixtureHaving on FixtureFactory<Card> {
   CardHaving<FixtureFactory<Card>> get having => _$CardHaving(redefine.call);
 }
 
-extension CardJsonFixtureHaving on JsonFixtureFactory<Card> {
+extension CardFixtureHavingJson on JsonFixtureFactory<Card> {
   /// A Factory whose Models have the passed values in these fields.
   CardHaving<JsonFixtureFactory<Card>> get having =>
       _$CardHaving(redefine.call);
@@ -525,7 +649,7 @@ extension TransferFixtureHaving on FixtureFactory<Transfer> {
       _$TransferHaving(redefine.call);
 }
 
-extension TransferJsonFixtureHaving on JsonFixtureFactory<Transfer> {
+extension TransferFixtureHavingJson on JsonFixtureFactory<Transfer> {
   /// A Factory whose Models have the passed values in these fields.
   TransferHaving<JsonFixtureFactory<Transfer>> get having =>
       _$TransferHaving(redefine.call);
