@@ -1,6 +1,8 @@
 import 'package:analyzer/dart/element/element.dart';
 import 'package:build/build.dart';
 
+import 'values/fixture_value.dart';
+
 /// The imports of a generated file.
 class Imports {
   Imports(this._input);
@@ -11,6 +13,16 @@ class Imports {
   final Set<String> _uris = {
     'package:data_fixture_dart/data_fixture_dart.dart',
   };
+
+  /// Whether `dart_faker` is imported, with its name as prefix: names such as
+  /// `Person` would clash with Models.
+  bool _dartFaker = false;
+
+  /// Imports what the code of [value] refers to.
+  void addFor(FixtureValue value) {
+    value.imports.forEach(add);
+    _dartFaker = _dartFaker || value.usesDartFaker;
+  }
 
   /// Imports the library that declares [element].
   void add(Element element) {
@@ -40,6 +52,14 @@ class Imports {
   }
 
   @override
-  String toString() =>
-      (_uris.toList()..sort()).map((uri) => "import '$uri';").join('\n');
+  String toString() {
+    const dartFaker = 'package:dart_faker/dart_faker.dart';
+    return ({..._uris, if (_dartFaker) dartFaker}.toList()..sort())
+        .map(
+          (uri) => uri == dartFaker
+              ? "import '$uri' as dart_faker;"
+              : "import '$uri';",
+        )
+        .join('\n');
+  }
 }

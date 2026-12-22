@@ -5,38 +5,22 @@ import 'package:source_gen/source_gen.dart';
 
 import '../model.dart';
 import '../model_reader.dart';
+import 'fake_annotation.dart';
+import 'fixture_value.dart';
 import 'inferred_names.dart';
 import 'similarity.dart';
 
-/// The expression that fills one constructor parameter in a Definition.
-class FixtureValue {
-  const FixtureValue(
-    this.code, {
-    this.usesFaker = false,
-    this.usesIndex = false,
-    this.nestedModels = const [],
-  });
+export 'fixture_value.dart';
 
-  /// An expression that draws from the Faker.
-  const FixtureValue.fake(String code) : this(code, usesFaker: true);
-
-  final String code;
-
-  /// Whether [code] refers to `faker`.
-  final bool usesFaker;
-
-  /// Whether [code] refers to `index`.
-  final bool usesIndex;
-
-  /// The Models that need a Factory because of this field.
-  final List<ClassElement> nestedModels;
-}
-
-/// The value of [parameter] of [model], inferred from its name and type.
+/// The value of [parameter] of [model]: the one its Fake annotation asks for,
+/// or one inferred from its name and type.
 ///
 /// Throws an [InvalidGenerationSourceError] that names the field when its type
-/// is not supported.
+/// is not supported, or when its annotation does not fit it.
 FixtureValue resolveValue(Model model, ModelParameter parameter) {
+  final annotated = annotatedValue(model, parameter);
+  if (annotated != null) return annotated;
+
   final type = parameter.type;
 
   if (type.nullabilitySuffix == NullabilitySuffix.question) {

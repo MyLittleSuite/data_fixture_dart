@@ -40,7 +40,7 @@ class _$UserFixtureFactory extends JsonFixtureFactory<User> {
     (faker, index) => User(
       id: index,
       name: faker.person.fullName(),
-      email: faker.internet.email(),
+      email: faker.unique.internet.email(),
       isVerified: faker.boolean(),
     ),
   );
@@ -59,8 +59,8 @@ class _$DogFixtureFactory extends FixtureFactory<Dog> {
   FixtureDefinition<Dog> definition() => define.indexed(
     (faker, index) => Dog(
       id: index,
-      name: faker.person.fullName(),
-      age: faker.integer(min: 0, max: 99),
+      name: faker.animal.petName(),
+      age: faker.integer(min: 1, max: 15),
     ),
   );
 }

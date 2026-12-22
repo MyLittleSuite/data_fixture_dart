@@ -38,6 +38,15 @@ final dogs = DogFixture.factory().using(Faker(seed: 42)).makeMany(3);
 - The Models nested in a listed one get their Factory too.
 - A Model with `toJson` gets a JSON Factory, unless `@FixtureFor(Dog, hasJson: false)` says otherwise.
 - `@FixtureFor(Dog, constructor: 'puppy')` chooses the constructor.
+- A [Fake annotation](https://pub.dev/packages/data_fixture_dart_annotations) on a field, or on a constructor parameter, wins over the Inferred value. One whose value does not fit the type of the field is an error.
 - Traits are written by hand, in an extension on `FixtureFactory<Dog>` or `JsonFixtureFactory<Dog>`.
 
-For now, lists, sets and maps are empty and nullable fields are `null`. A field of a type with no value, such as an enum, is an error that names it.
+For now, lists, sets and maps are empty and nullable fields without an annotation are `null`. A field of a type with no value, such as an enum, is an error that names it.
+
+## Maintenance
+
+The Fake annotations of `data_fixture_dart_annotations` are written from the API of `dart_faker`. After updating it, run this here and commit the result; CI fails when they are out of date:
+
+```sh
+dart run tool/generate_fake_annotations.dart
+```

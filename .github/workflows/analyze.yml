@@ -44,6 +44,18 @@ jobs:
         if: ${{ matrix.sdk == 'stable' }}
         working-directory: ${{ matrix.package }}
         run: dart format --output=none --set-exit-if-changed .
+      # The Fake annotations are written from the API of dart_faker.
+      - name: Check Fake annotations are up to date
+        if: ${{ matrix.package == 'packages/data_fixture_dart_generator' && matrix.sdk == 'stable' }}
+        working-directory: ${{ matrix.package }}
+        run: |
+          dart run tool/generate_fake_annotations.dart
+          FILE=../data_fixture_dart_annotations/lib/src/fake.g.dart
+          if [ -n "$(git status --porcelain -- "$FILE")" ]; then
+            git diff -- "$FILE" | head -100
+            echo "::error::Run 'dart run tool/generate_fake_annotations.dart' in ${{ matrix.package }} and commit the result."
+            exit 1
+          fi
       # The generated files of the example are committed: they are deleted and
       # built again, so that stale and leftover ones both fail.
       - name: Check generated files are up to date

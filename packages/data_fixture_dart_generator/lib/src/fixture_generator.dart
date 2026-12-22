@@ -39,6 +39,7 @@ class FixtureGenerator extends Generator {
         for (final parameter in model.parameters)
           resolveValue(model, parameter),
       ];
+      values.forEach(imports.addFor);
       for (final element in values.expand((value) => value.nestedModels)) {
         final known = names[element.name];
         if (known == null) {

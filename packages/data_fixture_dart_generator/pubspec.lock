@@ -162,7 +162,7 @@ packages:
     source: hosted
     version: "1.0.2"
   dart_faker:
-    dependency: transitive
+    dependency: "direct dev"
     description:
       name: dart_faker
       sha256: ff2902d55f3fa434ae2b831da20f2066a9184b2db6b4909bfbd767b0ae647e82
@@ -170,7 +170,7 @@ packages:
     source: hosted
     version: "1.0.0"
   dart_style:
-    dependency: transitive
+    dependency: "direct dev"
     description:
       name: dart_style
       sha256: a0e4f65339b31eb6a9e6a12e14b4682a48d46fbc54a82f4a702396fbdbac63a7
@@ -336,7 +336,7 @@ packages:
     source: hosted
     version: "1.5.3"
   pub_semver:
-    dependency: transitive
+    dependency: "direct dev"
     description:
       name: pub_semver
       sha256: "261236774e8b1d69cfc6b9eabbc96c40f25e7a2d6b171f3385d4f65d5734fb24"

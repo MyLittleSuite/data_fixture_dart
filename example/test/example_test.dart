@@ -28,6 +28,14 @@ void main() {
     expect(owner.dog.name, isNotEmpty);
   });
 
+  test('Fake annotations choose the values', () {
+    final dogs = DogFixture.factory().makeMany(20);
+    final users = UserFixture.factory().makeMany(100);
+
+    expect(dogs.map((dog) => dog.age), everyElement(inInclusiveRange(1, 15)));
+    expect(users.map((user) => user.email).toSet(), hasLength(100));
+  });
+
   test('one Seed reproduces the whole graph', () {
     expect(_graph(Faker(seed: 42)), _graph(Faker(seed: 42)));
     expect(_graph(Faker(seed: 42)), isNot(_graph(Faker(seed: 43))));
