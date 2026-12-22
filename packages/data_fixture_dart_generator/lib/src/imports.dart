@@ -1,5 +1,6 @@
 import 'package:analyzer/dart/element/element.dart';
 import 'package:build/build.dart';
+import 'package:source_gen/source_gen.dart';
 
 import 'values/fixture_value.dart';
 
@@ -10,24 +11,48 @@ String typeRef(Element element) =>
 
 final _ref = RegExp('\x00([^\x00]*)\x00([^\x00]*)\x00');
 
-/// The names that generated code takes from the core.
-const _coreNames = {
+/// The names that the core exports, all of them: a test compares the two.
+const coreNames = {
+  'Define',
+  'DefineJson',
   'Faker',
+  'FakerLocale',
   'FixtureDefinition',
+  'FixtureDefinitionBuilder',
   'FixtureFactory',
   'JsonFixtureDefinition',
+  'JsonFixtureDefinitionBuilder',
   'JsonFixtureFactory',
+  'JsonRedefine',
+  'Redefine',
+  'RedefineJson',
+  'UniqueExhaustedException',
 };
+
+/// The type parameters that generated declarations have, which would hide a
+/// Model of the same name.
+const _typeParameters = {'E', 'F', 'T'};
+
+/// The top-level declarations of generated code.
+final _declaration = RegExp(
+  r'^(?:abstract )?(?:class|extension) ([\w$]+)',
+  multiLine: true,
+);
 
 /// The imports of a generated file.
 ///
 /// A library is imported with a prefix when a name that generated code writes
-/// is declared by more than one of them.
+/// is declared by more than one of them, or when it declares a name that
+/// generated code takes from elsewhere: those of `dart:core` and of the core,
+/// and those of its own declarations.
 class Imports {
-  Imports(this._input);
+  Imports(this._input, this._dartCore);
 
   /// The library whose generated file is being written.
   final AssetId _input;
+
+  /// The library `dart:core`.
+  final LibraryElement _dartCore;
 
   /// The libraries to import, by their URI in the analyzer.
   final Map<String, LibraryElement> _libraries = {};
@@ -55,7 +80,16 @@ class Imports {
 
   /// The generated file made of [declarations], with its imports.
   String resolve(String declarations) {
-    final prefixes = _prefixes();
+    final declared = <String>{};
+    for (final match in _declaration.allMatches(declarations)) {
+      if (!declared.add(match[1]!)) {
+        throw InvalidGenerationSourceError(
+          'Two generated declarations are named ${match[1]}, because of the '
+          'names of the Models. List one of the Models in another file.',
+        );
+      }
+    }
+    final prefixes = _prefixes(declared);
     final code = declarations.replaceAllMapped(_ref, (match) {
       final prefix = prefixes[match[1]];
       return prefix == null ? match[2]! : '$prefix.${match[2]}';
@@ -79,7 +113,7 @@ class Imports {
   }
 
   /// The prefixes of the libraries that need one.
-  Map<String, String> _prefixes() {
+  Map<String, String> _prefixes(Set<String> declared) {
     final clashing = <String>{};
     for (final element in _named) {
       final name = element.name!;
@@ -88,16 +122,40 @@ class Imports {
         for (final library in _libraries.values)
           ?library.exportNamespace.get2(name),
       };
-      if (declarations.length == 1 && !_coreNames.contains(name)) continue;
+      if (declarations.length == 1) continue;
 
       for (final MapEntry(key: uri, value: library) in _libraries.entries) {
         if (library.exportNamespace.get2(name) != null) clashing.add(uri);
+      }
+    }
+    final reserved = {
+      ..._dartCore.exportNamespace.definedNames2.keys,
+      ...coreNames,
+      ..._typeParameters,
+      ...declared,
+    };
+    for (final MapEntry(key: uri, value: library) in _libraries.entries) {
+      if (library.exportNamespace.definedNames2.entries.any(
+        (entry) => reserved.contains(entry.key) && !_isOwn(entry.value),
+      )) {
+        clashing.add(uri);
       }
     }
     return {
       for (final (position, uri) in (clashing.toList()..sort()).indexed)
         uri: '_i${position + 1}',
     };
+  }
+
+  /// Whether [element] is one that generated code means by its name.
+  bool _isOwn(Element element) {
+    final uri = element.library!.uri;
+    return element.library!.isDartCore ||
+        uri.scheme == 'package' &&
+            const {
+              'data_fixture_dart',
+              'dart_faker',
+            }.contains(uri.pathSegments.first);
   }
 
   /// How the generated file imports the library at [uri].

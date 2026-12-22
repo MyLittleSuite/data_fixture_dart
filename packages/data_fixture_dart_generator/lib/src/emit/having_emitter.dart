@@ -5,6 +5,7 @@ import 'package:build/build.dart';
 
 import '../imports.dart';
 import '../model.dart';
+import '../model_reader.dart';
 
 /// The `having` of the Generated factory of [model], which sets the fields
 /// that one test cares about.
@@ -68,22 +69,12 @@ class $omitted {
 }
 ''';
 
-  final extensions =
-      [
-            ('${name}FixtureHaving', 'FixtureFactory<$type>'),
-            // Also for a Model without JSON: a hand-written JSON Factory may have it.
-            ('${name}JsonFixtureHaving', 'JsonFixtureFactory<$type>'),
-          ]
-          .map((extension) {
-            final (extensionName, factory) = extension;
-            return '''
-extension $extensionName on $factory {
-  /// A Factory whose Models have the passed values in these fields.
-  $having<$factory> get having => $implementation(redefine.call);
-}
-''';
-          })
-          .join('\n');
+  final extensions = _havingExtensions(
+    model,
+    (factory) =>
+        '  /// A Factory whose Models have the passed values in these fields.\n'
+        '  $having<$factory> get having => $implementation(redefine.call);',
+  );
 
   return '''
 /// The type of `having` on the Factories of [$name].
@@ -105,10 +96,61 @@ $omittedClass
 $extensions''';
 }
 
-/// Writes nothing for `having`, and warns about the [reason].
+/// What a Factory of [model] has instead of `having`, when the Model extends or
+/// implements one whose Factory can have it.
+///
+/// A Factory of a subtype is also one of its supertype, so the `having` of the
+/// latter would apply to it, and fail when building. This one takes its place,
+/// and calling it does not compile.
+String emitNoHaving(Declaration model) {
+  final inherits = model.element.allSupertypes.any(
+    (type) => switch (type.element) {
+      final ClassElement element => mayHaveHaving(element),
+      _ => false,
+    },
+  );
+  if (!inherits) return '';
+
+  final name = model.name;
+  final none = '_\$${name}HasNoHaving';
+  final extensions = _havingExtensions(
+    model,
+    (_) =>
+        '  /// $name has no `having`: this hides that of the types it extends.\n'
+        '  $none get having => const $none();',
+  );
+
+  return '''
+class $none {
+  const $none();
+}
+
+$extensions''';
+}
+
+/// The extensions that give a `having` to the Factories of [model], whose
+/// declaration [member] writes for the type of each Factory.
+String _havingExtensions(
+  Declaration model,
+  String Function(String factory) member,
+) =>
+    [
+      ('${model.name}FixtureHaving', 'FixtureFactory<${model.type}>'),
+      // Also for a Model without JSON: a hand-written JSON Factory may have it.
+      ('${model.name}FixtureHavingJson', 'JsonFixtureFactory<${model.type}>'),
+    ].map((extension) {
+      final (name, factory) = extension;
+      return '''
+extension $name on $factory {
+${member(factory)}
+}
+''';
+    }).join('\n');
+
+/// Leaves `having` out, and warns about the [reason].
 String _skip(Model model, String reason) {
   log.warning('${model.name} gets no `having`: $reason.');
-  return '';
+  return emitNoHaving(model);
 }
 
 /// Whether the value of [parameter] can be read back from a built Model.

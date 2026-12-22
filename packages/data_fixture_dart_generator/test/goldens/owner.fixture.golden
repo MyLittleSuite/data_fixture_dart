@@ -67,7 +67,7 @@ extension OwnerFixtureHaving on FixtureFactory<Owner> {
   OwnerHaving<FixtureFactory<Owner>> get having => _$OwnerHaving(redefine.call);
 }
 
-extension OwnerJsonFixtureHaving on JsonFixtureFactory<Owner> {
+extension OwnerFixtureHavingJson on JsonFixtureFactory<Owner> {
   /// A Factory whose Models have the passed values in these fields.
   OwnerHaving<JsonFixtureFactory<Owner>> get having =>
       _$OwnerHaving(redefine.call);
@@ -113,7 +113,7 @@ extension DogFixtureHaving on FixtureFactory<Dog> {
   DogHaving<FixtureFactory<Dog>> get having => _$DogHaving(redefine.call);
 }
 
-extension DogJsonFixtureHaving on JsonFixtureFactory<Dog> {
+extension DogFixtureHavingJson on JsonFixtureFactory<Dog> {
   /// A Factory whose Models have the passed values in these fields.
   DogHaving<JsonFixtureFactory<Dog>> get having => _$DogHaving(redefine.call);
 }

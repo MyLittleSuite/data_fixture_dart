@@ -201,7 +201,7 @@ For `@FixtureFor(Dog)`, the generator writes:
 | `extension DogFixture on Dog` with `static FixtureFactory<Dog> factory()` | the Factory; `JsonFixtureFactory<Dog>` when the Model has JSON |
 | `abstract class DogHaving<F extends FixtureFactory<Dog>>` with `F call({int id, String name, int age})` | the type of `having`: one parameter per constructor parameter |
 | `extension DogFixtureHaving on FixtureFactory<Dog>` with `DogHaving<FixtureFactory<Dog>> get having` | [having](/generator/having) |
-| `extension DogJsonFixtureHaving on JsonFixtureFactory<Dog>` with `DogHaving<JsonFixtureFactory<Dog>> get having` | `having` that keeps JSON |
+| `extension DogFixtureHavingJson on JsonFixtureFactory<Dog>` with `DogHaving<JsonFixtureFactory<Dog>> get having` | `having` that keeps JSON |
 
 ```dart
 final DogHaving<FixtureFactory<Dog>> having = DogFixture.factory().having;

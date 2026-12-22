@@ -282,4 +282,98 @@ class Vault {
   SecretFixture.factory().make();
 ''');
   });
+
+  test(
+    'a Model without having does not take that of the Model it extends',
+    () async {
+      final build = await Build.of({
+        'lib/model.dart': '''
+class Dog {
+  final String name;
+
+  Dog({required this.name});
+
+  Map<String, dynamic> toJson() => {'name': name};
+}
+
+class Puppy extends Dog {
+  Puppy({required String nick}) : super(name: nick);
+}
+
+sealed class Animal {}
+
+class Cat extends Animal {
+  final String name;
+
+  Cat({required this.name});
+}
+
+class Kitten extends Cat {
+  Kitten({required String nick}) : super(name: nick);
+}
+''',
+        'test/fixtures.dart': fixtures(
+          ['model.dart'],
+          [
+            '@FixtureFor(Dog)',
+            '@FixtureFor(Puppy)',
+            '@FixtureFor(Animal)',
+            '@FixtureFor(Kitten)',
+          ],
+        ),
+      });
+      expect(
+        build.warnings,
+        allOf(
+          contains('Puppy gets no `having`'),
+          contains('Kitten gets no `having`'),
+        ),
+      );
+
+      for (final call in [
+        "PuppyFixture.factory().having(name: 'x')",
+        "PuppyFixture.factory().redefine((puppy) => puppy).having(name: 'x')",
+        "KittenFixture.factory().having(name: 'x')",
+      ]) {
+        final errors = await build.compileErrors('  $call;');
+
+        expect(errors, contains("'having' isn't a function"), reason: call);
+      }
+      final output = await build.run(
+        "  print(DogFixture.factory().having(name: 'Rex').make().name);",
+      );
+
+      expect(output, 'Rex');
+    },
+  );
+
+  test('nor that of a Model it extends from another file', () async {
+    final build = await Build.of({
+      'lib/dog.dart': _dog,
+      'lib/puppy.dart': '''
+import 'dog.dart';
+
+class Puppy extends Dog {
+  Puppy({required String nick}) : super(id: 0, name: nick, age: 0);
+}
+''',
+      // Stands for the generated file that lists Dog.
+      'test/other.dart': '''
+import 'package:a/dog.dart';
+import 'package:data_fixture_dart/data_fixture_dart.dart';
+
+extension OtherHaving on FixtureFactory<Dog> {
+  void having({String? name}) {}
+}
+''',
+      'test/fixtures.dart': fixtures(['puppy.dart'], ['@FixtureFor(Puppy)']),
+    });
+
+    final errors = await build.compileErrors(
+      "  PuppyFixture.factory().having(name: 'x');",
+      imports: ['test/other.dart'],
+    );
+
+    expect(errors, contains("'having' isn't a function"));
+  });
 }

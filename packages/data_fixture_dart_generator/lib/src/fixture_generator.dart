@@ -28,7 +28,10 @@ class FixtureGenerator extends Generator {
     final models = _listedModels(library);
     if (models.isEmpty) return null;
 
-    final imports = Imports(buildStep.inputId);
+    final imports = Imports(
+      buildStep.inputId,
+      library.element.typeProvider.objectType.element.library,
+    );
 
     // Listed Models come first, so that they are never discovered again.
     final found = <String, Declaration>{
@@ -138,7 +141,8 @@ class FixtureGenerator extends Generator {
             )
             ..writeln(
               emitFactoryExtension(model, hasJson: json, variants: variants),
-            );
+            )
+            ..writeln(emitNoHaving(model));
           for (final variant in variants) {
             declarations.writeln(factoryOf(variant));
             log.warning(

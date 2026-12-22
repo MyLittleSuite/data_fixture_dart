@@ -25,6 +25,12 @@ String? whyNotConstructible(ClassElement element) {
   return null;
 }
 
+/// Whether the Factory of [element], written in this file or in another, can
+/// have `having`.
+bool mayHaveHaving(ClassElement element) =>
+    whyNotConstructible(element) == null &&
+    (!element.isSealed || _plainConstructor(element) != null);
+
 /// Reads [element] as a Model built by [constructorName], the unnamed
 /// constructor when not given, or as a sealed Model.
 ///
