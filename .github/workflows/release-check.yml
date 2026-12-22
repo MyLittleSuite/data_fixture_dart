@@ -1,0 +1,56 @@
+name: Check the release
+
+# Runs before a tag exists, so that a release does not fail on what a pull
+# request could have shown.
+on:
+  workflow_call:
+
+jobs:
+  tools:
+    name: Release tools
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+      - name: Setup Dart
+        uses: ./.github/actions/setup
+        with:
+          sdk: stable
+          package: tool/release
+      - name: Analyze
+        working-directory: tool/release
+        run: dart analyze
+      - name: Check formatting
+        working-directory: tool/release
+        run: dart format --output=none --set-exit-if-changed .
+      - name: Run Tests
+        working-directory: tool/release
+        run: dart test
+      - name: Check the versions of the three packages
+        working-directory: tool/release
+        run: dart run bin/check_release.dart
+
+  dry-run:
+    name: Publish dry run (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - data_fixture_dart
+          - data_fixture_dart_annotations
+          - data_fixture_dart_generator
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+      # `pubspec_overrides.yaml` resolves the packages of this repository, so
+      # the versions need not be on pub.dev yet.
+      - name: Setup Dart
+        uses: ./.github/actions/setup
+        with:
+          sdk: stable
+          package: packages/${{ matrix.package }}
+      # Fails on any warning.
+      - name: Publish dry run
+        working-directory: packages/${{ matrix.package }}
+        run: dart pub publish --dry-run

@@ -1,15 +1,86 @@
 name: Publish Artifacts
 
+# Publishes to pub.dev through OIDC: with `id-token: write`, setup-dart gets the
+# token that `dart pub publish` sends. On pub.dev each package must have this
+# repository and the tag pattern `{{version}}` set for automated publishing, as
+# RELEASING.md describes.
+#
+# The reusable workflow of dart-lang/setup-dart is not used: it passes the
+# archive between its jobs as an artifact with a fixed name, so two packages of
+# one run would overwrite each other's.
 on:
   workflow_call:
 
 jobs:
+  # The packages that depend on no other package of this repository.
   publish:
+    name: ${{ matrix.package }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - data_fixture_dart
+          - data_fixture_dart_annotations
     permissions:
+      contents: read
       id-token: write
-    # Publishes to pub.dev through OIDC. On pub.dev the package must have this
-    # repository and the tag pattern `{{version}}` set for automated publishing.
-    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
-    with:
-      use-flutter: false
-      working-directory: packages/data_fixture_dart
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Dart
+        uses: ./.github/actions/setup
+        with:
+          sdk: stable
+          package: packages/${{ matrix.package }}
+
+      - name: Publish to pub.dev
+        working-directory: packages/${{ matrix.package }}
+        run: dart pub publish --force
+
+  wait-for-annotations:
+    name: Wait for the annotations on pub.dev
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Dart
+        uses: ./.github/actions/setup
+        with:
+          sdk: stable
+          package: tool/release
+
+      - name: Wait until pub.dev lists the annotations
+        working-directory: tool/release
+        env:
+          TAG: ${{ github.ref_name }}
+        run: >-
+          dart run bin/wait_for_version.dart --timeout=900
+          data_fixture_dart_annotations "$TAG"
+
+  publish-generator:
+    name: data_fixture_dart_generator
+    needs: wait-for-annotations
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Dart
+        uses: ./.github/actions/setup
+        with:
+          sdk: stable
+          package: packages/data_fixture_dart_generator
+
+      - name: Publish to pub.dev
+        working-directory: packages/data_fixture_dart_generator
+        run: dart pub publish --force
