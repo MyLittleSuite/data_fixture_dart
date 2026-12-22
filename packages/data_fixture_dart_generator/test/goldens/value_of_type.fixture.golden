@@ -1,0 +1,73 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
+
+// **************************************************************************
+// FixtureGenerator
+// **************************************************************************
+
+// ignore_for_file: type=lint
+
+import 'package:a/value_of_type.dart';
+import 'package:data_fixture_dart/data_fixture_dart.dart';
+
+class _$ValuesFixtureFactory extends FixtureFactory<Values> {
+  @override
+  FixtureDefinition<Values> definition() => define(
+    (faker) => Values(
+      faker.integer(min: 0, max: 99),
+      faker.decimal(),
+      faker.lorem.word(),
+      faker.boolean(),
+      faker.date.past(),
+    ),
+  );
+}
+
+extension ValuesFixture on Values {
+  static FixtureFactory<Values> factory() => _$ValuesFixtureFactory();
+}
+
+/// The type of `having` on the Factories of [Values].
+abstract class ValuesHaving<F extends FixtureFactory<Values>> {
+  F call({int size, double ratio, String label, bool flag, DateTime moment});
+}
+
+class _$ValuesHaving<F extends FixtureFactory<Values>>
+    implements ValuesHaving<F> {
+  _$ValuesHaving(this._redefine);
+
+  final F Function(Values Function(Values model) change) _redefine;
+
+  @override
+  F call({
+    Object? size = const _$ValuesOmitted(),
+    Object? ratio = const _$ValuesOmitted(),
+    Object? label = const _$ValuesOmitted(),
+    Object? flag = const _$ValuesOmitted(),
+    Object? moment = const _$ValuesOmitted(),
+  }) => _redefine(
+    (_$model) => Values(
+      size is _$ValuesOmitted ? _$model.size : size as int,
+      ratio is _$ValuesOmitted ? _$model.ratio : ratio as double,
+      label is _$ValuesOmitted ? _$model.label : label as String,
+      flag is _$ValuesOmitted ? _$model.flag : flag as bool,
+      moment is _$ValuesOmitted ? _$model.moment : moment as DateTime,
+    ),
+  );
+}
+
+class _$ValuesOmitted {
+  const _$ValuesOmitted();
+}
+
+extension ValuesFixtureHaving on FixtureFactory<Values> {
+  /// A Factory whose Models have the passed values in these fields.
+  ValuesHaving<FixtureFactory<Values>> get having =>
+      _$ValuesHaving(redefine.call);
+}
+
+extension ValuesFixtureHavingJson on JsonFixtureFactory<Values> {
+  /// A Factory whose Models have the passed values in these fields.
+  ValuesHaving<JsonFixtureFactory<Values>> get having =>
+      _$ValuesHaving(redefine.call);
+}

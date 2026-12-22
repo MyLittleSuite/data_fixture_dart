@@ -1,0 +1,53 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
+
+// **************************************************************************
+// FixtureGenerator
+// **************************************************************************
+
+// ignore_for_file: type=lint
+
+import 'package:a/map.dart';
+import 'package:data_fixture_dart/data_fixture_dart.dart';
+
+class _$IndexFixtureFactory extends FixtureFactory<Index> {
+  @override
+  FixtureDefinition<Index> definition() => define((_) => Index({}));
+}
+
+extension IndexFixture on Index {
+  static FixtureFactory<Index> factory() => _$IndexFixtureFactory();
+}
+
+/// The type of `having` on the Factories of [Index].
+abstract class IndexHaving<F extends FixtureFactory<Index>> {
+  F call({Map<String, int> entries});
+}
+
+class _$IndexHaving<F extends FixtureFactory<Index>> implements IndexHaving<F> {
+  _$IndexHaving(this._redefine);
+
+  final F Function(Index Function(Index model) change) _redefine;
+
+  @override
+  F call({Object? entries = const _$IndexOmitted()}) => _redefine(
+    (_$model) => Index(
+      entries is _$IndexOmitted ? _$model.entries : entries as Map<String, int>,
+    ),
+  );
+}
+
+class _$IndexOmitted {
+  const _$IndexOmitted();
+}
+
+extension IndexFixtureHaving on FixtureFactory<Index> {
+  /// A Factory whose Models have the passed values in these fields.
+  IndexHaving<FixtureFactory<Index>> get having => _$IndexHaving(redefine.call);
+}
+
+extension IndexFixtureHavingJson on JsonFixtureFactory<Index> {
+  /// A Factory whose Models have the passed values in these fields.
+  IndexHaving<JsonFixtureFactory<Index>> get having =>
+      _$IndexHaving(redefine.call);
+}

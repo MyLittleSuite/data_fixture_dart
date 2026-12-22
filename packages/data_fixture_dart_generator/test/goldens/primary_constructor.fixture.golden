@@ -1,0 +1,59 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
+
+// **************************************************************************
+// FixtureGenerator
+// **************************************************************************
+
+// ignore_for_file: type=lint
+
+import 'package:a/primary_constructor.dart';
+import 'package:data_fixture_dart/data_fixture_dart.dart';
+
+class _$BookFixtureFactory extends FixtureFactory<Book> {
+  @override
+  FixtureDefinition<Book> definition() => define.indexed(
+    (faker, index) => Book(index, title: faker.pick(['Emma'])),
+  );
+}
+
+extension BookFixture on Book {
+  static FixtureFactory<Book> factory() => _$BookFixtureFactory();
+}
+
+/// The type of `having` on the Factories of [Book].
+abstract class BookHaving<F extends FixtureFactory<Book>> {
+  F call({int id, String title});
+}
+
+class _$BookHaving<F extends FixtureFactory<Book>> implements BookHaving<F> {
+  _$BookHaving(this._redefine);
+
+  final F Function(Book Function(Book model) change) _redefine;
+
+  @override
+  F call({
+    Object? id = const _$BookOmitted(),
+    Object? title = const _$BookOmitted(),
+  }) => _redefine(
+    (_$model) => Book(
+      id is _$BookOmitted ? _$model.id : id as int,
+      title: title is _$BookOmitted ? _$model.title : title as String,
+    ),
+  );
+}
+
+class _$BookOmitted {
+  const _$BookOmitted();
+}
+
+extension BookFixtureHaving on FixtureFactory<Book> {
+  /// A Factory whose Models have the passed values in these fields.
+  BookHaving<FixtureFactory<Book>> get having => _$BookHaving(redefine.call);
+}
+
+extension BookFixtureHavingJson on JsonFixtureFactory<Book> {
+  /// A Factory whose Models have the passed values in these fields.
+  BookHaving<JsonFixtureFactory<Book>> get having =>
+      _$BookHaving(redefine.call);
+}
