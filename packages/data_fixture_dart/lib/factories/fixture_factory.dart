@@ -14,7 +14,19 @@ part 'redefinition.dart';
 ///
 /// Traits are declared in an extension on this type.
 abstract mixin class FixtureFactory<Model> implements FixtureMaker<Model> {
-  final FakerScope _rootScope = FakerScope();
+  /// Called with the Model type and the Seed when a Root factory creates its
+  /// Faker, so that a failed test can be replayed with `using`:
+  ///
+  /// ```dart
+  /// FixtureFactory.onSeed =
+  ///     (model, seed) => printOnFailure('$model: seed $seed');
+  /// ```
+  ///
+  /// It is not called for Nested factories, nor for a Faker passed to `using`.
+  static void Function(Type model, int seed)? onSeed;
+
+  final FakerScope _rootScope =
+      FakerScope(null, (seed) => onSeed?.call(Model, seed));
 
   /// Decides which Faker this Factory draws from.
   FakerScope get _scope => _rootScope;
