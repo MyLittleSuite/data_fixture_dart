@@ -40,4 +40,23 @@ final dogs = DogFixture.factory().using(Faker(seed: 42)).makeMany(3);
 - `@FixtureFor(Dog, constructor: 'puppy')` chooses the constructor.
 - Traits are written by hand, in an extension on `FixtureFactory<Dog>` or `JsonFixtureFactory<Dog>`.
 
+## Set fields with having
+
+`having` sets the fields that matter to one test. The others keep their generated values, and the Model needs no `copyWith`:
+
+```dart
+final rex = DogFixture.factory().having(name: 'Rex', age: 20).make();
+final unborn = DogFixture.factory().having(born: null).makeJson();
+```
+
+It has a typed parameter for each parameter of the constructor, keeps the JSON of a JSON Factory, and can be chained and used in Traits:
+
+```dart
+extension DogTraits on FixtureFactory<Dog> {
+  FixtureFactory<Dog> old() => having(age: 20);
+}
+```
+
+`having` rebuilds the Model from its fields. When a constructor parameter has no readable field with the same name and type, the Model gets no `having`: the build warns about it and still writes the Factory.
+
 For now, lists, sets and maps are empty and nullable fields are `null`. A field of a type with no value, such as an enum, is an error that names it.

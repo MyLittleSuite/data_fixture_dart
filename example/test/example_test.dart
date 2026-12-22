@@ -47,4 +47,20 @@ void main() {
     expect(user.isVerified, isTrue);
     expect(json['isVerified'], isTrue);
   });
+
+  test('having sets fields in the test, and the JSON shows them', () {
+    expect(DogFixture.factory().having(name: 'Rex').old().make().name, 'Rex');
+    expect(
+      OwnerFixture.factory().having(nickname: null).make().nickname,
+      isNull,
+    );
+
+    final (user, json) = UserFixture.factory()
+        .having(name: 'Ada')
+        .verified()
+        .makeWithJson();
+    expect(user.name, 'Ada');
+    expect(json['name'], 'Ada');
+    expect(json['isVerified'], isTrue);
+  });
 }
