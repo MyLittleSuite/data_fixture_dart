@@ -7,7 +7,7 @@ typedef FixtureRedefinitionBuilder<Model> = Model Function(Model object,
     [int i]);
 
 /// This abstract class specifies the definitions to create an object.
-abstract class FixtureFactory<Model> implements FixtureMaker<Model> {
+abstract mixin class FixtureFactory<Model> implements FixtureMaker<Model> {
   /// The default model definition.
   FixtureDefinition<Model> definition();
 

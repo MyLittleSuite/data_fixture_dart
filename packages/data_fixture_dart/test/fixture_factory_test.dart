@@ -1,4 +1,5 @@
 import 'package:data_fixture_dart/data_fixture_dart.dart';
+import 'package:data_fixture_dart/makers/fixture_maker.dart';
 import 'package:test/test.dart';
 
 import 'models/company.dart';
@@ -194,4 +195,32 @@ void main() {
     expect(result["age"], equals(dog.age));
     expect(result["id"], equals(0));
   });
+
+  test('make objects from a factory that mixes in FixtureFactory', () {
+    final results = _MixedDogFactory().makeMany(2);
+
+    expect(results.map((e) => e.id).toList(), [0, 1]);
+  });
+
+  test('make objects from a mixed in FixtureMaker', () {
+    final result = _MixedDogMaker().makeSingle();
+
+    expect(result.id, equals(0));
+  });
+}
+
+class _MixedDogFactory with FixtureFactory<Dog> {
+  @override
+  FixtureDefinition<Dog> definition() => define(
+        (faker, [int index = 0]) => Dog(id: index, name: 'Rex', age: 1),
+      );
+}
+
+class _MixedDogMaker with FixtureMaker<Dog> {
+  @override
+  List<Dog> makeMany(int number, {bool growableList = false}) =>
+      DogFixture.factory().makeMany(number, growableList: growableList);
+
+  @override
+  Dog makeSingle() => makeMany(1).first;
 }

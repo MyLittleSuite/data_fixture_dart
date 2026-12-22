@@ -16,12 +16,13 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}')
+          PUBSPEC=packages/data_fixture_dart/pubspec.yaml
+          VERSION=$(grep '^version:' "$PUBSPEC" | awk '{print $2}')
           if [ "$TAG" != "$VERSION" ]; then
-            echo "::error::Tag $TAG does not match pubspec.yaml version $VERSION."
+            echo "::error::Tag $TAG does not match $PUBSPEC version $VERSION."
             exit 1
           fi
-          echo "Tag $TAG matches pubspec.yaml version $VERSION."
+          echo "Tag $TAG matches $PUBSPEC version $VERSION."
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3

@@ -1,5 +1,5 @@
 /// This class define a fixture maker.
-abstract class FixtureMaker<Model> {
+abstract mixin class FixtureMaker<Model> {
   /// Create a list of models.
   List<Model> makeMany(int number, {bool growableList = false});
 
