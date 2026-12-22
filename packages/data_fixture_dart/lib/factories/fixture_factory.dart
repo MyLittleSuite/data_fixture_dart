@@ -9,7 +9,19 @@ typedef FixtureRedefinitionBuilder<Model> = Model Function(Model object,
 
 /// This abstract class specifies the definitions to create an object.
 abstract mixin class FixtureFactory<Model> implements FixtureMaker<Model> {
-  final FakerScope _scope = FakerScope();
+  /// Called with the Model type and the Seed when a Root factory creates its
+  /// Faker, so that a failed test can be replayed with `using`:
+  ///
+  /// ```dart
+  /// FixtureFactory.onSeed =
+  ///     (model, seed) => printOnFailure('$model: seed $seed');
+  /// ```
+  ///
+  /// It is not called for Nested factories, nor for a Faker passed to `using`.
+  static void Function(Type model, int seed)? onSeed;
+
+  final FakerScope _scope =
+      FakerScope(null, (seed) => onSeed?.call(Model, seed));
 
   /// The default model definition.
   FixtureDefinition<Model> definition();
