@@ -8,13 +8,20 @@
 
 Create data models easily, with no headache.
 
+> This repository holds 4.0, whose packages are at `4.0.0-dev.1`. Until pub.dev lists a stable 4.0.0, `dart pub add` gets 3.0.0.
+
 The full documentation is on [docs.page](https://docs.page/MyLittleSuite/data_fixture_dart).
 
 ## Packages
 
-| Package | Description | Dart |
-| --- | --- | --- |
-| [data_fixture_dart](packages/data_fixture_dart) | Factories that create Fixtures of your Models and their JSON | 3.0 or later |
+| Package | Description | Add it to | Dart |
+| --- | --- | --- | --- |
+| [data_fixture_dart](packages/data_fixture_dart) | Factories that create Fixtures of your Models and their JSON | `dev_dependencies` | 3.0 or later |
+| [data_fixture_dart_annotations](packages/data_fixture_dart_annotations) | Annotations that say which Factories to generate, and their values | `dependencies` | 3.0 or later |
+| [data_fixture_dart_generator](packages/data_fixture_dart_generator) | Writes the Factories | `dev_dependencies` | 3.13 or later |
+
+Only the first is needed to write Factories by hand. Coming from 3.x? See the
+[migration guide](https://docs.page/MyLittleSuite/data_fixture_dart/migration).
 
 ## Contributing
 

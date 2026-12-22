@@ -1,6 +1,7 @@
 # data_fixture_dart_generator
 
 Generates [data_fixture_dart](https://pub.dev/packages/data_fixture_dart) Factories from your Models. It requires Dart 3.13.
+The documentation is on [docs.page](https://docs.page/MyLittleSuite/data_fixture_dart/generator/setup).
 
 ## Setup
 

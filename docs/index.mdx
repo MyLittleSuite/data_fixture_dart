@@ -5,25 +5,43 @@ description: Create model instances and their JSON for your Dart and Flutter tes
 
 # data_fixture_dart
 
-Describe once how a model is built, then create as many instances as your tests need,
-filled with realistic values from [faker](https://pub.dev/packages/faker).
+Describe once how a Model is built, then create as many Fixtures as your tests need,
+filled with fake values from [dart_faker](https://pub.dev/packages/dart_faker).
+
+<Info>
+  These pages describe version 4.0, whose packages are at `4.0.0-dev.1` in the repository.
+  Until pub.dev lists a stable 4.0.0, `dart pub add` gets 3.0.0.
+</Info>
 
 ```dart
-DogFixture.factory().makeSingle(); // one dog
+DogFixture.factory().make(); // one dog
 DogFixture.factory().makeMany(10); // ten dogs
-DogFixture.factory().makeJsonObject(); // the JSON of a dog
+DogFixture.factory().makeJson(); // the JSON of a dog
 ```
 
-## Features
+## Terms
 
-- **One definition per model.** Tests no longer repeat constructors full of dummy values.
-- **Variants.** Name the special cases, such as a company with no employees. See
-  [Variants of a model](/guides/variants).
-- **JSON.** Create the JSON of a model, alone or together with the instance it describes.
-  See [JSON fixtures](/guides/json).
-- **Plain Dart.** It works in Dart and Flutter projects, with no code generation.
+- **Model**: your class that a test needs instances of.
+- **Fixture**: a Model instance, or its JSON, created for a test.
+- **Factory**: what a test asks for the Fixtures of one Model.
+- **Definition**: how a Factory builds one Model from fake values.
+- **Redefinition**: a change on top of a Factory, which gives another Factory.
+- **Trait**: a named Redefinition, such as an old dog.
+- **Index**: the position of a Fixture in its batch, from 0.
+
+## Packages
+
+| Package | Add it to | Dart | Use |
+|---|---|---|---|
+| `data_fixture_dart` | `dev_dependencies` | 3.0 or later | Factories |
+| `data_fixture_dart_annotations` | `dependencies` | 3.0 or later | annotations on your Models, for the generator |
+| `data_fixture_dart_generator` | `dev_dependencies` | 3.13 or later | writes the Factories |
+
+The last two are optional: a Factory written by hand needs only the first.
 
 ## Where to go next
 
-- [Getting started](/getting-started) installs the package and writes the first factory.
-- [Methods](/reference) lists every method of a factory.
+- [Getting started](/getting-started) writes the first Factory.
+- [Migrating from 3.x](/migration) maps every old name to the new one.
+- [Generator](/generator/setup) writes the Factories from your Models.
+- [API](/reference) lists every signature.

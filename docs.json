@@ -16,21 +16,32 @@
       "group": "Overview",
       "pages": [
         { "title": "Introduction", "href": "/" },
-        { "title": "Getting started", "href": "/getting-started" }
+        { "title": "Getting started", "href": "/getting-started" },
+        { "title": "Migrating from 3.x", "href": "/migration" }
       ]
     },
     {
       "group": "Guides",
       "pages": [
-        { "title": "Variants of a model", "href": "/guides/variants" },
-        { "title": "JSON fixtures", "href": "/guides/json" },
-        { "title": "Custom Faker and seeds", "href": "/guides/custom-faker" }
+        { "title": "Traits", "href": "/guides/traits" },
+        { "title": "JSON", "href": "/guides/json" },
+        { "title": "Seeds and uniqueness", "href": "/guides/seeds-and-uniqueness" }
+      ]
+    },
+    {
+      "group": "Generator",
+      "pages": [
+        { "title": "Setup", "href": "/generator/setup" },
+        { "title": "Inferred values", "href": "/generator/inferred-values" },
+        { "title": "Annotations", "href": "/generator/annotations" },
+        { "title": "having", "href": "/generator/having" },
+        { "title": "Special Models", "href": "/generator/models" }
       ]
     },
     {
       "group": "Reference",
       "pages": [
-        { "title": "Methods", "href": "/reference" }
+        { "title": "API", "href": "/reference" }
       ]
     }
   ]

@@ -1,6 +1,6 @@
-## 4.0.0-dev.1
+## 4.0.0
 
-A breaking release, still in progress.
+A breaking release. 3.x builders that declare `[int index = 0]` still compile and always get Index 0. See the [migration guide](https://docs.page/MyLittleSuite/data_fixture_dart/migration).
 
 * Replaced `faker` with `dart_faker`: one Seed reproduces a whole object graph, and `FixtureFactory.onSeed` reports it.
 * `redefine` returns a Factory, so Traits are extensions that can be chained.
@@ -9,6 +9,10 @@ A breaking release, still in progress.
 * Added `redefineJson` to change the JSON alone.
 * Removed `FixtureTuple`, `growableList` and the `faker` parameter of `define` and `redefine`.
 * Requires Dart 3.0.
+
+## 4.0.0-dev.1
+
+Prerelease of 4.0.0.
 
 ## 3.0.0
 

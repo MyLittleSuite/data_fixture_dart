@@ -1,44 +1,218 @@
 ---
-title: Methods
-description: Every method of FixtureFactory and JsonFixtureFactory.
+title: API
+description: Every public signature of the core, the annotations and the generated code.
 ---
 
-# Methods
+# API
 
-## Create instances
+## Imports
 
-Available on every factory and on its variants.
+`package:data_fixture_dart/data_fixture_dart.dart` gives the types below and, from
+`dart_faker`, `Faker`, `FakerLocale` and `UniqueExhaustedException`.
 
-| Method | Returns |
+## FixtureFactory
+
+`abstract mixin class FixtureFactory<Model>`: creates the Fixtures of one Model. Extend it.
+
+| Signature | Meaning |
 |---|---|
-| `makeSingle()` | one model |
-| `makeMany(n)` | a list of `n` models |
+| `static void Function(Type model, int seed)? onSeed` | called when a Root factory creates its Faker |
+| `FixtureDefinition<Model> definition()` | implement it: how one Model is built |
+| `Define<Model> get define` | creates a Definition |
+| `Redefine<Model> get redefine` | creates a Redefinition |
+| `FixtureFactory<Model> using(Faker faker)` | a Factory that draws from `faker` |
+| `Model make()` | a new Model |
+| `List<Model> makeMany(int number)` | `number` new Models, in a growable list |
 
-## Create JSON
+```dart
+FixtureFactory.onSeed = (model, seed) => print('$model: seed $seed');
 
-Available on a `JsonFixtureFactory`, and on its variants made with `redefineJson`.
+final factory = DogFixture.factory().using(Faker(seed: 42));
+final Dog dog = factory.make();
+final List<Dog> dogs = factory.makeMany(3);
+```
 
-| Method | Returns |
+### define
+
+`define` and `define.indexed` belong to `Define<Model>`:
+
+| Signature | Meaning |
 |---|---|
-| `makeJsonObject()` | the JSON of a new model |
-| `makeJsonArray(n)` | the JSON of `n` new models |
-| `makeSingleWithJsonObject()` | a new model with its JSON |
-| `makeManyWithJsonArray(n)` | `n` new models, each with its JSON |
-| `makeJsonObjectFromSingle(model)` | the JSON of an existing model |
-| `makeJsonArrayFromMany(models)` | the JSON of existing models |
+| `FixtureDefinition<Model> call(Model Function(Faker faker) builder)` | without the Index |
+| `FixtureDefinition<Model> indexed(FixtureDefinitionBuilder<Model> builder)` | with the Index |
 
-Methods that return a list take `growableList`, which is `false` by default.
+`typedef FixtureDefinitionBuilder<Model> = Model Function(Faker faker, int index)`
 
-The methods that return a model with its JSON use `FixtureTuple`, with the fields `object`
-and `json`. To name that type, import `package:data_fixture_dart/misc/fixture_tuple.dart`.
+```dart
+FixtureDefinition<Dog> definition() => define.indexed(
+      (faker, index) => Dog(id: index, name: faker.person.firstName(), age: 3),
+    );
+```
 
-## Write a factory
+### redefine
 
-| Method | Use |
+`redefine`, `redefine.indexed` and `redefine.sequence` belong to `Redefine<Model>`:
+
+| Signature | Meaning |
 |---|---|
-| `definition()` | implement it to say how a model is built |
-| `define(builder, {faker})` | creates that definition |
-| `redefine(builder, {faker})` | creates a variant |
-| `jsonDefinition()` | implement it to say how a model becomes JSON |
-| `defineJson(builder, {modelDefinition})` | creates that JSON definition |
-| `redefineJson(builder, {faker})` | creates a variant that can also create JSON |
+| `FixtureFactory<Model> call(Model Function(Model model) change)` | changes every Model |
+| `FixtureFactory<Model> indexed(Model Function(Model model, int index) change)` | with the Index |
+| `FixtureFactory<Model> sequence<V>(List<V> values, Model Function(Model model, V value) change)` | with the next value of a Sequence; an empty list throws an `ArgumentError` |
+
+```dart
+final old = DogFixture.factory()
+    .redefine((dog) => Dog(id: dog.id, name: dog.name, age: 20));
+final numbered = old.redefine.indexed(
+  (dog, index) => Dog(id: dog.id, name: 'Dog $index', age: dog.age),
+);
+final aged = numbered.redefine.sequence(
+  [1, 5],
+  (dog, age) => Dog(id: dog.id, name: dog.name, age: age),
+);
+```
+
+## JsonFixtureFactory
+
+`abstract class JsonFixtureFactory<Model> extends FixtureFactory<Model>`: also creates the
+JSON. It has all the members above, with these differences and additions.
+
+| Signature | Meaning |
+|---|---|
+| `JsonFixtureDefinition<Model> jsonDefinition()` | implement it: how a Model becomes JSON |
+| `DefineJson<Model> get defineJson` | creates a JSON definition |
+| `JsonRedefine<Model> get redefine` | like `redefine`, and every form returns a `JsonFixtureFactory<Model>` |
+| `RedefineJson<Model> get redefineJson` | changes only the JSON |
+| `JsonFixtureFactory<Model> using(Faker faker)` | a JSON Factory that draws from `faker` |
+| `Map<String, dynamic> makeJson()` | the JSON of a new Model |
+| `List<Map<String, dynamic>> makeManyJson(int number)` | the JSON of `number` new Models |
+| `(Model, Map<String, dynamic>) makeWithJson()` | a new Model with its JSON |
+| `List<(Model, Map<String, dynamic>)> makeManyWithJson(int number)` | `number` new Models, each with its JSON |
+| `Map<String, dynamic> makeJsonFrom(Model model)` | the JSON of an existing Model |
+| `List<Map<String, dynamic>> makeManyJsonFrom(List<Model> models)` | the JSON of existing Models, each with its position as Index |
+
+`makeJsonFrom` and `makeManyJsonFrom` apply `redefineJson`, not `redefine`.
+
+```dart
+final factory = DogFixture.factory();
+
+final Map<String, dynamic> json = factory.makeJson();
+final List<Map<String, dynamic>> array = factory.makeManyJson(3);
+final (Dog, Map<String, dynamic>) pair = factory.makeWithJson();
+final List<(Dog, Map<String, dynamic>)> pairs = factory.makeManyWithJson(3);
+final from = factory.makeJsonFrom(pair.$1);
+final manyFrom = factory.makeManyJsonFrom([pair.$1]);
+final JsonFixtureFactory<Dog> seeded = factory.using(Faker(seed: 42));
+```
+
+### defineJson
+
+`defineJson` and `defineJson.indexed` belong to `DefineJson<Model>`:
+
+| Signature | Meaning |
+|---|---|
+| `JsonFixtureDefinition<Model> call(Map<String, dynamic> Function(Model model) builder)` | without the Index |
+| `JsonFixtureDefinition<Model> indexed(JsonFixtureDefinitionBuilder<Model> builder)` | with the Index |
+
+`typedef JsonFixtureDefinitionBuilder<Model> = Map<String, dynamic> Function(Model model, int index)`
+
+```dart
+JsonFixtureDefinition<Dog> jsonDefinition() =>
+    defineJson.indexed((dog, index) => {'position': index, 'name': dog.name});
+```
+
+### redefine on a JSON Factory
+
+`JsonRedefine<Model> extends Redefine<Model>`:
+
+| Signature | Meaning |
+|---|---|
+| `JsonFixtureFactory<Model> call(Model Function(Model model) change)` | changes every Model |
+| `JsonFixtureFactory<Model> indexed(Model Function(Model model, int index) change)` | with the Index |
+| `JsonFixtureFactory<Model> sequence<V>(List<V> values, Model Function(Model model, V value) change)` | with a Sequence |
+
+```dart
+final JsonFixtureFactory<Dog> old = DogFixture.factory()
+    .redefine((dog) => Dog(id: dog.id, name: dog.name, age: 20));
+```
+
+### redefineJson
+
+`redefineJson` and `redefineJson.indexed` belong to `RedefineJson<Model>`:
+
+| Signature | Meaning |
+|---|---|
+| `JsonFixtureFactory<Model> call(Map<String, dynamic> Function(Map<String, dynamic> json) change)` | changes every JSON |
+| `JsonFixtureFactory<Model> indexed(Map<String, dynamic> Function(Map<String, dynamic> json, int index) change)` | with the Index |
+
+```dart
+final broken = DogFixture.factory()
+    .redefineJson((json) => json..remove('name'))
+    .redefineJson.indexed((json, index) => json..['position'] = index);
+```
+
+## Definitions
+
+`final class FixtureDefinition<Model>` and `final class JsonFixtureDefinition<Model>` are
+recipes with no public member. Only `define` and `defineJson` create them.
+
+## Annotations
+
+From `package:data_fixture_dart_annotations/data_fixture_dart_annotations.dart`.
+
+### FixtureFor
+
+`const FixtureFor(Type modelType, {String? constructor, bool? hasJson})`: asks for a
+Generated factory of `modelType`. Its fields have the same names.
+
+```dart
+@FixtureFor(Owner)
+@FixtureFor(Dog, constructor: 'puppy', hasJson: false)
+void fixtures() {}
+```
+
+### Fake
+
+| Signature | Meaning |
+|---|---|
+| `const Fake.oneOf(List<Object?> values)` | one of the constants |
+| `const Fake.count(int length)` | the length of a list or a set |
+| `const Fake.nullable({required double probability})` | sometimes `null` |
+
+The other constructors choose a `dart_faker` value: all of them, with their parameters, are
+listed in [Annotations](/generator/annotations#values).
+
+```dart
+@Fake.email(unique: true)
+final String contact;
+```
+
+The generator reads the fields `method`, `returnType`, `arguments`, `unique`,
+`uniqueParameters`, `values`, `length` and `probability` of a `Fake`. The enums for their
+parameters are `FakeCasing` (`lower`, `upper`, `mixed`), `FakeHashAlgorithm` (`md5`, `sha1`,
+`sha256`, `sha512`), `FakeQuantity` (`length`, `area`, `volume`, `weight`, `speed`,
+`temperature`, `time`, `data`) and `FakeSex` (`female`, `male`).
+
+## Generated code
+
+For `@FixtureFor(Dog)`, the generator writes:
+
+| Declaration | Meaning |
+|---|---|
+| `extension DogFixture on Dog` with `static FixtureFactory<Dog> factory()` | the Factory; `JsonFixtureFactory<Dog>` when the Model has JSON |
+| `abstract class DogHaving<F extends FixtureFactory<Dog>>` with `F call({int id, String name, int age})` | the type of `having`: one parameter per constructor parameter |
+| `extension DogFixtureHaving on FixtureFactory<Dog>` with `DogHaving<FixtureFactory<Dog>> get having` | [having](/generator/having) |
+| `extension DogJsonFixtureHaving on JsonFixtureFactory<Dog>` with `DogHaving<JsonFixtureFactory<Dog>> get having` | `having` that keeps JSON |
+
+```dart
+final DogHaving<FixtureFactory<Dog>> having = DogFixture.factory().having;
+final Dog rex = having(name: 'Rex', age: 20).make();
+```
+
+A [sealed Model](/generator/models#sealed-models) gets `factory()` and no `having`. A private
+case of a Freezed union gets a static of the sealed type, such as
+`ShapeFixture.square()`, with no `having`.
+
+```dart
+final Payment payment = PaymentFixture.factory().make();
+final Shape square = ShapeFixture.square().make();
+```

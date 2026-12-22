@@ -1,0 +1,87 @@
+---
+title: Inferred values
+description: The values the generator chooses from the name and type of a field.
+---
+
+# Inferred values
+
+The generator chooses a value for each parameter of the constructor, from its name and type.
+A [Fake annotation](/generator/annotations) wins over it.
+
+## By type
+
+| Field | Value |
+|---|---|
+| `int` named `id` | the Index |
+| `int`, `double`, `String`, `bool`, `DateTime` with a [known name](#by-name) | the value of that name |
+| any other `int` | `faker.integer(min: 0, max: 99)` |
+| any other `double` | `faker.decimal()` |
+| any other `String` | `faker.lorem.word()` |
+| any other `bool` | `faker.boolean()` |
+| any other `DateTime` | `faker.date.past()` |
+| enum | a random constant |
+| another Model | its Factory, generated when missing |
+| `List`, `Iterable` or `Set` | 3 elements |
+| `Map` | empty |
+| nullable | filled like the others, never `null` by default |
+| any other type, such as `Uri` | a generator error that names the field |
+
+For a nullable field of an unsupported type, `@Fake.oneOf([null])` leaves it `null`.
+
+## By name
+
+Names are compared without underscores and case, so `first_name` and `firstName` are the
+same.
+
+| Type | Name | Value |
+|---|---|---|
+| `String` | `firstName` | `person.firstName()` |
+| `String` | `middleName` | `person.middleName()` |
+| `String` | `lastName`, `surname` | `person.lastName()` |
+| `String` | `name`, `fullName` | `person.fullName()` |
+| `String` | `jobTitle` | `person.jobTitle()` |
+| `String` | `username` | `internet.username()` |
+| `String` | `password` | `internet.password()` |
+| `String` | `email`, `emailAddress` | `internet.email()` |
+| `String` | `url`, `website` | `internet.url()` |
+| `String` | `phone`, `phoneNumber` | `phone.number()` |
+| `String` | `address`, `homeAddress`, `billingAddress`, `shippingAddress`, `streetAddress` | `location.address()` |
+| `String` | `street` | `location.street()` |
+| `String` | `city` | `location.city()` |
+| `String` | `country` | `location.country()` |
+| `String` | `countryCode` | `location.countryCode()` |
+| `String` | `postalCode`, `zipCode` | `location.postalCode()` |
+| `String` | `company` | `company.name()` |
+| `String` | `description` | `lorem.sentence()` |
+| `String` | `title` | `lorem.word()` |
+| `double` | `latitude` | `location.latitude()` |
+| `double` | `longitude` | `location.longitude()` |
+| `double` | `price` | `commerce.price()` |
+| `DateTime` | `birthday`, `birthDate` | `date.birthdate()` |
+
+A name is also known when its last words are, possibly in the plural: `userEmail` and
+`emails` hold email addresses, `billingCity` a city. `name`, `title` and `address` count only
+as the whole name, so `fileName` and `ipAddress` are just strings. Letters are not compared:
+`county` is not a country.
+
+```dart
+class Customer {
+  Customer({
+    required this.id, // the Index
+    required this.firstName, // person.firstName()
+    required this.billingCity, // location.city()
+    required this.emails, // three of internet.email()
+    required this.since, // date.past()
+    this.nickname, // lorem.word(), never null
+  });
+
+  final int id;
+  final String firstName;
+  final String billingCity;
+  final List<String> emails;
+  final DateTime since;
+  final String? nickname;
+}
+```
+
+Dates are relative to 1 January 2025: see [Dates](/guides/seeds-and-uniqueness#dates).

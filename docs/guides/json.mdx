@@ -1,82 +1,98 @@
 ---
-title: JSON fixtures
-description: Create the JSON of a model, alone or together with its instance.
+title: JSON
+description: Create the JSON of a Model, alone or together with the Model.
 ---
 
-# JSON fixtures
+# JSON
 
-Extend `JsonFixtureFactory` and implement `jsonDefinition()`, which turns a model into its
-JSON:
+Extend `JsonFixtureFactory` and add the JSON definition, which turns a Model into its JSON:
 
 ```dart
+extension DogFixture on Dog {
+  static JsonFixtureFactory<Dog> factory() => _DogFixtureFactory();
+}
+
 class _DogFixtureFactory extends JsonFixtureFactory<Dog> {
   @override
-  FixtureDefinition<Dog> definition() => define(
-        (faker, [int index = 0]) => Dog(
+  FixtureDefinition<Dog> definition() => define.indexed(
+        (faker, index) => Dog(
           id: index,
           name: faker.person.firstName(),
-          age: faker.randomGenerator.integer(15, min: 1),
+          age: faker.integer(min: 1, max: 15),
         ),
       );
 
   @override
   JsonFixtureDefinition<Dog> jsonDefinition() => defineJson(
-        (dog, [int index = 0]) => {
-          'id': index,
-          'name': dog.name,
-          'age': dog.age,
-        },
+        (dog) => {'id': dog.id, 'name': dog.name, 'age': dog.age},
       );
 }
 ```
 
-```dart
-DogFixture.factory().makeJsonObject(); // one JSON object
-DogFixture.factory().makeJsonArray(3); // a list of three
-```
+`defineJson.indexed((dog, index) => ...)` receives the Index too. It is the same Index the
+Model was built with.
 
-`makeJsonArray` builds every model with index 0 and passes the real position only to
-`jsonDefinition()`. Use its `index` for positions, as above, rather than `dog.id`.
-
-## A model together with its JSON
-
-Useful to test a parser against the instance it should return:
+## Make JSON
 
 ```dart
-final result = DogFixture.factory().makeSingleWithJsonObject();
-
-result.object; // the dog
-result.json; // its JSON
+DogFixture.factory().makeJson(); // one JSON object
+DogFixture.factory().makeManyJson(3); // a list of three
 ```
 
-`makeManyWithJsonArray(3)` returns a list of them.
+## A Model with its JSON
 
-## The JSON of an existing model
+Useful to test a parser against the instance it should return. The result is a record:
 
 ```dart
-final dog = DogFixture.factory().makeSingle();
+final (dog, json) = DogFixture.factory().makeWithJson();
 
-DogFixture.factory().makeJsonObjectFromSingle(dog);
-DogFixture.factory().makeJsonArrayFromMany([dog]);
+final pairs = DogFixture.factory().makeManyWithJson(3);
+pairs.first.$1; // the dog
+pairs.first.$2; // its JSON
 ```
 
-Nested models use the same methods inside `jsonDefinition()`:
+## The JSON of an existing Model
 
 ```dart
-'dogs': DogFixture.factory().makeJsonArrayFromMany(owner.dogs),
+final dogs = DogFixture.factory().makeMany(2);
+
+DogFixture.factory().makeJsonFrom(dogs.first);
+DogFixture.factory().makeManyJsonFrom(dogs); // Index 0 and 1
 ```
 
-## Variants with JSON
-
-Use `redefineJson` instead of `redefine`, and return a `JsonFixtureDefinition`. It changes
-the model, and the JSON follows:
+These apply `redefineJson` but not `redefine`, since the Model already exists. Nested Models
+use them inside the JSON definition:
 
 ```dart
-JsonFixtureDefinition<Dog> old() => redefineJson(
-      (dog, [int index = 0]) => Dog(id: dog.id, name: dog.name, age: 20),
-    );
+'dogs': DogFixture.factory().makeManyJsonFrom(owner.dogs),
+```
+
+## Traits keep JSON
+
+`redefine` on a JSON Factory returns a JSON Factory, so a Trait declared on
+`JsonFixtureFactory<Dog>` can be followed by `makeJson`. See [Traits](/guides/traits).
+
+## Change only the JSON
+
+`redefineJson` changes the JSON and leaves the Model as it is. Use it to test missing keys
+and wrong types:
+
+```dart
+extension BrokenDogJson on JsonFixtureFactory<Dog> {
+  JsonFixtureFactory<Dog> withoutName() =>
+      redefineJson((json) => json..remove('name'));
+
+  JsonFixtureFactory<Dog> ageAsText() =>
+      redefineJson((json) => {...json, 'age': '${json['age']}'});
+
+  JsonFixtureFactory<Dog> tagged() =>
+      redefineJson.indexed((json, index) => json..['tag'] = 'dog-$index');
+}
 ```
 
 ```dart
-DogFixture.factory().old().makeJsonObject(); // 'age' is 20
+DogFixture.factory().withoutName().ageAsText().makeJson();
 ```
+
+The change receives a copy of the JSON, which it may edit and return. Maps and lists nested
+in it are not copied.

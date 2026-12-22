@@ -4,6 +4,19 @@ Annotations to generate [data_fixture_dart](https://pub.dev/packages/data_fixtur
 
 Add this package to `dependencies`, and `data_fixture_dart` and `data_fixture_dart_generator` to `dev_dependencies`:
 
+```yaml
+dependencies:
+  data_fixture_dart_annotations: ^4.0.0-dev.1
+
+dev_dependencies:
+  data_fixture_dart: ^4.0.0-dev.1
+  data_fixture_dart_generator: ^4.0.0-dev.1
+  build_runner: ^2.17.2
+```
+
+Then list your Models in a file of the test folder. The
+[documentation](https://docs.page/MyLittleSuite/data_fixture_dart/generator/annotations) lists every annotation.
+
 ```dart
 // test/fixtures.dart
 @FixtureFor(Dog)
