@@ -5,6 +5,7 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:data_fixture_dart_annotations/data_fixture_dart_annotations.dart';
 import 'package:source_gen/source_gen.dart';
 
+import '../imports.dart';
 import '../model.dart';
 import 'fixture_value.dart';
 
@@ -20,7 +21,10 @@ const _fake = TypeChecker.typeNamed(
 /// the type of the field.
 FixtureValue? annotatedValue(Model model, ModelParameter parameter) {
   final annotations = {
-    for (final element in _annotatedElements(model, parameter.element))
+    for (final element in [
+      parameter.element,
+      ...parameter.counterparts,
+    ].expand((element) => _annotatedElements(model, element)))
       for (final annotation in _fake.annotationsOf(element))
         if (_givesValue(annotation)) annotation,
   };
@@ -138,13 +142,18 @@ FixtureValue _oneOf(
   for (final value in values) {
     final valueType = value.type!;
     final element = valueType.element;
-    final String? code;
+    String? code;
+    var written = '';
     if (element is EnumElement && !element.isPrivate) {
       final constant = element.constants[_enumIndex(value)];
-      code = constant.isPrivate ? null : '${element.name}.${constant.name}';
-      imports.add(element);
+      if (!constant.isPrivate) {
+        code = '${element.name}.${constant.name}';
+        written = '${typeRef(element)}.${constant.name}';
+        imports.add(element);
+      }
     } else {
       code = _literal(value);
+      written = code ?? '';
     }
     if (code == null) {
       fail(
@@ -166,7 +175,7 @@ FixtureValue _oneOf(
         '${type.getDisplayString()}.',
       );
     }
-    constants.add(code);
+    constants.add(written);
   }
 
   return FixtureValue(

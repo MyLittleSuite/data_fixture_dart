@@ -1,10 +1,21 @@
 import '../model.dart';
 import 'factory_emitter.dart';
 
-/// The extension through which a test reaches the Generated factory of [model].
-String emitFactoryExtension(Model model) =>
-    '''
-extension ${model.name}Fixture on ${model.name} {
-  static ${factoryType(model)} factory() => ${factoryClassName(model)}();
+/// The extension through which a test reaches the Generated factory of [model],
+/// and those of its [variants].
+String emitFactoryExtension(
+  Declaration model, {
+  required bool hasJson,
+  List<Model> variants = const [],
+}) {
+  String accessor(String name, Declaration of, bool hasJson) =>
+      'static ${factoryType(of, hasJson: hasJson)} $name() => '
+      '${factoryClassName(of)}();';
+
+  return '''
+extension ${model.name}Fixture on ${model.type} {
+  ${accessor('factory', model, hasJson)}
+  ${[for (final variant in variants) accessor(variant.variant!, variant, variant.hasJson)].join('\n')}
 }
 ''';
+}

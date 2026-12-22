@@ -43,6 +43,43 @@ final dogs = DogFixture.factory().using(Faker(seed: 42)).makeMany(3);
 
 For now, lists, sets and maps are empty and nullable fields without an annotation are `null`. A field of a type with no value, such as an enum, is an error that names it.
 
+## Sealed, Freezed and primary-constructor Models
+
+`final` Models and Models with a primary constructor need nothing special. Annotations go on the constructor parameters.
+
+A `sealed` Model gets a Factory that picks one of its subtypes with the Faker, and each subtype gets its own. Sealed hierarchies can be nested, and a subtype listed with `@FixtureFor` keeps its options:
+
+```dart
+PaymentFixture.factory().make(); // a Cash, a Card or a Transfer
+CardFixture.factory().make();
+```
+
+- The Factory of a sealed Model has no `having`: its fields are those of the subtype. Use the `having` of the subtype's Factory.
+- It is a JSON Factory when it can give JSON for every subtype: through the `toJson` of the sealed type, or through the Factory of each subtype. `hasJson: false` turns it off.
+- A sealed Model with no concrete subtype is an error that names it.
+- A subtype that generated code cannot create, such as a private or generic class, is never picked, and the build warns about it. If the sealed type has no `toJson` of its own, the Factory then has no JSON.
+- `constructor:` does not apply to a sealed Model.
+
+In a Freezed union, a public case such as `= Circle` is a subtype like any other. A private one such as `= _Square` is built by its redirecting constructor, and its Factory, of the sealed type and without `having`, is named after that constructor:
+
+```dart
+@freezed
+sealed class Shape with _$Shape {
+  const factory Shape.circle(int radius) = Circle;
+  const factory Shape.square(int side) = _Square;
+}
+
+CircleFixture.factory().having(radius: 2).make();
+ShapeFixture.square().make();
+ShapeFixture.factory().make(); // either
+```
+
+An unnamed one is reached with `ShapeFixture.unnamed()`. A Freezed class declared `sealed` that is not a union, with one private case, is a Model like any other.
+
+## Types with the same name
+
+When two libraries of a generated file declare the same name, they are imported with a prefix. Two Models with the same name are an error, since their Factories would clash.
+
 ## Set fields with having
 
 `having` sets the fields that matter to one test. The others keep their generated values, and the Model needs no `copyWith`:

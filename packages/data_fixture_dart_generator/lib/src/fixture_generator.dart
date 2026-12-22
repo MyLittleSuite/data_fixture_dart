@@ -27,42 +27,123 @@ class FixtureGenerator extends Generator {
     if (models.isEmpty) return null;
 
     final imports = Imports(buildStep.inputId);
-    final declarations = StringBuffer();
 
     // Listed Models come first, so that they are never discovered again.
-    final names = {for (final model in models) model.name: model.element};
-    final pending = Queue<Model>.of(models);
-    while (pending.isNotEmpty) {
-      final model = pending.removeFirst();
-      imports.add(model.element);
+    final found = <String, Declaration>{
+      for (final model in models) model.name: model,
+    };
+    final values = <Declaration, List<FixtureValue>>{};
+    final pending = Queue<Declaration>.of(models);
 
-      final values = [
+    void discover(ClassElement element) {
+      final known = found[element.name];
+      if (known == null) {
+        final model = readModel(element);
+        found[element.name!] = model;
+        pending.add(model);
+      } else if (known.element != element) {
+        throw _sameName(element);
+      }
+    }
+
+    void resolve(Model model) {
+      final resolved = [
         for (final parameter in model.parameters)
           resolveValue(model, parameter),
       ];
-      values.forEach(imports.addFor);
-      for (final element in values.expand((value) => value.nestedModels)) {
-        final known = names[element.name];
-        if (known == null) {
-          names[element.name!] = element;
-          pending.add(readModel(element));
-        } else if (known != element) {
-          throw _sameName(element);
-        }
-      }
-
-      declarations
-        ..writeln(emitFactory(model, values))
-        ..writeln(emitFactoryExtension(model))
-        ..writeln(emitHaving(model, imports));
+      values[model] = resolved;
+      resolved.forEach(imports.addFor);
+      resolved.expand((value) => value.nestedModels).forEach(discover);
     }
 
-    return '// ignore_for_file: type=lint\n\n$imports\n\n$declarations';
+    while (pending.isNotEmpty) {
+      final model = pending.removeFirst();
+      imports.add(model.element);
+      switch (model) {
+        case Model():
+          resolve(model);
+        case SealedModel():
+          model.subtypes.forEach(discover);
+          model.enums.forEach(imports.add);
+          model.variants.forEach(resolve);
+      }
+    }
+
+    // A sealed Factory gives JSON when it can for every subtype.
+    bool hasJson(Declaration model) => switch (model) {
+      Model() => model.hasJson,
+      SealedModel(askedJson: false) => false,
+      SealedModel() =>
+        model.subtypes.every((element) => hasJson(found[element.name]!)) &&
+            (model.hasToJson ||
+                model.isComplete &&
+                    model.enums.isEmpty &&
+                    model.variants.isEmpty),
+    };
+
+    // The Models that a sealed Factory builds.
+    final picked = <ClassElement>{
+      for (final model in found.values)
+        if (model is SealedModel) ...model.subtypes,
+    };
+
+    final declarations = StringBuffer();
+    for (final model in found.values) {
+      switch (model) {
+        case Model():
+          declarations
+            ..writeln(
+              emitFactory(
+                model,
+                values[model]!,
+                isSubtype: picked.contains(model.element),
+              ),
+            )
+            ..writeln(emitFactoryExtension(model, hasJson: model.hasJson))
+            ..writeln(emitHaving(model, imports));
+        case SealedModel():
+          final json = hasJson(model);
+          if (model.askedJson == true && !json) {
+            throw InvalidGenerationSourceError(
+              '@FixtureFor(${model.name}, hasJson: true) needs JSON for every '
+              'subtype of ${model.name}.',
+              element: model.element,
+            );
+          }
+          declarations
+            ..writeln(
+              emitSealedFactory(
+                model,
+                hasJson: json,
+                subtypes: [
+                  for (final element in model.subtypes) found[element.name]!,
+                ],
+              ),
+            )
+            ..writeln(
+              emitFactoryExtension(
+                model,
+                hasJson: json,
+                variants: model.variants,
+              ),
+            );
+          for (final variant in model.variants) {
+            declarations.writeln(emitFactory(variant, values[variant]!));
+            log.warning(
+              '${model.name}Fixture.${variant.variant}() gets no `having`: it '
+              'builds a private subtype of ${model.name}.',
+            );
+          }
+      }
+    }
+
+    return '// ignore_for_file: type=lint\n\n'
+        '${imports.resolve('$declarations')}';
   }
 
   /// The Models of the `@FixtureFor` annotations of [library].
-  List<Model> _listedModels(LibraryReader library) {
-    final models = <String, Model>{};
+  List<Declaration> _listedModels(LibraryReader library) {
+    final models = <String, Declaration>{};
     for (final annotated in library.allElements) {
       for (final annotation in _fixtureFor.annotationsOf(annotated)) {
         final reader = ConstantReader(annotation);

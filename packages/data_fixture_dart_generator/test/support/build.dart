@@ -23,9 +23,16 @@ void fixtures() {}
 /// The result of building the fixtures of package `a`, made of [sources], whose
 /// keys are paths in the package.
 class Build {
-  Build._(this._sources, this._generated, this.errors, this.warnings);
+  Build._(
+    this._sources,
+    this._languageVersion,
+    this._generated,
+    this.errors,
+    this.warnings,
+  );
 
   final Map<String, String> _sources;
+  final String _languageVersion;
   final String? _generated;
 
   /// What the builder reported, empty when the build succeeded.
@@ -41,7 +48,10 @@ class Build {
     return _generated!;
   }
 
-  static Future<Build> of(Map<String, String> sources) async {
+  static Future<Build> of(
+    Map<String, String> sources, {
+    String languageVersion = '3.6',
+  }) async {
     final readerWriter = TestReaderWriter(rootPackage: 'a');
     await readerWriter.testing.loadIsolateSources();
 
@@ -63,6 +73,7 @@ class Build {
     final output = AssetId('a', '.dart_tool/build/generated/a/$_output');
     return Build._(
       sources,
+      languageVersion,
       result.succeeded && readerWriter.testing.exists(output)
           ? readerWriter.testing.readString(output)
           : null,
@@ -115,7 +126,7 @@ class Build {
       'name': 'a',
       'rootUri': '${directory.uri}',
       'packageUri': 'lib/',
-      'languageVersion': '3.6',
+      'languageVersion': _languageVersion,
     });
     final packageConfig = File.fromUri(directory.uri.resolve('packages.json'))
       ..writeAsStringSync(jsonEncode(packages));

@@ -1,4 +1,5 @@
 import 'package:analyzer/dart/element/element.dart';
+import 'package:build/build.dart';
 import 'package:source_gen/source_gen.dart';
 
 import 'model.dart';
@@ -11,7 +12,11 @@ String? whyNotConstructible(ClassElement element) {
   }
   if (element.isPrivate) return '$name is private';
   if (element.typeParameters.isNotEmpty) return '$name is generic';
-  if (element.isSealed) return '$name is sealed';
+  if (element.isSealed && _plainConstructor(element) == null) {
+    return _subtypes(element).isEmpty
+        ? '$name is sealed and has no concrete subtype'
+        : null;
+  }
   if (_constructors(element).isEmpty) {
     return element.isAbstract
         ? '$name is abstract'
@@ -21,11 +26,11 @@ String? whyNotConstructible(ClassElement element) {
 }
 
 /// Reads [element] as a Model built by [constructorName], the unnamed
-/// constructor when not given.
+/// constructor when not given, or as a sealed Model.
 ///
 /// The Factory has JSON when the Model has a `toJson` method, unless [hasJson]
 /// says otherwise.
-Model readModel(
+Declaration readModel(
   ClassElement element, {
   String? constructorName,
   bool? hasJson,
@@ -36,6 +41,10 @@ Model readModel(
       'Cannot generate a Factory for ${element.name}: $reason.',
       element: element,
     );
+  }
+
+  if (element.isSealed && _plainConstructor(element) == null) {
+    return _readSealed(element, constructorName, hasJson);
   }
 
   final constructor = _constructor(element, constructorName);
@@ -51,18 +60,175 @@ Model readModel(
   return Model(
     element: element,
     constructor: constructor,
-    parameters: constructor.formalParameters.map(ModelParameter.new).toList(),
+    parameters: _parameters(element, constructor),
     hasJson: hasJson ?? hasToJson,
   );
 }
 
+SealedModel _readSealed(
+  ClassElement element,
+  String? constructorName,
+  bool? hasJson,
+) {
+  if (constructorName != null) {
+    throw InvalidGenerationSourceError(
+      '@FixtureFor(${element.name}) takes no constructor: ${element.name} is '
+      'sealed, and its Factory picks a subtype.',
+      element: element,
+    );
+  }
+
+  final found = _subtypes(element);
+  for (final reason in found.skipped) {
+    log.warning(
+      'The Factory of ${element.name} never picks a subtype: $reason.',
+    );
+  }
+  final hasToJson = _hasToJson(element);
+  return SealedModel(
+    element,
+    subtypes: found.classes,
+    enums: found.enums,
+    variants: [
+      for (final (name, constructor) in found.variants)
+        Model(
+          element: element,
+          constructor: constructor,
+          parameters: _parameters(element, constructor),
+          hasJson: hasJson != false && hasToJson,
+          variant: name,
+        ),
+    ],
+    isComplete: found.skipped.isEmpty,
+    hasToJson: hasToJson,
+    askedJson: hasJson,
+  );
+}
+
+/// What the Factory of a sealed Model can pick.
+class _Subtypes {
+  final List<ClassElement> classes = [];
+  final List<EnumElement> enums = [];
+  final List<(String, ConstructorElement)> variants = [];
+
+  /// Why the other subtypes are left out.
+  final List<String> skipped = [];
+
+  bool get isEmpty => classes.isEmpty && enums.isEmpty && variants.isEmpty;
+}
+
+/// The direct subtypes of the sealed [element]. Those of a private sealed
+/// subtype take its place.
+_Subtypes _subtypes(ClassElement element) {
+  final found = _Subtypes();
+
+  void visit(ClassElement parent) {
+    for (final subtype in _directSubtypes(parent)) {
+      if (subtype is EnumElement && !subtype.isPrivate) {
+        found.enums.add(subtype);
+        continue;
+      }
+      if (subtype is! ClassElement) {
+        found.skipped.add('${subtype.name} is not a class');
+        continue;
+      }
+      if (!subtype.isPrivate) {
+        final reason = whyNotConstructible(subtype);
+        reason == null ? found.classes.add(subtype) : found.skipped.add(reason);
+      } else if (subtype.isSealed) {
+        visit(subtype);
+      } else {
+        // Freezed unions: only the redirecting factory can name the subtype.
+        final constructor = _redirectingTo(element, subtype);
+        final name = constructor?.name == 'new' ? 'unnamed' : constructor?.name;
+        name == null || name == 'factory'
+            ? found.skipped.add(
+                '${subtype.name} is private, and no public redirecting '
+                'constructor of ${element.name} builds it',
+              )
+            : found.variants.add((name, constructor!));
+      }
+    }
+  }
+
+  visit(element);
+  return found;
+}
+
+Iterable<InterfaceElement> _directSubtypes(ClassElement element) {
+  final library = element.library;
+  return <InterfaceElement>[
+    ...library.classes,
+    ...library.enums,
+    ...library.mixins,
+  ].where(
+    (candidate) => [
+      candidate.supertype,
+      ...candidate.interfaces,
+      ...candidate.mixins,
+      if (candidate is MixinElement) ...candidate.superclassConstraints,
+    ].any((type) => type?.element == element),
+  );
+}
+
+/// The public constructor of [element] that redirects to [target].
+ConstructorElement? _redirectingTo(
+  ClassElement element,
+  InterfaceElement target,
+) {
+  for (final constructor in element.constructors) {
+    if (!constructor.isPrivate &&
+        constructor.redirectedConstructor?.baseElement.enclosingElement ==
+            target) {
+      return constructor;
+    }
+  }
+  return null;
+}
+
+/// The constructor of a sealed class that is not a union, such as a Freezed
+/// class declared `sealed`: its only subtype is private, and this constructor
+/// builds it.
+ConstructorElement? _plainConstructor(ClassElement element) {
+  final subtypes = _directSubtypes(element).toList();
+  if (subtypes.length != 1 || !subtypes.single.isPrivate) return null;
+  return _redirectingTo(element, subtypes.single);
+}
+
+/// The parameters of [constructor], each with its counterparts in the
+/// constructors linked to it by a redirection.
+List<ModelParameter> _parameters(
+  ClassElement element,
+  ConstructorElement constructor,
+) {
+  final linked = [
+    ?constructor.redirectedConstructor?.baseElement,
+    for (final supertype in element.allSupertypes)
+      for (final other in supertype.element.constructors)
+        if (other.redirectedConstructor?.baseElement == constructor) other,
+  ];
+  return [
+    for (final (position, parameter) in constructor.formalParameters.indexed)
+      ModelParameter(parameter, [
+        for (final other in linked)
+          for (final (index, candidate) in other.formalParameters.indexed)
+            if (parameter.isNamed
+                ? candidate.isNamed && candidate.name == parameter.name
+                : !candidate.isNamed && index == position)
+              candidate,
+      ]),
+  ];
+}
+
 /// The constructors that generated code can call.
 Iterable<ConstructorElement> _constructors(ClassElement element) =>
-    element.constructors.where(
-      (constructor) =>
-          !constructor.isPrivate &&
-          (constructor.isFactory || !element.isAbstract),
-    );
+    element.isSealed
+    ? [?_plainConstructor(element)]
+    : element.constructors.where(
+        (constructor) =>
+            !constructor.isPrivate &&
+            (constructor.isFactory || !element.isAbstract),
+      );
 
 ConstructorElement _constructor(ClassElement element, String? name) {
   final constructors = _constructors(element).toList();
