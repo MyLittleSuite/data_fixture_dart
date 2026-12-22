@@ -18,11 +18,11 @@ extension DogFixture on Dog {
 
 class _DogFixtureFactory extends JsonFixtureFactory<Dog> {
   @override
-  FixtureDefinition<Dog> definition() => define(
-        (faker, [int index = 0]) => Dog(
+  FixtureDefinition<Dog> definition() => define.indexed(
+        (faker, index) => Dog(
           id: index,
-          name: faker.person.name(),
-          age: faker.randomGenerator.integer(15, min: 1),
+          name: faker.person.firstName(),
+          age: faker.integer(min: 1, max: 15),
         ),
       );
 

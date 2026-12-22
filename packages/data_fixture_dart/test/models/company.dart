@@ -1,11 +1,11 @@
 import 'package:data_fixture_dart/data_fixture_dart.dart';
 
-import 'person.dart' as model;
+import 'person.dart';
 
 class Company {
   final int id;
   final String name;
-  final List<model.Person> employees;
+  final List<Person> employees;
 
   Company({
     required this.id,
@@ -20,11 +20,11 @@ extension CompanyFixture on Company {
 
 class _CompanyFixtureFactory extends JsonFixtureFactory<Company> {
   @override
-  FixtureDefinition<Company> definition() => define(
-        (faker, [int index = 0]) => Company(
+  FixtureDefinition<Company> definition() => define.indexed(
+        (faker, index) => Company(
           id: index,
           name: faker.company.name(),
-          employees: model.PersonFixture.factory().makeMany(5),
+          employees: PersonFixture.factory().makeMany(5),
         ),
       );
 
@@ -41,8 +41,8 @@ class _CompanyFixtureFactory extends JsonFixtureFactory<Company> {
         (company, [int index = 0]) => {
           "id": index,
           "name": company.name,
-          "employees": model.PersonFixture.factory()
-              .makeJsonArrayFromMany(company.employees),
+          "employees":
+              PersonFixture.factory().makeJsonArrayFromMany(company.employees),
         },
       );
 }

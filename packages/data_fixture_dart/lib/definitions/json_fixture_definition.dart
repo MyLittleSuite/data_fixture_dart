@@ -14,25 +14,21 @@ abstract class JsonFixtureDefinition<Model> extends JsonFixtureMaker<Model> {
   JsonFixtureDefinition(this.fixtureDefinition, this.jsonDefinition);
 
   @override
-  List<Map<String, dynamic>> makeJsonArray(
-    int number, {
-    bool growableList = false,
-  }) =>
-      List.generate(
-        number,
-        (int index) => jsonDefinition(fixtureDefinition.makeSingle(), index),
-        growable: growableList,
+  List<Map<String, dynamic>> makeJsonArray(int number) =>
+      fixtureDefinition.scope.run(
+        (_) => List.generate(
+          number,
+          (int index) => jsonDefinition(fixtureDefinition.make(), index),
+        ),
       );
 
   @override
-  List<Map<String, dynamic>> makeJsonArrayFromMany(
-    List<Model> objects, {
-    bool growableList = false,
-  }) {
-    return objects.map((Model model) {
-      return jsonDefinition(model, objects.indexOf(model));
-    }).toList(growable: growableList);
-  }
+  List<Map<String, dynamic>> makeJsonArrayFromMany(List<Model> objects) =>
+      fixtureDefinition.scope.run(
+        (_) => objects
+            .map((Model model) => jsonDefinition(model, objects.indexOf(model)))
+            .toList(),
+      );
 
   @override
   Map<String, dynamic> makeJsonObject() => makeJsonArray(1).first;
@@ -44,31 +40,26 @@ abstract class JsonFixtureDefinition<Model> extends JsonFixtureMaker<Model> {
   }
 
   @override
-  List<FixtureTuple<Model>> makeManyWithJsonArray(
-    int number, {
-    bool growableList = false,
-  }) {
-    return fixtureDefinition
-        .makeMany(number)
-        .asMap()
-        .entries
-        .map((MapEntry<int, Model> entry) {
-      final Map<String, dynamic> json = jsonDefinition(entry.value, entry.key);
-      return FixtureTuple(object: entry.value, json: json);
-    }).toList(growable: growableList);
-  }
+  List<FixtureTuple<Model>> makeManyWithJsonArray(int number) =>
+      fixtureDefinition.scope.run(
+        (_) => fixtureDefinition
+            .makeMany(number)
+            .asMap()
+            .entries
+            .map((MapEntry<int, Model> entry) => FixtureTuple(
+                  object: entry.value,
+                  json: jsonDefinition(entry.value, entry.key),
+                ))
+            .toList(),
+      );
 
   @override
   FixtureTuple<Model> makeSingleWithJsonObject() =>
       makeManyWithJsonArray(1).first;
 
   @override
-  List<Model> makeMany(int number, {bool growableList = false}) =>
-      fixtureDefinition.makeMany(
-        number,
-        growableList: growableList,
-      );
+  List<Model> makeMany(int number) => fixtureDefinition.makeMany(number);
 
   @override
-  Model makeSingle() => fixtureDefinition.makeSingle();
+  Model make() => fixtureDefinition.make();
 }

@@ -73,14 +73,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.3"
-  faker:
+  dart_faker:
     dependency: "direct main"
     description:
-      name: faker
-      sha256: "544c34e9e1d322824156d5a8d451bc1bb778263b892aded24ec7ba77b0706624"
+      name: dart_faker
+      sha256: ff2902d55f3fa434ae2b831da20f2066a9184b2db6b4909bfbd767b0ae647e82
       url: "https://pub.dev"
     source: hosted
-    version: "2.2.0"
+    version: "1.0.0"
   file:
     dependency: transitive
     description:

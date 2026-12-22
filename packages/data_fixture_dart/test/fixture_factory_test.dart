@@ -7,13 +7,13 @@ import 'models/dog.dart';
 import 'models/person.dart';
 
 void main() {
-  final faker = Faker();
+  final faker = Faker(seed: 1);
   final String expectedString1 = faker.lorem.word();
   final String expectedString2 = faker.lorem.word();
-  final DateTime expectedDate1 = faker.date.dateTime();
+  final DateTime expectedDate1 = faker.date.past();
 
   test('make one object', () {
-    final dog = DogFixture.factory().makeSingle();
+    final dog = DogFixture.factory().make();
 
     expect(dog.id, isNotNull);
     expect(dog.id, 0);
@@ -24,7 +24,7 @@ void main() {
   });
 
   test('make one object with redefinition', () {
-    final dog = DogFixture.factory().old().makeSingle();
+    final dog = DogFixture.factory().old().make();
 
     expect(dog.id, isNotNull);
     expect(dog.id, 0);
@@ -188,12 +188,25 @@ void main() {
   });
 
   test('make object from json', () {
-    final dog = DogFixture.factory().makeSingle();
+    final dog = DogFixture.factory().make();
     final result = DogFixture.factory().makeJsonObjectFromSingle(dog);
 
     expect(result["name"], equals(dog.name));
     expect(result["age"], equals(dog.age));
     expect(result["id"], equals(0));
+  });
+
+  test('lists are growable', () {
+    final dogs = DogFixture.factory();
+
+    expect(dogs.makeMany(1)..add(dogs.make()), hasLength(2));
+    expect(dogs.old().makeMany(1)..add(dogs.make()), hasLength(2));
+    expect(dogs.makeJsonArray(1)..add({}), hasLength(2));
+    expect(dogs.makeJsonArrayFromMany(dogs.makeMany(1))..add({}), hasLength(2));
+    expect(
+      dogs.makeManyWithJsonArray(1)..add(dogs.makeSingleWithJsonObject()),
+      hasLength(2),
+    );
   });
 
   test('make objects from a factory that mixes in FixtureFactory', () {
@@ -203,7 +216,7 @@ void main() {
   });
 
   test('make objects from a mixed in FixtureMaker', () {
-    final result = _MixedDogMaker().makeSingle();
+    final result = _MixedDogMaker().make();
 
     expect(result.id, equals(0));
   });
@@ -211,16 +224,15 @@ void main() {
 
 class _MixedDogFactory with FixtureFactory<Dog> {
   @override
-  FixtureDefinition<Dog> definition() => define(
-        (faker, [int index = 0]) => Dog(id: index, name: 'Rex', age: 1),
+  FixtureDefinition<Dog> definition() => define.indexed(
+        (faker, index) => Dog(id: index, name: 'Rex', age: 1),
       );
 }
 
 class _MixedDogMaker with FixtureMaker<Dog> {
   @override
-  List<Dog> makeMany(int number, {bool growableList = false}) =>
-      DogFixture.factory().makeMany(number, growableList: growableList);
+  List<Dog> makeMany(int number) => DogFixture.factory().makeMany(number);
 
   @override
-  Dog makeSingle() => makeMany(1).first;
+  Dog make() => makeMany(1).first;
 }

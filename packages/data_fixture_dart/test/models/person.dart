@@ -24,12 +24,12 @@ extension PersonFixture on Person {
 
 class _PersonFixtureFactory extends JsonFixtureFactory<Person> {
   @override
-  FixtureDefinition<Person> definition() => define(
-        (faker, [int index = 0]) => Person(
+  FixtureDefinition<Person> definition() => define.indexed(
+        (faker, index) => Person(
           id: index,
           firstName: faker.person.firstName(),
           lastName: faker.person.lastName(),
-          birthday: faker.date.dateTime(),
+          birthday: faker.date.past(years: 30),
           dogs: DogFixture.factory().makeMany(10),
         ),
       );
