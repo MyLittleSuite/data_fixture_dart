@@ -1,0 +1,45 @@
+---
+title: Variants of a model
+description: Name the special cases of a model with redefine.
+---
+
+# Variants of a model
+
+Tests often need a special case, such as an old dog. Add a method to the factory that
+returns `redefine`. It receives an instance built by `definition()` and returns the one
+to use:
+
+```dart
+class _DogFixtureFactory extends FixtureFactory<Dog> {
+  @override
+  FixtureDefinition<Dog> definition() => define(
+        (faker, [int index = 0]) => Dog(
+          id: index,
+          name: faker.person.firstName(),
+          age: faker.randomGenerator.integer(15, min: 1),
+        ),
+      );
+
+  FixtureDefinition<Dog> old() => redefine(
+        (dog, [int index = 0]) => Dog(id: dog.id, name: dog.name, age: 20),
+      );
+}
+```
+
+```dart
+DogFixture.factory().old().makeSingle();
+DogFixture.factory().old().makeMany(3);
+```
+
+A variant can take parameters:
+
+```dart
+FixtureDefinition<Dog> named(String name) => redefine(
+      (dog, [int index = 0]) => Dog(id: dog.id, name: name, age: dog.age),
+    );
+```
+
+Variants cannot be chained: `old()` returns a definition, which has no `named()`. Write a
+method with parameters when a test needs both.
+
+To create the JSON of a variant, see [JSON fixtures](/guides/json).

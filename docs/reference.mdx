@@ -1,0 +1,44 @@
+---
+title: Methods
+description: Every method of FixtureFactory and JsonFixtureFactory.
+---
+
+# Methods
+
+## Create instances
+
+Available on every factory and on its variants.
+
+| Method | Returns |
+|---|---|
+| `makeSingle()` | one model |
+| `makeMany(n)` | a list of `n` models |
+
+## Create JSON
+
+Available on a `JsonFixtureFactory`, and on its variants made with `redefineJson`.
+
+| Method | Returns |
+|---|---|
+| `makeJsonObject()` | the JSON of a new model |
+| `makeJsonArray(n)` | the JSON of `n` new models |
+| `makeSingleWithJsonObject()` | a new model with its JSON |
+| `makeManyWithJsonArray(n)` | `n` new models, each with its JSON |
+| `makeJsonObjectFromSingle(model)` | the JSON of an existing model |
+| `makeJsonArrayFromMany(models)` | the JSON of existing models |
+
+Methods that return a list take `growableList`, which is `false` by default.
+
+The methods that return a model with its JSON use `FixtureTuple`, with the fields `object`
+and `json`. To name that type, import `package:data_fixture_dart/misc/fixture_tuple.dart`.
+
+## Write a factory
+
+| Method | Use |
+|---|---|
+| `definition()` | implement it to say how a model is built |
+| `define(builder, {faker})` | creates that definition |
+| `redefine(builder, {faker})` | creates a variant |
+| `jsonDefinition()` | implement it to say how a model becomes JSON |
+| `defineJson(builder, {modelDefinition})` | creates that JSON definition |
+| `redefineJson(builder, {faker})` | creates a variant that can also create JSON |

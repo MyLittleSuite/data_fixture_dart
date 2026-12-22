@@ -1,0 +1,29 @@
+---
+title: data_fixture_dart
+description: Create model instances and their JSON for your Dart and Flutter tests.
+---
+
+# data_fixture_dart
+
+Describe once how a model is built, then create as many instances as your tests need,
+filled with realistic values from [faker](https://pub.dev/packages/faker).
+
+```dart
+DogFixture.factory().makeSingle(); // one dog
+DogFixture.factory().makeMany(10); // ten dogs
+DogFixture.factory().makeJsonObject(); // the JSON of a dog
+```
+
+## Features
+
+- **One definition per model.** Tests no longer repeat constructors full of dummy values.
+- **Variants.** Name the special cases, such as a company with no employees. See
+  [Variants of a model](/guides/variants).
+- **JSON.** Create the JSON of a model, alone or together with the instance it describes.
+  See [JSON fixtures](/guides/json).
+- **Plain Dart.** It works in Dart and Flutter projects, with no code generation.
+
+## Where to go next
+
+- [Getting started](/getting-started) installs the package and writes the first factory.
+- [Methods](/reference) lists every method of a factory.

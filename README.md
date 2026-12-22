@@ -2,10 +2,13 @@
 
 ![data_fixture_dart_ci](https://github.com/MyLittleSuite/data_fixture_dart/workflows/Dart%20CI/badge.svg)
 [![Pub](https://img.shields.io/pub/v/data_fixture_dart.svg)](https://pub.dev/packages/data_fixture_dart)
+[![Docs](https://img.shields.io/badge/Docs-docs.page-4f46e5)](https://docs.page/MyLittleSuite/data_fixture_dart)
 [![License: MIT](https://img.shields.io/badge/license-MIT-purple.svg)](https://opensource.org/licenses/MIT)
 [![contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg?style=flat)](https://github.com/dwyl/esta/issues)
 
 Create data models easily, with no headache.
+
+The full documentation is on [docs.page](https://docs.page/MyLittleSuite/data_fixture_dart).
 
 ## Usage
 
@@ -50,7 +53,7 @@ class _CompanyFixtureFactory extends FixtureFactory<Company> {
 // Create a single object of type Company.
 CompanyFixture.factory().makeSingle();
 // Create a single object of type Company with no employees.
-CompanyFixture.factory().empty("EmptyCompany").make();
+CompanyFixture.factory().empty("EmptyCompany").makeSingle();
 
 // Create 10 objects of type Company.
 CompanyFixture.factory().makeMany(10);
@@ -118,11 +121,11 @@ CompanyFixture.factory().makeManyWithJsonArray(10);
 
 3. With `JsonFixtureFactory` you can create a JSON from an external model object.
 ```dart
-final company = CompanyFixture.factory.makeSingle();
-final JSONObject = CompanyFixture.factory.makeJsonObjectFromSingle(from: company);
+final company = CompanyFixture.factory().makeSingle();
+final JSONObject = CompanyFixture.factory().makeJsonObjectFromSingle(company);
 
-final companies = CompanyFixture.factory.makeMany(3);
-final JSONArray = CompanyFixture.factory.makeJsonArrayFromMany(from: companies);
+final companies = CompanyFixture.factory().makeMany(3);
+final JSONArray = CompanyFixture.factory().makeJsonArrayFromMany(companies);
 ```
 
 ### Using a custom Faker instance

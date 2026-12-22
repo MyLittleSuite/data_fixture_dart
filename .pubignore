@@ -1,0 +1,22 @@
+# .pubignore replaces .gitignore for pub, so the rules that matter are repeated.
+
+# docs.page and design sources. pub.dev reads neither, and a top-level "docs/"
+# makes `dart pub publish --dry-run` fail with a warning.
+docs/
+docs.json
+GLOSSARY.md
+renovate.json
+.github/
+
+# From .gitignore
+*.class
+*.log
+*.swp
+*.iml
+.DS_Store
+.idea/
+.dart_tool/
+.packages
+.pub/
+.pub-cache/
+build/

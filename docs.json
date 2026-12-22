@@ -1,0 +1,37 @@
+{
+  "$schema": "https://docs.page/schema.json",
+  "name": "data_fixture_dart",
+  "description": "Create model instances and their JSON for your Dart and Flutter tests.",
+  "repository": "https://github.com/MyLittleSuite/data_fixture_dart",
+  "theme": {
+    "primary": "#0175C2"
+  },
+  "header": {
+    "showName": true,
+    "showThemeToggle": true,
+    "showGitHubCard": true
+  },
+  "sidebar": [
+    {
+      "group": "Overview",
+      "pages": [
+        { "title": "Introduction", "href": "/" },
+        { "title": "Getting started", "href": "/getting-started" }
+      ]
+    },
+    {
+      "group": "Guides",
+      "pages": [
+        { "title": "Variants of a model", "href": "/guides/variants" },
+        { "title": "JSON fixtures", "href": "/guides/json" },
+        { "title": "Custom Faker and seeds", "href": "/guides/custom-faker" }
+      ]
+    },
+    {
+      "group": "Reference",
+      "pages": [
+        { "title": "Methods", "href": "/reference" }
+      ]
+    }
+  ]
+}

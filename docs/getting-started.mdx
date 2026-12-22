@@ -1,0 +1,86 @@
+---
+title: Getting started
+description: Install data_fixture_dart and write the first factory.
+---
+
+# Getting started
+
+## Install
+
+Add the package to the `dev_dependencies`, since it is meant for tests:
+
+```sh
+dart pub add --dev data_fixture_dart
+```
+
+## Write a factory
+
+Take this model:
+
+```dart
+class Dog {
+  final int id;
+  final String name;
+  final int age;
+
+  Dog({required this.id, required this.name, required this.age});
+}
+```
+
+Its factory extends `FixtureFactory` and says how to build one dog. An extension makes it
+easy to reach:
+
+```dart
+import 'package:data_fixture_dart/data_fixture_dart.dart';
+
+extension DogFixture on Dog {
+  static _DogFixtureFactory factory() => _DogFixtureFactory();
+}
+
+class _DogFixtureFactory extends FixtureFactory<Dog> {
+  @override
+  FixtureDefinition<Dog> definition() => define(
+        (faker, [int index = 0]) => Dog(
+          id: index,
+          name: faker.person.firstName(),
+          age: faker.randomGenerator.integer(15, min: 1),
+        ),
+      );
+}
+```
+
+`index` is the position of the dog in the list being created, starting from 0.
+
+## Create instances
+
+```dart
+final dog = DogFixture.factory().makeSingle();
+final dogs = DogFixture.factory().makeMany(3); // ids 0, 1 and 2
+```
+
+## Nest factories
+
+A definition can use other factories:
+
+```dart
+class _OwnerFixtureFactory extends FixtureFactory<Owner> {
+  @override
+  FixtureDefinition<Owner> definition() => define(
+        (faker, [int index = 0]) => Owner(
+          name: faker.person.name(),
+          dogs: DogFixture.factory().makeMany(2),
+        ),
+      );
+}
+```
+
+## Name conflicts
+
+The package also exports `faker`, which has classes named `Person`, `Company` and others.
+If a model of yours has the same name, import your file with a prefix:
+
+```dart
+import 'package:data_fixture_dart/data_fixture_dart.dart';
+
+import 'person.dart' as model;
+```
