@@ -18,10 +18,14 @@ class DefineJson<Model> {
   DefineJson._();
 
   /// A JSON definition that does not need the Index.
+  ///
+  /// Throws an [ArgumentError] when [builder] accepts the Index too.
   JsonFixtureDefinition<Model> call(
     Map<String, dynamic> Function(Model model) builder,
-  ) =>
-      indexed((model, _) => builder(model));
+  ) {
+    _refuseTheIndex(builder, 'defineJson');
+    return indexed((model, _) => builder(model));
+  }
 
   /// A JSON definition that receives the Index too.
   JsonFixtureDefinition<Model> indexed(

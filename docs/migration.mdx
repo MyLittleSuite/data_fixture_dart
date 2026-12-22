@@ -6,7 +6,7 @@ description: Every 3.x name and signature, with its 4.0 replacement.
 # Migrating from 3.x
 
 4.0 is a breaking release with no deprecated aliases. The compiler reports most changes, but
-not all: read [what differs silently](#what-differs-silently) first.
+not all: read [what the compiler does not report](#what-the-compiler-does-not-report) first.
 
 4.0.0 is not on pub.dev yet: see the note on the [introduction](/).
 
@@ -18,16 +18,16 @@ not all: read [what differs silently](#what-differs-silently) first.
 4. Fix the compile errors with the tables on this page.
 5. Run the tests and look for hard-coded values.
 
-## What differs silently
+## What the compiler does not report
 
-### Builders with an optional Index still compile
+### Builders with an optional Index
 
 This is the change to look for first. A 3.x builder declares the Index as optional, and Dart
-accepts such a function where 4.0 expects one without it. It compiles, and the Index is
-**always 0**:
+accepts such a function where 4.0 expects one without it. It compiles, but 4.0 would never
+pass it the Index, so the call throws an `ArgumentError` when it runs:
 
 ```dart
-// Compiles in 4.0, and every dog gets id 0.
+// Compiles in 4.0, and throws when a dog is made.
 FixtureDefinition<Dog> definition() => define(
       (faker, [int index = 0]) => Dog(
         id: index,
@@ -37,9 +37,9 @@ FixtureDefinition<Dog> definition() => define(
     );
 ```
 
-The same happens with `redefine((dog, [int i = 0]) => ...)` and
-`defineJson((dog, [int index = 0]) => ...)`. Search your tests for `[int ` and either use
-`indexed`, or drop the parameter:
+The same happens with `redefine((dog, [int i = 0]) => ...)`,
+`defineJson((dog, [int index = 0]) => ...)` and `redefineJson`. Search your tests for `[int `
+and either use `indexed`, with a required Index, or drop the parameter:
 
 ```dart
 FixtureDefinition<Dog> definition() => define.indexed(
@@ -51,7 +51,7 @@ FixtureDefinition<Dog> definition() => define.indexed(
     );
 ```
 
-### Other changes
+### Silent changes
 
 | Change | 3.x | 4.0 |
 |---|---|---|

@@ -11,8 +11,12 @@ class Redefine<Model> {
   final FixtureFactory<Model> _source;
 
   /// Changes every Model.
-  FixtureFactory<Model> call(Model Function(Model model) change) =>
-      indexed((model, _) => change(model));
+  ///
+  /// Throws an [ArgumentError] when [change] accepts the Index too.
+  FixtureFactory<Model> call(Model Function(Model model) change) {
+    _refuseTheIndex(change, 'redefine');
+    return indexed((model, _) => change(model));
+  }
 
   /// Changes every Model, knowing its Index.
   FixtureFactory<Model> indexed(
@@ -47,8 +51,10 @@ class JsonRedefine<Model> extends Redefine<Model> {
   JsonRedefine._(JsonFixtureFactory<Model> super.source) : super._();
 
   @override
-  JsonFixtureFactory<Model> call(Model Function(Model model) change) =>
-      indexed((model, _) => change(model));
+  JsonFixtureFactory<Model> call(Model Function(Model model) change) {
+    _refuseTheIndex(change, 'redefine');
+    return indexed((model, _) => change(model));
+  }
 
   @override
   JsonFixtureFactory<Model> indexed(
@@ -81,10 +87,14 @@ class RedefineJson<Model> {
   final JsonFixtureFactory<Model> _source;
 
   /// Changes every JSON.
+  ///
+  /// Throws an [ArgumentError] when [change] accepts the Index too.
   JsonFixtureFactory<Model> call(
     Map<String, dynamic> Function(Map<String, dynamic> json) change,
-  ) =>
-      indexed((json, _) => change(json));
+  ) {
+    _refuseTheIndex(change, 'redefineJson');
+    return indexed((json, _) => change(json));
+  }
 
   /// Changes every JSON, knowing its Index.
   JsonFixtureFactory<Model> indexed(

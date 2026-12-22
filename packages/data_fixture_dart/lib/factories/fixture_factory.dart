@@ -9,6 +9,21 @@ part 'derived_fixture_factory.dart';
 part 'json_fixture_factory.dart';
 part 'redefinition.dart';
 
+/// Refuses a [builder] given to the direct form of [name] when it accepts the
+/// Index too, as `(faker, [int index = 0])` of 3.x does: it would compile and
+/// always get 0.
+void _refuseTheIndex(Function builder, String name) {
+  // `Never` asks only for a second parameter that takes an `int`, whatever the
+  // type of the first.
+  if (builder is Object? Function(Never, int)) {
+    throw ArgumentError(
+      'This builder also accepts the Index, which $name((value) => ...) never '
+      'passes. Use $name.indexed with a required index: '
+      '$name.indexed((value, index) => ...). Or remove the parameter.',
+    );
+  }
+}
+
 /// Creates the Fixtures of one Model.
 ///
 /// Traits are declared in an extension on this type.

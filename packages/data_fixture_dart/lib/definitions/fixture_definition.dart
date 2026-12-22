@@ -18,8 +18,12 @@ class Define<Model> {
   Define._();
 
   /// A Definition that does not need the Index.
-  FixtureDefinition<Model> call(Model Function(Faker faker) builder) =>
-      indexed((faker, _) => builder(faker));
+  ///
+  /// Throws an [ArgumentError] when [builder] accepts the Index too.
+  FixtureDefinition<Model> call(Model Function(Faker faker) builder) {
+    _refuseTheIndex(builder, 'define');
+    return indexed((faker, _) => builder(faker));
+  }
 
   /// A Definition that receives the Index too.
   FixtureDefinition<Model> indexed(FixtureDefinitionBuilder<Model> builder) =>
