@@ -19,7 +19,7 @@ class Person {
 }
 
 extension PersonFixture on Person {
-  static _PersonFixtureFactory factory() => _PersonFixtureFactory();
+  static JsonFixtureFactory<Person> factory() => _PersonFixtureFactory();
 }
 
 class _PersonFixtureFactory extends JsonFixtureFactory<Person> {
@@ -34,21 +34,6 @@ class _PersonFixtureFactory extends JsonFixtureFactory<Person> {
         ),
       );
 
-  JsonFixtureDefinition<Person> withFields({
-    required String firstName,
-    required String lastName,
-    DateTime? birthday,
-  }) =>
-      redefineJson(
-        (person, [int index = 0]) => Person(
-          id: index,
-          firstName: firstName,
-          lastName: lastName,
-          birthday: birthday,
-          dogs: person.dogs,
-        ),
-      );
-
   @override
   JsonFixtureDefinition<Person> jsonDefinition() => defineJson(
         (person, [int index = 0]) => {
@@ -58,5 +43,22 @@ class _PersonFixtureFactory extends JsonFixtureFactory<Person> {
           "birthday": person.birthday?.toIso8601String(),
           "dogs": DogFixture.factory().makeJsonArrayFromMany(person.dogs),
         },
+      );
+}
+
+extension PersonTraits on JsonFixtureFactory<Person> {
+  JsonFixtureFactory<Person> withFields({
+    required String firstName,
+    required String lastName,
+    DateTime? birthday,
+  }) =>
+      redefine(
+        (person) => Person(
+          id: person.id,
+          firstName: firstName,
+          lastName: lastName,
+          birthday: birthday,
+          dogs: person.dogs,
+        ),
       );
 }

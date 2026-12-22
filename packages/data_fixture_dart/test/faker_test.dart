@@ -99,7 +99,7 @@ void main() {
 
   test('a Redefinition shares the Faker of its Factory', () {
     final months = _Factory((faker, _) => faker.unique.date.monthName());
-    final shouted = months.redefine((month, [_ = 0]) => month.toUpperCase());
+    final shouted = months.redefine((month) => month.toUpperCase());
 
     final values = [
       ...months.makeMany(6),
@@ -112,7 +112,7 @@ void main() {
   test('a Redefinition of a Factory with a chosen Faker draws from it', () {
     String value() => _Factory((faker, _) => faker.person.fullName())
         .using(Faker(seed: 42))
-        .redefine((name, [_ = 0]) => name)
+        .redefine((name) => name)
         .make();
 
     expect(value(), equals(value()));

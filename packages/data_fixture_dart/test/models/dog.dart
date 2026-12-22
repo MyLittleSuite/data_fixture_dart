@@ -13,7 +13,7 @@ class Dog {
 }
 
 extension DogFixture on Dog {
-  static _DogFixtureFactory factory() => _DogFixtureFactory();
+  static JsonFixtureFactory<Dog> factory() => _DogFixtureFactory();
 }
 
 class _DogFixtureFactory extends JsonFixtureFactory<Dog> {
@@ -26,14 +26,6 @@ class _DogFixtureFactory extends JsonFixtureFactory<Dog> {
         ),
       );
 
-  JsonFixtureDefinition<Dog> old() => redefineJson(
-        (dog, [int index = 0]) => Dog(
-          id: index,
-          name: dog.name,
-          age: 20,
-        ),
-      );
-
   @override
   JsonFixtureDefinition<Dog> jsonDefinition() => defineJson(
         (dog, [int index = 0]) => {
@@ -42,4 +34,12 @@ class _DogFixtureFactory extends JsonFixtureFactory<Dog> {
           "age": dog.age,
         },
       );
+}
+
+extension DogTraits on JsonFixtureFactory<Dog> {
+  JsonFixtureFactory<Dog> old() =>
+      redefine((dog) => Dog(id: dog.id, name: dog.name, age: 20));
+
+  JsonFixtureFactory<Dog> named(String name) =>
+      redefine((dog) => Dog(id: dog.id, name: name, age: dog.age));
 }

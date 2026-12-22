@@ -1,80 +1,70 @@
-import 'package:data_fixture_dart/data_fixture_dart.dart';
-import 'package:data_fixture_dart/makers/json_fixture_maker.dart';
-import 'package:data_fixture_dart/misc/fixture_tuple.dart';
-import 'package:data_fixture_dart/src/faker_scope.dart';
+part of 'fixture_factory.dart';
 
-/// This class defines the rules to create a JSON Object from a model.
+/// Creates the Fixtures of one Model, and their JSON.
+///
+/// Traits that keep JSON are declared in an extension on this type.
 abstract class JsonFixtureFactory<Model> extends FixtureFactory<Model>
     implements JsonFixtureMaker<Model> {
-  /// The default JSON model definition.
+  /// The default JSON definition.
   JsonFixtureDefinition<Model> jsonDefinition();
 
-  /// Create a new JSON model fixture definition.
+  /// Creates a JSON definition.
   JsonFixtureDefinition<Model> defineJson(
-    JsonFixtureDefinitionBuilder<Model> jsonDefinition, {
-    FixtureDefinition<Model>? modelDefinition,
-  }) =>
-      _JsonFixtureDefinition(
-        modelDefinition ?? definition(),
-        jsonDefinition,
-      );
-
-  /// Edit the default JSON fixture definition.
-  JsonFixtureDefinition<Model> redefineJson(
-    FixtureRedefinitionBuilder<Model> redefinition,
+    JsonFixtureDefinitionBuilder<Model> builder,
   ) =>
-      _JsonFixtureDefinition(
-        redefine(redefinition),
-        jsonDefinition().jsonDefinition,
-      );
+      JsonFixtureDefinition._(builder);
+
+  @override
+  JsonRedefine<Model> get redefine => JsonRedefine._(this);
 
   @override
   JsonFixtureFactory<Model> using(Faker faker) =>
       _UsingJsonFixtureFactory(this, faker);
 
   @override
-  List<Map<String, dynamic>> makeJsonArray(int number) =>
-      jsonDefinition().makeJsonArray(number);
+  List<Map<String, dynamic>> makeJsonArray(int number) {
+    final recipe = jsonDefinition();
+    return _scope.run(
+      (_) => List.generate(
+        number,
+        (index) => recipe._builder(make(), index),
+      ),
+    );
+  }
 
   @override
-  List<Map<String, dynamic>> makeJsonArrayFromMany(List<Model> objects) =>
-      jsonDefinition().makeJsonArrayFromMany(objects);
+  List<Map<String, dynamic>> makeJsonArrayFromMany(List<Model> objects) {
+    final recipe = jsonDefinition();
+    return _scope.run(
+      (_) => objects
+          .map((model) => recipe._builder(model, objects.indexOf(model)))
+          .toList(),
+    );
+  }
 
   @override
-  Map<String, dynamic> makeJsonObject() => jsonDefinition().makeJsonObject();
+  Map<String, dynamic> makeJsonObject() => makeJsonArray(1).first;
 
   @override
   Map<String, dynamic> makeJsonObjectFromSingle(Model object) =>
-      jsonDefinition().makeJsonObjectFromSingle(object);
+      makeJsonArrayFromMany([object]).first;
 
   @override
-  List<FixtureTuple<Model>> makeManyWithJsonArray(int number) =>
-      jsonDefinition().makeManyWithJsonArray(number);
+  List<FixtureTuple<Model>> makeManyWithJsonArray(int number) {
+    final recipe = jsonDefinition();
+    return _scope.run((_) {
+      final models = makeMany(number);
+      return List.generate(
+        number,
+        (index) => FixtureTuple(
+          object: models[index],
+          json: recipe._builder(models[index], index),
+        ),
+      );
+    });
+  }
 
   @override
   FixtureTuple<Model> makeSingleWithJsonObject() =>
-      jsonDefinition().makeSingleWithJsonObject();
-}
-
-class _UsingJsonFixtureFactory<Model> extends JsonFixtureFactory<Model> {
-  _UsingJsonFixtureFactory(this._source, Faker faker)
-      : _fakerScope = FakerScope(faker);
-
-  final JsonFixtureFactory<Model> _source;
-  final FakerScope _fakerScope;
-
-  @override
-  FixtureDefinition<Model> definition() =>
-      _source.definition().withScope(_fakerScope);
-
-  @override
-  JsonFixtureDefinition<Model> jsonDefinition() =>
-      defineJson(_source.jsonDefinition().jsonDefinition);
-}
-
-class _JsonFixtureDefinition<Model> extends JsonFixtureDefinition<Model> {
-  _JsonFixtureDefinition(
-    FixtureDefinition<Model> fixtureDefinition,
-    JsonFixtureDefinitionBuilder<Model> jsonDefinition,
-  ) : super(fixtureDefinition, jsonDefinition);
+      makeManyWithJsonArray(1).first;
 }

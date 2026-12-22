@@ -15,7 +15,7 @@ class Company {
 }
 
 extension CompanyFixture on Company {
-  static _CompanyFixtureFactory factory() => _CompanyFixtureFactory();
+  static JsonFixtureFactory<Company> factory() => _CompanyFixtureFactory();
 }
 
 class _CompanyFixtureFactory extends JsonFixtureFactory<Company> {
@@ -28,14 +28,6 @@ class _CompanyFixtureFactory extends JsonFixtureFactory<Company> {
         ),
       );
 
-  FixtureDefinition<Company> empty() => redefine(
-        (company, [int index = 0]) => Company(
-          id: index,
-          name: company.name,
-          employees: [],
-        ),
-      );
-
   @override
   JsonFixtureDefinition<Company> jsonDefinition() => defineJson(
         (company, [int index = 0]) => {
@@ -44,5 +36,11 @@ class _CompanyFixtureFactory extends JsonFixtureFactory<Company> {
           "employees":
               PersonFixture.factory().makeJsonArrayFromMany(company.employees),
         },
+      );
+}
+
+extension CompanyTraits on JsonFixtureFactory<Company> {
+  JsonFixtureFactory<Company> empty() => redefine(
+        (company) => Company(id: company.id, name: company.name, employees: []),
       );
 }

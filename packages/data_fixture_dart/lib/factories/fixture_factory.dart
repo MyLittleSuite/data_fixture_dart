@@ -1,66 +1,50 @@
 import 'package:dart_faker/dart_faker.dart';
-import 'package:data_fixture_dart/definitions/fixture_definition.dart';
 import 'package:data_fixture_dart/makers/fixture_maker.dart';
+import 'package:data_fixture_dart/makers/json_fixture_maker.dart';
+import 'package:data_fixture_dart/misc/fixture_tuple.dart';
 import 'package:data_fixture_dart/src/faker_scope.dart';
 
-/// Type alias for fixture redefinition.
-typedef FixtureRedefinitionBuilder<Model> = Model Function(Model object,
-    [int i]);
+part '../definitions/fixture_definition.dart';
+part '../definitions/json_fixture_definition.dart';
+part 'derived_fixture_factory.dart';
+part 'json_fixture_factory.dart';
+part 'redefinition.dart';
 
-/// This abstract class specifies the definitions to create an object.
+/// Creates the Fixtures of one Model.
+///
+/// Traits are declared in an extension on this type.
 abstract mixin class FixtureFactory<Model> implements FixtureMaker<Model> {
-  final FakerScope _scope = FakerScope();
+  final FakerScope _rootScope = FakerScope();
 
-  /// The default model definition.
+  /// Decides which Faker this Factory draws from.
+  FakerScope get _scope => _rootScope;
+
+  /// The default Definition.
   FixtureDefinition<Model> definition();
 
-  /// Create a new model fixture definition, with `define((faker) => ...)` or
+  /// Creates a Definition, with `define((faker) => ...)` or
   /// `define.indexed((faker, index) => ...)`.
-  Define<Model> get define => Define._(_scope);
+  Define<Model> get define => Define._();
 
-  /// Edit the default fixture definition.
-  FixtureDefinition<Model> redefine(
-    FixtureRedefinitionBuilder<Model> redefinition,
-  ) =>
-      definition().changed(redefinition);
+  /// Redefines this Factory, with `redefine((model) => ...)`,
+  /// `redefine.indexed((model, index) => ...)` or
+  /// `redefine.sequence(values, (model, value) => ...)`.
+  Redefine<Model> get redefine => Redefine._(this);
 
   /// A Factory that draws from [faker].
   FixtureFactory<Model> using(Faker faker) => _UsingFixtureFactory(this, faker);
 
   @override
-  List<Model> makeMany(int number) => definition().makeMany(number);
+  List<Model> makeMany(int number) {
+    final recipe = definition();
+    return _scope.run(
+      (faker) => List.generate(
+        number,
+        (index) => recipe._builder(faker, index),
+      ),
+    );
+  }
 
   @override
-  Model make() => definition().make();
-}
-
-/// Creates the definition of a Factory.
-class Define<Model> {
-  Define._(this._scope);
-
-  final FakerScope _scope;
-
-  /// A definition that does not need the Index.
-  FixtureDefinition<Model> call(Model Function(Faker faker) builder) =>
-      indexed((faker, _) => builder(faker));
-
-  /// A definition that receives the Index too.
-  FixtureDefinition<Model> indexed(FixtureDefinitionBuilder<Model> builder) =>
-      _FixtureDefinitionImpl(builder, _scope);
-}
-
-class _UsingFixtureFactory<Model> extends FixtureFactory<Model> {
-  _UsingFixtureFactory(this._source, Faker faker)
-      : _fakerScope = FakerScope(faker);
-
-  final FixtureFactory<Model> _source;
-  final FakerScope _fakerScope;
-
-  @override
-  FixtureDefinition<Model> definition() =>
-      _source.definition().withScope(_fakerScope);
-}
-
-class _FixtureDefinitionImpl<Model> extends FixtureDefinition<Model> {
-  _FixtureDefinitionImpl(super.definition, super.scope);
+  Model make() => makeMany(1).first;
 }

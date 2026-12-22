@@ -1,45 +1,27 @@
-import 'package:dart_faker/dart_faker.dart';
-import 'package:data_fixture_dart/makers/fixture_maker.dart';
-import 'package:data_fixture_dart/src/faker_scope.dart';
+part of '../factories/fixture_factory.dart';
 
-/// Type alias for fixture definition.
+/// Builds one Model from fake values and its Index.
 typedef FixtureDefinitionBuilder<Model> = Model Function(
     Faker faker, int index);
 
-/// This defines a fixture to generate the model.
-abstract class FixtureDefinition<Model> implements FixtureMaker<Model> {
-  FixtureDefinition(this.definition, this.scope);
+/// The default recipe of a Factory: how one Model is built from fake values.
+///
+/// Create it with `define` and ask the Factory for the Fixtures.
+final class FixtureDefinition<Model> {
+  FixtureDefinition._(this._builder);
 
-  final FixtureDefinitionBuilder<Model> definition;
-
-  /// Decides which Faker the builder receives.
-  final FakerScope scope;
-
-  @override
-  List<Model> makeMany(int number) => scope.run(
-        (faker) => List.generate(
-          number,
-          (int index) => definition(faker, index),
-        ),
-      );
-
-  @override
-  Model make() => makeMany(1).first;
-
-  /// This definition, drawing from the Faker that [scope] decides.
-  FixtureDefinition<Model> withScope(FakerScope scope) =>
-      _DerivedFixtureDefinition(definition, scope);
-
-  /// This definition with [change] applied to every Model it builds.
-  FixtureDefinition<Model> changed(
-    Model Function(Model object, int index) change,
-  ) =>
-      _DerivedFixtureDefinition(
-        (faker, index) => change(definition(faker, index), index),
-        scope,
-      );
+  final FixtureDefinitionBuilder<Model> _builder;
 }
 
-class _DerivedFixtureDefinition<Model> extends FixtureDefinition<Model> {
-  _DerivedFixtureDefinition(super.definition, super.scope);
+/// Creates the Definition of a Factory.
+class Define<Model> {
+  Define._();
+
+  /// A Definition that does not need the Index.
+  FixtureDefinition<Model> call(Model Function(Faker faker) builder) =>
+      indexed((faker, _) => builder(faker));
+
+  /// A Definition that receives the Index too.
+  FixtureDefinition<Model> indexed(FixtureDefinitionBuilder<Model> builder) =>
+      FixtureDefinition._(builder);
 }
