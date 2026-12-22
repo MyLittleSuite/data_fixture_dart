@@ -1,0 +1,105 @@
+---
+title: Seeds and uniqueness
+description: Replay the values of a failed test, keep values unique and choose a locale.
+---
+
+# Seeds and uniqueness
+
+## One Faker for the whole graph
+
+The Factory a test calls is the Root factory. It creates a Faker with a random Seed on first
+use and keeps it. The Factories called while it builds, the Nested factories, draw from the
+same Faker. So one Seed reproduces the whole object graph.
+
+Factories made from it with `redefine` or `redefineJson` share that Faker. Two calls to
+`DogFixture.factory()` are two Factories, with two Seeds.
+
+## Replay a failed test
+
+`FixtureFactory.onSeed` is called with the Model type and the Seed each time a Root factory
+creates its Faker. Print the Seed when a test fails:
+
+```dart
+setUp(() {
+  FixtureFactory.onSeed =
+      (model, seed) => printOnFailure('$model: seed $seed');
+});
+```
+
+Then pass it back with `using`:
+
+```dart
+UserFixture.factory().using(Faker(seed: 42)).make();
+```
+
+The same Seed gives the same values when the test makes the same calls in the same order,
+with the same version of `dart_faker`. Values can differ across versions.
+
+`onSeed` is global. It is not called for a Nested factory, nor for a Faker passed to `using`.
+
+## Use your own Faker
+
+`using` returns a Factory that draws from the Faker you give it, and leaves the original
+unchanged. A Faker keeps its position, so two calls give different values:
+
+```dart
+final factory = DogFixture.factory().using(Faker(seed: 42));
+factory.make(); // one dog
+factory.make(); // another one
+```
+
+A Nested factory with its own `using` wins over the inherited Faker, and the Factories
+nested in it inherit that one:
+
+```dart
+class _KennelFixtureFactory extends FixtureFactory<Kennel> {
+  @override
+  FixtureDefinition<Kennel> definition() => define(
+        (faker) => Kennel(
+          name: faker.company.name(),
+          dogs: DogFixture.factory().using(Faker(seed: 1)).makeMany(3),
+        ),
+      );
+}
+```
+
+## Unique values
+
+Unique values are opt-in, through `faker.unique`:
+
+```dart
+FixtureDefinition<User> definition() => define.indexed(
+      (faker, index) => User(
+        id: index,
+        name: faker.person.fullName(),
+        email: faker.unique.internet.email(),
+      ),
+    );
+```
+
+They do not repeat across Nested factories, nor across calls on the same Factory:
+
+```dart
+final factory = UserFixture.factory();
+final users = [factory.make(), ...factory.makeMany(100)]; // all emails differ
+```
+
+Two separate Factories do not know of each other. When no new value is left, a
+`UniqueExhaustedException` is thrown.
+
+## Locales
+
+Pass a Faker with a locale. Add `dart_faker` to `dev_dependencies` to import the locale:
+
+```dart
+import 'package:data_fixture_dart/data_fixture_dart.dart';
+import 'package:dart_faker/locales/it_it.dart';
+
+final dog = DogFixture.factory().using(Faker(locale: itIt)).make();
+```
+
+## Dates
+
+Dates relative to now, such as `faker.date.past()`, are relative to 1 January 2025, not to
+the clock, so that a Seed keeps giving the same ones. Pass `referenceDate` to the `Faker` to
+change it.

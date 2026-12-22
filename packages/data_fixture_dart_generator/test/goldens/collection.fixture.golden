@@ -1,0 +1,82 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
+
+// **************************************************************************
+// FixtureGenerator
+// **************************************************************************
+
+// ignore_for_file: type=lint
+
+import 'package:a/collection.dart';
+import 'package:data_fixture_dart/data_fixture_dart.dart';
+
+class _$BoxFixtureFactory extends FixtureFactory<Box> {
+  @override
+  FixtureDefinition<Box> definition() => define(
+    (faker) => Box(
+      List.generate(3, (_) => faker.lorem.word()),
+      List.generate(3, (_) => faker.integer(min: 0, max: 99)),
+      _$setOf(
+        3,
+        (missing) =>
+            List.generate(missing, (_) => faker.integer(min: 0, max: 99)),
+      ),
+    ),
+  );
+}
+
+extension BoxFixture on Box {
+  static FixtureFactory<Box> factory() => _$BoxFixtureFactory();
+}
+
+/// The type of `having` on the Factories of [Box].
+abstract class BoxHaving<F extends FixtureFactory<Box>> {
+  F call({List<String> words, Iterable<int> counts, Set<int> numbers});
+}
+
+class _$BoxHaving<F extends FixtureFactory<Box>> implements BoxHaving<F> {
+  _$BoxHaving(this._redefine);
+
+  final F Function(Box Function(Box model) change) _redefine;
+
+  @override
+  F call({
+    Object? words = const _$BoxOmitted(),
+    Object? counts = const _$BoxOmitted(),
+    Object? numbers = const _$BoxOmitted(),
+  }) => _redefine(
+    (_$model) => Box(
+      words is _$BoxOmitted ? _$model.words : words as List<String>,
+      counts is _$BoxOmitted ? _$model.counts : counts as Iterable<int>,
+      numbers is _$BoxOmitted ? _$model.numbers : numbers as Set<int>,
+    ),
+  );
+}
+
+class _$BoxOmitted {
+  const _$BoxOmitted();
+}
+
+extension BoxFixtureHaving on FixtureFactory<Box> {
+  /// A Factory whose Models have the passed values in these fields.
+  BoxHaving<FixtureFactory<Box>> get having => _$BoxHaving(redefine.call);
+}
+
+extension BoxFixtureHavingJson on JsonFixtureFactory<Box> {
+  /// A Factory whose Models have the passed values in these fields.
+  BoxHaving<JsonFixtureFactory<Box>> get having => _$BoxHaving(redefine.call);
+}
+
+Set<E> _$setOf<E>(int length, List<E> Function(int missing) draw) {
+  final set = <E>{};
+  var draws = 0;
+  while (set.length < length) {
+    final before = set.length;
+    set.addAll(draw(length - before));
+    draws = set.length == before ? draws + 1 : 0;
+    if (draws == 1000) {
+      throw StateError('Cannot find $length different elements for a set.');
+    }
+  }
+  return set;
+}

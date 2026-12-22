@@ -1,0 +1,89 @@
+---
+title: Generator setup
+description: Add the generator, list your Models and run build_runner.
+---
+
+# Generator setup
+
+The generator writes the Factories of the Models you list. It needs Dart 3.13 or later.
+
+## Add the packages
+
+```yaml
+dependencies:
+  data_fixture_dart_annotations: ^4.0.0
+
+dev_dependencies:
+  data_fixture_dart: ^4.0.0
+  data_fixture_dart_generator: ^4.0.0
+  build_runner: ^2.17.2
+```
+
+The annotations are a regular dependency because you may put them on your Models. They are
+constants only and do not bring `dart_faker` into your app. 4.0.0 is not on pub.dev yet: see
+the note on the [introduction](/).
+
+## List your Models
+
+In a file of the test folder, put `@FixtureFor` on any top-level declaration:
+
+```dart
+// test/fixtures.dart
+import 'package:data_fixture_dart_annotations/data_fixture_dart_annotations.dart';
+import 'package:my_app/models/owner.dart';
+
+@FixtureFor(Owner)
+void fixtures() {}
+```
+
+The Models held by `Owner` get their Factories too, so you list only those you cannot reach
+from another one.
+
+| Option | Meaning |
+|---|---|
+| `constructor:` | the constructor that builds the Model, the unnamed one when not given |
+| `hasJson:` | whether the Factory has JSON; when not given, it has it if the Model has `toJson` |
+
+```dart
+@FixtureFor(Dog, constructor: 'puppy', hasJson: false)
+void puppyFixtures() {}
+```
+
+`hasJson: true` needs a `toJson` method with no required argument that returns a
+`Map<String, dynamic>`.
+
+## Generate
+
+```sh
+dart run build_runner build
+```
+
+This writes `test/fixtures.fixture.dart` next to your file. Import it in your tests:
+
+```dart
+import 'package:data_fixture_dart/data_fixture_dart.dart';
+
+import 'fixtures.fixture.dart';
+
+final owner = OwnerFixture.factory().make();
+final dogs = DogFixture.factory().using(Faker(seed: 42)).makeMany(3);
+final json = OwnerFixture.factory().makeJson();
+```
+
+## Traits
+
+Write them by hand, in an extension on `FixtureFactory<Dog>` or `JsonFixtureFactory<Dog>`.
+See [Traits](/guides/traits). For single fields, [having](/generator/having) needs no Trait.
+
+## Hand-written Factories
+
+A Generated factory is reached through an extension named after the Model, such as
+`DogFixture`. A hand-written extension with the same name clashes with it where both are
+imported: keep one. A Factory the generator writes always uses the generated Factories for
+its nested Models, also when you have a hand-written one.
+
+## Next
+
+- [Inferred values](/generator/inferred-values): what each field gets.
+- [Annotations](/generator/annotations): how to choose a value.
+- [Special Models](/generator/models): recursive, sealed, Freezed and others.

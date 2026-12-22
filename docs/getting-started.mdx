@@ -1,0 +1,107 @@
+---
+title: Getting started
+description: Install data_fixture_dart and write the first Factory.
+---
+
+# Getting started
+
+## Install
+
+The package is for tests, so it goes in `dev_dependencies`. It needs Dart 3.0 or later.
+
+```yaml
+dev_dependencies:
+  data_fixture_dart: ^4.0.0
+```
+
+4.0.0 is not on pub.dev yet: see the note on the [introduction](/).
+
+## Write a Factory
+
+Take this Model:
+
+```dart
+class Dog {
+  Dog({required this.id, required this.name, required this.age});
+
+  final int id;
+  final String name;
+  final int age;
+}
+```
+
+Its Factory extends `FixtureFactory` and gives the Definition. An extension makes it easy
+to reach:
+
+```dart
+import 'package:data_fixture_dart/data_fixture_dart.dart';
+
+extension DogFixture on Dog {
+  static FixtureFactory<Dog> factory() => _DogFixtureFactory();
+}
+
+class _DogFixtureFactory extends FixtureFactory<Dog> {
+  @override
+  FixtureDefinition<Dog> definition() => define.indexed(
+        (faker, index) => Dog(
+          id: index,
+          name: faker.person.firstName(),
+          age: faker.integer(min: 1, max: 15),
+        ),
+      );
+}
+```
+
+`faker` is a `Faker` of `dart_faker`, which the package exports.
+
+## The Index
+
+`define.indexed` receives the Index, the position of the Fixture in its batch. When a
+Definition does not need it, use `define`, which receives only the Faker:
+
+```dart
+FixtureDefinition<Dog> definition() => define(
+      (faker) => Dog(
+        id: faker.integer(min: 1, max: 1000),
+        name: faker.person.firstName(),
+        age: faker.integer(min: 1, max: 15),
+      ),
+    );
+```
+
+## Create Fixtures
+
+```dart
+final dog = DogFixture.factory().make();
+final dogs = DogFixture.factory().makeMany(3); // ids 0, 1 and 2
+```
+
+## Nest Factories
+
+A Definition can call other Factories. A Nested factory draws from the same Faker as the
+Factory the test called, and has its own Index, which starts from 0.
+
+```dart
+class _OwnerFixtureFactory extends FixtureFactory<Owner> {
+  @override
+  FixtureDefinition<Owner> definition() => define(
+        (faker) => Owner(
+          name: faker.person.fullName(),
+          dogs: DogFixture.factory().makeMany(2),
+        ),
+      );
+}
+```
+
+## Name conflicts
+
+Only `Faker`, `FakerLocale` and `UniqueExhaustedException` are exported from `dart_faker`,
+so its classes such as `Person` or `Company` do not clash with your Models. For the other
+types, add `dart_faker` to `dev_dependencies` and import it where you need it.
+
+## Next
+
+- [Traits](/guides/traits) for special cases.
+- [JSON](/guides/json) for the JSON of a Model.
+- [Seeds and uniqueness](/guides/seeds-and-uniqueness) to replay a failed test.
+- [Generator](/generator/setup) to have the Factories written for you.

@@ -1,0 +1,276 @@
+---
+title: Migrating from 3.x
+description: Every 3.x name and signature, with its 4.0 replacement.
+---
+
+# Migrating from 3.x
+
+4.0 is a breaking release with no deprecated aliases. The compiler reports most changes, but
+not all: read [what the compiler does not report](#what-the-compiler-does-not-report) first.
+
+4.0.0 is not on pub.dev yet: see the note on the [introduction](/).
+
+## Steps
+
+1. Use Dart 3.0 or later.
+2. Set `data_fixture_dart: ^4.0.0` in `dev_dependencies`, and remove `faker` if you added it.
+3. Rewrite every builder that declares `[int index = 0]` (see below).
+4. Fix the compile errors with the tables on this page.
+5. Run the tests and look for hard-coded values.
+
+## What the compiler does not report
+
+### Builders with an optional Index
+
+This is the change to look for first. A 3.x builder declares the Index as optional, and Dart
+accepts such a function where 4.0 expects one without it. It compiles, but 4.0 would never
+pass it the Index, so the call throws an `ArgumentError` when it runs:
+
+```dart
+// Compiles in 4.0, and throws when a dog is made.
+FixtureDefinition<Dog> definition() => define(
+      (faker, [int index = 0]) => Dog(
+        id: index,
+        name: faker.person.firstName(),
+        age: 3,
+      ),
+    );
+```
+
+The same happens with `redefine((dog, [int i = 0]) => ...)`,
+`defineJson((dog, [int index = 0]) => ...)` and `redefineJson`. Search your tests for `[int `
+and either use `indexed`, with a required Index, or drop the parameter:
+
+```dart
+FixtureDefinition<Dog> definition() => define.indexed(
+      (faker, index) => Dog(
+        id: index,
+        name: faker.person.firstName(),
+        age: 3,
+      ),
+    );
+```
+
+### Silent changes
+
+| Change | 3.x | 4.0 |
+|---|---|---|
+| Index in `makeJsonArray`, now `makeManyJson` | every Model was built with Index 0; only the JSON definition got the position | the Model and its JSON get the same Index, so `dog.id` is 0, 1, 2 |
+| Equal Models in `makeJsonArrayFromMany`, now `makeManyJsonFrom` | they shared the position of the first one | each has its own position |
+| Lists | not growable unless `growableList: true` | always growable, so code that expects `add` to throw no longer does |
+| Faker between calls | each call ran `definition()` again, with a new Faker or the same Seed | a Factory keeps one Faker: with `using(Faker(seed: 42))`, two `make()` calls on the same Factory give different values |
+| Faker of nested Factories | each had its own | they draw from the Faker of the Root factory |
+| Values for a Seed | those of `faker` | other values: update hard-coded expectations |
+| Dates | `faker.date` could reach any year | `date.past()` and others are relative to 1 January 2025 |
+| Model and JSON | `redefineJson` changed the Model, and the JSON followed | `redefine` does that; `redefineJson` changes only the JSON, and also applies to `makeJsonFrom` |
+
+The last one is also a compile error when the old `redefineJson` builder builds a Model.
+
+## Names and signatures
+
+### Factory
+
+| 3.x | 4.0 |
+|---|---|
+| `FixtureDefinition<M> definition()` | the same |
+| `define(builder, {Faker? faker})` | `define((faker) => ...)` or `define.indexed((faker, index) => ...)`; `using(faker)` instead of `faker:` |
+| `redefine(builder, {Faker? faker})`, returns a `FixtureDefinition<M>` | `redefine((model) => ...)`, `redefine.indexed(...)`, `redefine.sequence(...)`; returns a `FixtureFactory<M>` |
+| `makeSingle()` | `make()` |
+| `makeMany(n, {bool growableList})` | `makeMany(n)` |
+
+### JSON Factory
+
+| 3.x | 4.0 |
+|---|---|
+| `JsonFixtureDefinition<M> jsonDefinition()` | the same |
+| `defineJson(builder, {modelDefinition})` | `defineJson((model) => ...)` or `defineJson.indexed((model, index) => ...)`; no `modelDefinition:` |
+| `redefineJson(builder, {faker})`, changes the Model | `redefine(...)`, which keeps JSON; `redefineJson((json) => ...)` now changes the JSON |
+| `makeJsonObject()` | `makeJson()` |
+| `makeJsonArray(n, {growableList})` | `makeManyJson(n)` |
+| `makeSingleWithJsonObject()` | `makeWithJson()` |
+| `makeManyWithJsonArray(n, {growableList})` | `makeManyWithJson(n)` |
+| `makeJsonObjectFromSingle(model)` | `makeJsonFrom(model)` |
+| `makeJsonArrayFromMany(models, {growableList})` | `makeManyJsonFrom(models)` |
+
+### Other types
+
+| 3.x | 4.0 |
+|---|---|
+| `FixtureDefinition<M>(builder, {faker})`, `.definition`, `.faker` | no public member: create it with `define` |
+| `FixtureDefinition.makeSingle()`, `.makeMany(n)` | call them on the Factory |
+| `JsonFixtureDefinition<M>(fixtureDefinition, jsonDefinition)`, `.fixtureDefinition`, `.jsonDefinition` | no public member: create it with `defineJson` |
+| `JsonFixtureDefinition.make*` | call them on the Factory |
+| `FixtureDefinitionBuilder<M>`: `M Function(Faker faker, [int index])` | `M Function(Faker faker, int index)` |
+| `JsonFixtureDefinitionBuilder<M>`: `Map<String, dynamic> Function(M object, [int index])` | `Map<String, dynamic> Function(M model, int index)` |
+| `FixtureRedefinitionBuilder<M>`: `M Function(M object, [int i])` | removed: write the function type |
+| `FixtureTuple<M>` with `.object` and `.json` | the record `(M, Map<String, dynamic>)`, with `.$1` and `.$2` |
+| `FixtureMaker<M>`, `JsonFixtureMaker<M>` | not exported by the main library; their members have the new names |
+| everything of `package:faker/faker.dart` | only `Faker`, `FakerLocale` and `UniqueExhaustedException` of `dart_faker` |
+
+## Before and after
+
+### A Factory and its Traits
+
+3.x:
+
+```dart
+import 'package:data_fixture_dart/data_fixture_dart.dart';
+
+extension DogFixture on Dog {
+  static _DogFixtureFactory factory() => _DogFixtureFactory();
+}
+
+class _DogFixtureFactory extends JsonFixtureFactory<Dog> {
+  @override
+  FixtureDefinition<Dog> definition() => define(
+        (faker, [int index = 0]) => Dog(
+          id: index,
+          name: faker.person.firstName(),
+          age: faker.randomGenerator.integer(15, min: 1),
+        ),
+      );
+
+  @override
+  JsonFixtureDefinition<Dog> jsonDefinition() => defineJson(
+        (dog, [int index = 0]) => {'id': dog.id, 'name': dog.name},
+      );
+
+  JsonFixtureDefinition<Dog> old() => redefineJson(
+        (dog, [int index = 0]) => Dog(id: dog.id, name: dog.name, age: 20),
+      );
+}
+```
+
+4.0, with `old` as a Trait that can be combined with others:
+
+```dart
+import 'package:data_fixture_dart/data_fixture_dart.dart';
+
+extension DogFixture on Dog {
+  static JsonFixtureFactory<Dog> factory() => _DogFixtureFactory();
+}
+
+class _DogFixtureFactory extends JsonFixtureFactory<Dog> {
+  @override
+  FixtureDefinition<Dog> definition() => define.indexed(
+        (faker, index) => Dog(
+          id: index,
+          name: faker.person.firstName(),
+          age: faker.integer(min: 1, max: 14),
+        ),
+      );
+
+  @override
+  JsonFixtureDefinition<Dog> jsonDefinition() => defineJson(
+        (dog) => {'id': dog.id, 'name': dog.name},
+      );
+}
+
+extension DogTraits on JsonFixtureFactory<Dog> {
+  JsonFixtureFactory<Dog> old() =>
+      redefine((dog) => Dog(id: dog.id, name: dog.name, age: 20));
+}
+```
+
+### Calls
+
+3.x:
+
+```dart
+final dog = DogFixture.factory().makeSingle();
+final dogs = DogFixture.factory().makeMany(3, growableList: true);
+final json = DogFixture.factory().makeJsonObject();
+final array = DogFixture.factory().makeJsonArray(3);
+final one = DogFixture.factory().makeSingleWithJsonObject();
+one.object;
+one.json;
+final many = DogFixture.factory().makeManyWithJsonArray(3);
+final from = DogFixture.factory().makeJsonObjectFromSingle(dog);
+final manyFrom = DogFixture.factory().makeJsonArrayFromMany(dogs);
+```
+
+4.0:
+
+```dart
+final dog = DogFixture.factory().make();
+final dogs = DogFixture.factory().makeMany(3);
+final json = DogFixture.factory().makeJson();
+final array = DogFixture.factory().makeManyJson(3);
+final (model, itsJson) = DogFixture.factory().makeWithJson();
+final many = DogFixture.factory().makeManyWithJson(3);
+final from = DogFixture.factory().makeJsonFrom(dog);
+final manyFrom = DogFixture.factory().makeManyJsonFrom(dogs);
+```
+
+### A Seed
+
+3.x:
+
+```dart
+FixtureDefinition<Dog> definition() => define(
+      (faker, [int index = 0]) => Dog(
+        id: index,
+        name: faker.person.firstName(),
+        age: 3,
+      ),
+      faker: Faker(seed: 42),
+    );
+```
+
+4.0, where the test chooses the Faker and it also reaches nested Factories:
+
+```dart
+final dog = DogFixture.factory().using(Faker(seed: 42)).make();
+```
+
+## Imports of internal files
+
+Import `package:data_fixture_dart/data_fixture_dart.dart`. If you imported a file under it:
+
+| 3.x file | In 4.0 |
+|---|---|
+| `definitions/fixture_definition.dart`, `definitions/json_fixture_definition.dart` | parts of the Factory library: importing them is an error |
+| `factories/fixture_factory.dart` | still a library, without the `dart_faker` exports |
+| `factories/json_fixture_factory.dart` | a part: importing it is an error |
+| `makers/fixture_maker.dart`, `makers/json_fixture_maker.dart` | still libraries, with the new method names |
+| `misc/fixture_tuple.dart` | removed |
+
+## From faker to dart_faker
+
+`faker` is replaced by [dart_faker](https://pub.dev/packages/dart_faker). Your lambdas still
+receive a `faker`, but many methods have other names. There is no global `faker` constant:
+use the one the builder receives.
+
+| faker | dart_faker |
+|---|---|
+| `person.name()` | `person.fullName()` |
+| `person.firstName()`, `lastName()`, `prefix()`, `suffix()` | the same |
+| `company.name()`, `company.suffix()` | the same |
+| `company.position()`, `job.title()` | `person.jobTitle()` |
+| `address.city()`, `state()`, `country()`, `countryCode()` | `location.city()`, `state()`, `country()`, `countryCode()` |
+| `address.streetName()`, `streetAddress()`, `buildingNumber()` | `location.street()`, `streetAddress()`, `buildingNumber()` |
+| `address.zipCode()` | `location.postalCode()` |
+| `geo.latitude()`, `longitude()` | `location.latitude()`, `longitude()` |
+| `internet.email()` | the same |
+| `internet.userName()` | `internet.username()` |
+| `internet.password(length: 10)` | `internet.password(length: 10)`; the default is now 16 |
+| `internet.domainName()`, `httpUrl()`, `httpsUrl()` | `internet.domain()`, `url()` |
+| `internet.ipv4Address()`, `ipv6Address()` | `internet.ipv4()`, `ipv6()` |
+| `phoneNumber.us()` | `phone.number()` |
+| `lorem.word()`, `sentence()` | the same |
+| `lorem.words(3)`, a list | `multiple(lorem.word, count: 3)`; `lorem.words()` is one string |
+| `lorem.sentences(3).join(' ')` | `lorem.sentences(count: 3)`, one string |
+| `randomGenerator.integer(max, min: min)`, `max` excluded | `integer(min: min, max: max - 1)`, both included |
+| `randomGenerator.boolean()` | `boolean()` |
+| `randomGenerator.decimal(scale: s, min: m)` | `decimal(min: m, max: m + s)` |
+| `randomGenerator.element(list)` | `pick(list)` |
+| `randomGenerator.numberOfLength(n)` | `numericString(length: n)` |
+| `randomGenerator.string(n, min: n)` | `alphanumericString(length: n)` |
+| `guid.guid()` | `identifier.uuid()` |
+| `date.dateTime(minYear: a, maxYear: b)` | `date.between(from: DateTime(a), to: DateTime(b))` |
+| `date.dateTimeBetween(a, b)` | `date.between(from: a, to: b)` |
+| `Faker(seed: 42)` | the same |
+| `Faker(provider: FakerDataProvider(...))` | `pick` from your own list, or a custom `FakerLocale` |
+
+The Seed of `dart_faker` must be between 0 and 4294967295. For any other method, see the
+[dart_faker reference](https://docs.page/AngeloAvv/dart_faker).

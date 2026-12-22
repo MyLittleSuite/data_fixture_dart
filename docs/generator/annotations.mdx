@@ -1,0 +1,516 @@
+---
+title: Annotations
+description: Choose the value of a field with a Fake annotation.
+---
+
+# Annotations
+
+When the [Inferred value](/generator/inferred-values) of a field is not good enough, put a
+Fake annotation on the field, on the constructor parameter, or on a getter that reads it, such
+as `name` for a parameter stored in `_name`:
+
+```dart
+import 'package:data_fixture_dart_annotations/data_fixture_dart_annotations.dart';
+
+class User {
+  User({
+    required this.id,
+    required this.contact,
+    required this.age,
+    required this.role,
+    required this.tags,
+    this.bio,
+  });
+
+  final int id;
+
+  @Fake.email(unique: true)
+  final String contact;
+
+  @Fake.integer(min: 18, max: 99)
+  final int age;
+
+  @Fake.oneOf(['admin', 'user'])
+  final String role;
+
+  @Fake.count(5)
+  @Fake.city()
+  final List<String> tags;
+
+  @Fake.nullable(probability: 0.3)
+  final String? bio;
+}
+```
+
+## The annotations
+
+| Annotation | Meaning |
+|---|---|
+| `Fake.<value>(...)` | one value of `dart_faker`, from the [list](#values) below |
+| `Fake.oneOf(List<Object?> values)` | one of the constants: numbers, strings, booleans, durations, enum constants or `null` |
+| `Fake.count(int length)` | the number of elements of a list or a set, instead of 3 |
+| `Fake.nullable({required double probability})` | `null` with this probability, between 0 and 1 |
+
+On a list or a set, the annotation that chooses a value applies to each element. `count` and
+`nullable` combine with it.
+
+An annotation that does not fit the type of its field is a generator error.
+`@Fake.nullable` makes a field `null` the same way for the same Seed.
+
+```dart
+class Ticket {
+  Ticket({required this.code, required this.status, required this.holders, this.note});
+
+  @Fake.alphanumericString(length: 6, casing: FakeCasing.upper)
+  final String code;
+
+  @Fake.oneOf([1, 2, 3])
+  final int status;
+
+  @Fake.count(2)
+  final List<String> holders;
+
+  @Fake.nullable(probability: 0.5)
+  final String? note;
+}
+```
+
+## Unique values
+
+A value annotation with `unique: true` takes its value from `faker.unique`, so it does not
+repeat. Only the annotations whose parameters include `unique` accept it. Some parameters
+cannot be combined with `unique: true`, and the generator then reports an error.
+
+## Values
+
+Each annotation is named after a `dart_faker` method and takes its parameters. When the name
+alone would be ambiguous, the module comes first, as in `Fake.companyName`. Every parameter
+is optional, unless `dart_faker` requires it. `FakeCasing`, `FakeHashAlgorithm`,
+`FakeQuantity` and `FakeSex` stand for the enums of `dart_faker`.
+
+```dart
+class Pet {
+  Pet({required this.name, required this.breed, required this.ownerName, required this.sex});
+
+  @Fake.petName()
+  final String name;
+
+  @Fake.dog()
+  final String breed;
+
+  @Fake.firstName(sex: FakeSex.female)
+  final String ownerName;
+
+  @Fake.gender()
+  final String sex;
+}
+```
+
+### airline
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.aircraftType` | `unique` | `airline.aircraftType()`, `String` |
+| `Fake.airlineIataCode` | `unique` | `airline.airlineIataCode()`, `String` |
+| `Fake.airlineName` | `unique` | `airline.airlineName()`, `String` |
+| `Fake.airportIataCode` | `unique` | `airline.airportIataCode()`, `String` |
+| `Fake.airportName` | `unique` | `airline.airportName()`, `String` |
+| `Fake.flightNumber` |  | `airline.flightNumber()`, `String` |
+| `Fake.recordLocator` |  | `airline.recordLocator()`, `String` |
+| `Fake.seat` |  | `airline.seat()`, `String` |
+
+### animal
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.animalType` | `unique` | `animal.type()`, `String` |
+| `Fake.bird` | `unique` | `animal.bird()`, `String` |
+| `Fake.cat` | `unique` | `animal.cat()`, `String` |
+| `Fake.dog` | `unique` | `animal.dog()`, `String` |
+| `Fake.fish` | `unique` | `animal.fish()`, `String` |
+| `Fake.insect` | `unique` | `animal.insect()`, `String` |
+| `Fake.petName` | `unique` | `animal.petName()`, `String` |
+
+### book
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.bookGenre` | `unique` | `book.genre()`, `String` |
+| `Fake.format` | `unique` | `book.format()`, `String` |
+| `Fake.publisher` | `unique` | `book.publisher()`, `String` |
+| `Fake.title` | `unique` | `book.title()`, `String` |
+
+### color
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.cmyk` |  | `color.cmyk()`, `String` |
+| `Fake.colorName` | `unique` | `color.name()`, `String` |
+| `Fake.displayP3` |  | `color.displayP3()`, `String` |
+| `Fake.hex` |  | `color.hex()`, `String` |
+| `Fake.hsl` |  | `color.hsl()`, `String` |
+| `Fake.hsla` |  | `color.hsla()`, `String` |
+| `Fake.hwb` |  | `color.hwb()`, `String` |
+| `Fake.lab` |  | `color.lab()`, `String` |
+| `Fake.lch` |  | `color.lch()`, `String` |
+| `Fake.oklab` |  | `color.oklab()`, `String` |
+| `Fake.oklch` |  | `color.oklch()`, `String` |
+| `Fake.rgb` |  | `color.rgb()`, `String` |
+| `Fake.rgba` |  | `color.rgba()`, `String` |
+| `Fake.srgb` |  | `color.srgb()`, `String` |
+
+### commerce
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.commerceDepartment` | `unique` | `commerce.department()`, `String` |
+| `Fake.price` | `min`, `max`, `unique` | `commerce.price()`, `double` |
+| `Fake.productAdjective` | `unique` | `commerce.productAdjective()`, `String` |
+| `Fake.productDescription` | `unique` | `commerce.productDescription()`, `String` |
+| `Fake.productMaterial` | `unique` | `commerce.productMaterial()`, `String` |
+| `Fake.productName` | `unique` | `commerce.productName()`, `String` |
+| `Fake.sku` | `unique` | `commerce.sku()`, `String` |
+
+### company
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.buzzword` | `unique` | `company.buzzword()`, `String` |
+| `Fake.catchPhrase` | `unique` | `company.catchPhrase()`, `String` |
+| `Fake.companyDepartment` | `unique` | `company.department()`, `String` |
+| `Fake.companyName` | `unique` | `company.name()`, `String` |
+| `Fake.companySuffix` | `unique` | `company.suffix()`, `String` |
+| `Fake.companyTaxId` | `valid`, `unique` | `company.taxId()`, `String` |
+| `Fake.industry` | `unique` | `company.industry()`, `String` |
+| `Fake.registrationNumber` | `valid`, `unique` | `company.registrationNumber()`, `String` |
+| `Fake.vatId` | `valid`, `unique` | `company.vatId()`, `String` |
+
+### database
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.collation` | `unique` | `database.collation()`, `String` |
+| `Fake.columnName` | `unique` | `database.columnName()`, `String` |
+| `Fake.columnType` | `unique` | `database.columnType()`, `String` |
+| `Fake.engine` | `unique` | `database.engine()`, `String` |
+| `Fake.objectId` |  | `database.objectId()`, `String` |
+
+### date
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.birthdate` | `minAge`, `maxAge` | `date.birthdate()`, `DateTime` |
+| `Fake.duration` | `min`, `max` | `date.duration()`, `Duration` |
+| `Fake.future` | `years` | `date.future()`, `DateTime` |
+| `Fake.monthName` | `unique` | `date.monthName()`, `String` |
+| `Fake.past` | `years` | `date.past()`, `DateTime` |
+| `Fake.recent` | `days` | `date.recent()`, `DateTime` |
+| `Fake.soon` | `days` | `date.soon()`, `DateTime` |
+| `Fake.weekdayName` | `unique` | `date.weekdayName()`, `String` |
+
+### education
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.degree` | `unique` | `education.degree()`, `String` |
+| `Fake.institution` | `unique` | `education.institution()`, `String` |
+| `Fake.schoolType` | `unique` | `education.schoolType()`, `String` |
+| `Fake.subject` | `unique` | `education.subject()`, `String` |
+
+### emoji
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.emojiAnimal` | `unique` | `emoji.animal()`, `String` |
+| `Fake.emojiFood` | `unique` | `emoji.food()`, `String` |
+| `Fake.nature` | `unique` | `emoji.nature()`, `String` |
+| `Fake.smiley` | `unique` | `emoji.smiley()`, `String` |
+
+### faker
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.alphabeticString` | `length`, `casing` | `alphabeticString()`, `String` |
+| `Fake.alphanumericString` | `length`, `casing` | `alphanumericString()`, `String` |
+| `Fake.binaryString` | `length` | `binaryString()`, `String` |
+| `Fake.boolean` |  | `boolean()`, `bool` |
+| `Fake.decimal` | `min`, `max`, `precision` | `decimal()`, `double` |
+| `Fake.hexString` | `length`, `casing` | `hexString()`, `String` |
+| `Fake.integer` | `min`, `max` | `integer()`, `int` |
+| `Fake.numericString` | `length` | `numericString()`, `String` |
+| `Fake.octalString` | `length` | `octalString()`, `String` |
+| `Fake.pattern` | `format` | `pattern()`, `String` |
+| `Fake.regex` | `pattern` | `regex()`, `String` |
+
+### finance
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.accountName` | `unique` | `finance.accountName()`, `String` |
+| `Fake.accountNumber` | `length`, `unique` | `finance.accountNumber()`, `String` |
+| `Fake.accountType` | `unique` | `finance.accountType()`, `String` |
+| `Fake.amount` | `min`, `max`, `decimals` | `finance.amount()`, `String` |
+| `Fake.bic` | `countryCode` | `finance.bic()`, `String` |
+| `Fake.bitcoinAddress` | `segwit`, `valid`, `unique` | `finance.bitcoinAddress()`, `String` |
+| `Fake.creditCardCvv` | `issuer` | `finance.creditCardCvv()`, `String` |
+| `Fake.creditCardExpiry` |  | `finance.creditCardExpiry()`, `String` |
+| `Fake.creditCardIssuer` |  | `finance.creditCardIssuer()`, `String` |
+| `Fake.creditCardNumber` | `issuer`, `valid`, `unique` | `finance.creditCardNumber()`, `String` |
+| `Fake.currencyCode` | `unique` | `finance.currencyCode()`, `String` |
+| `Fake.currencyName` | `unique` | `finance.currencyName()`, `String` |
+| `Fake.currencyNumericCode` | `unique` | `finance.currencyNumericCode()`, `String` |
+| `Fake.currencySymbol` |  | `finance.currencySymbol()`, `String` |
+| `Fake.ethereumAddress` | `valid`, `unique` | `finance.ethereumAddress()`, `String` |
+| `Fake.iban` | `countryCode`, `valid`, `unique` | `finance.iban()`, `String` |
+| `Fake.imei` | `valid`, `unique` | `finance.imei()`, `String` |
+| `Fake.pin` | `length` | `finance.pin()`, `String` |
+| `Fake.routingNumber` | `valid`, `unique` | `finance.routingNumber()`, `String` |
+| `Fake.sortCode` |  | `finance.sortCode()`, `String` |
+| `Fake.transactionType` | `unique` | `finance.transactionType()`, `String` |
+
+### food
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.dish` | `unique` | `food.dish()`, `String` |
+| `Fake.drink` | `unique` | `food.drink()`, `String` |
+| `Fake.fruit` | `unique` | `food.fruit()`, `String` |
+| `Fake.ingredient` | `unique` | `food.ingredient()`, `String` |
+| `Fake.meat` | `unique` | `food.meat()`, `String` |
+| `Fake.spice` | `unique` | `food.spice()`, `String` |
+| `Fake.vegetable` | `unique` | `food.vegetable()`, `String` |
+
+### git
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.branchName` | `unique` | `git.branchName()`, `String` |
+| `Fake.commitEntry` |  | `git.commitEntry()`, `String` |
+| `Fake.commitHash` | `abbreviated` | `git.commitHash()`, `String` |
+| `Fake.commitMessage` |  | `git.commitMessage()`, `String` |
+
+### hacker
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.abbreviation` | `unique` | `hacker.abbreviation()`, `String` |
+| `Fake.hackerNoun` | `unique` | `hacker.noun()`, `String` |
+| `Fake.hackerVerb` | `unique` | `hacker.verb()`, `String` |
+| `Fake.phrase` |  | `hacker.phrase()`, `String` |
+
+### hardware
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.cpu` | `unique` | `hardware.cpu()`, `String` |
+| `Fake.display` | `unique` | `hardware.display()`, `String` |
+| `Fake.memory` | `unique` | `hardware.memory()`, `String` |
+| `Fake.storage` | `unique` | `hardware.storage()`, `String` |
+
+### identifier
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.apiKey` | `unique` | `identifier.apiKey()`, `String` |
+| `Fake.ean13` | `valid`, `unique` | `identifier.ean13()`, `String` |
+| `Fake.ean8` | `valid`, `unique` | `identifier.ean8()`, `String` |
+| `Fake.hash` | `algorithm`, `unique` | `identifier.hash()`, `String` |
+| `Fake.isbn10` | `valid`, `unique` | `identifier.isbn10()`, `String` |
+| `Fake.isbn13` | `valid`, `unique` | `identifier.isbn13()`, `String` |
+| `Fake.issn` | `valid`, `unique` | `identifier.issn()`, `String` |
+| `Fake.nanoid` | `length`, `unique` | `identifier.nanoid()`, `String` |
+| `Fake.token` | `length`, `unique` | `identifier.token()`, `String` |
+| `Fake.ulid` | `unique` | `identifier.ulid()`, `String` |
+| `Fake.upcA` | `valid`, `unique` | `identifier.upcA()`, `String` |
+| `Fake.uuid` | `version`, `unique` | `identifier.uuid()`, `String` |
+
+### image
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.avatarUrl` | `size`, `host` | `image.avatarUrl()`, `String` |
+| `Fake.dataUri` | `width`, `height` | `image.dataUri()`, `String` |
+| `Fake.placeholderUrl` | `width`, `height`, `host` | `image.placeholderUrl()`, `String` |
+| `Fake.svgPlaceholder` | `width`, `height` | `image.svgPlaceholder()`, `String` |
+
+### internet
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.displayName` |  | `internet.displayName()`, `String` |
+| `Fake.domain` | `realistic` | `internet.domain()`, `String` |
+| `Fake.domainSuffix` | `realistic` | `internet.domainSuffix()`, `String` |
+| `Fake.email` | `realistic`, `unique` | `internet.email()`, `String` |
+| `Fake.httpMethod` |  | `internet.httpMethod()`, `String` |
+| `Fake.httpStatusCode` |  | `internet.httpStatusCode()`, `int` |
+| `Fake.internetSlug` |  | `internet.slug()`, `String` |
+| `Fake.ipv4` | `realistic`, `unique` | `internet.ipv4()`, `String` |
+| `Fake.ipv6` | `realistic`, `unique` | `internet.ipv6()`, `String` |
+| `Fake.jwt` |  | `internet.jwt()`, `String` |
+| `Fake.macAddress` | `realistic`, `unique` | `internet.macAddress()`, `String` |
+| `Fake.password` | `length` | `internet.password()`, `String` |
+| `Fake.port` |  | `internet.port()`, `int` |
+| `Fake.url` | `realistic`, `unique` | `internet.url()`, `String` |
+| `Fake.userAgent` |  | `internet.userAgent()`, `String` |
+| `Fake.username` | `unique` | `internet.username()`, `String` |
+
+### location
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.address` |  | `location.address()`, `String` |
+| `Fake.buildingNumber` |  | `location.buildingNumber()`, `String` |
+| `Fake.city` | `unique` | `location.city()`, `String` |
+| `Fake.country` | `unique` | `location.country()`, `String` |
+| `Fake.countryCode` | `unique` | `location.countryCode()`, `String` |
+| `Fake.direction` | `unique` | `location.direction()`, `String` |
+| `Fake.languageCode` | `unique` | `location.languageCode()`, `String` |
+| `Fake.latitude` | `min`, `max` | `location.latitude()`, `double` |
+| `Fake.localeCode` | `unique` | `location.localeCode()`, `String` |
+| `Fake.longitude` | `min`, `max` | `location.longitude()`, `double` |
+| `Fake.postalCode` |  | `location.postalCode()`, `String` |
+| `Fake.secondaryAddress` |  | `location.secondaryAddress()`, `String` |
+| `Fake.state` | `unique` | `location.state()`, `String` |
+| `Fake.street` | `unique` | `location.street()`, `String` |
+| `Fake.streetAddress` |  | `location.streetAddress()`, `String` |
+| `Fake.timezone` | `unique` | `location.timezone()`, `String` |
+
+### lorem
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.lines` | `count` | `lorem.lines()`, `String` |
+| `Fake.loremSlug` | `wordCount` | `lorem.slug()`, `String` |
+| `Fake.loremWord` | `unique` | `lorem.word()`, `String` |
+| `Fake.paragraph` | `sentenceCount` | `lorem.paragraph()`, `String` |
+| `Fake.paragraphs` | `count` | `lorem.paragraphs()`, `String` |
+| `Fake.sentence` | `wordCount` | `lorem.sentence()`, `String` |
+| `Fake.sentences` | `count` | `lorem.sentences()`, `String` |
+| `Fake.words` | `count` | `lorem.words()`, `String` |
+
+### measurement
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.measure` | `quantity` | `measurement.measure()`, `String` |
+| `Fake.metricPrefix` | `unique` | `measurement.metricPrefix()`, `String` |
+| `Fake.metricPrefixSymbol` |  | `measurement.metricPrefixSymbol()`, `String` |
+| `Fake.unit` | `quantity`, `unique` | `measurement.unit()`, `String` |
+| `Fake.value` | `quantity` | `measurement.value()`, `double` |
+
+### medical
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.bloodType` | `unique` | `medical.bloodType()`, `String` |
+| `Fake.condition` | `unique` | `medical.condition()`, `String` |
+| `Fake.specialty` | `unique` | `medical.specialty()`, `String` |
+
+### music
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.albumTitle` | `unique` | `music.albumTitle()`, `String` |
+| `Fake.instrument` | `unique` | `music.instrument()`, `String` |
+| `Fake.musicGenre` | `unique` | `music.genre()`, `String` |
+| `Fake.songTitle` | `unique` | `music.songTitle()`, `String` |
+
+### person
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.bio` | `unique` | `person.bio()`, `String` |
+| `Fake.drivingLicenceNumber` | `valid`, `unique` | `person.drivingLicenceNumber()`, `String` |
+| `Fake.firstName` | `sex`, `weighted`, `unique` | `person.firstName()`, `String` |
+| `Fake.fullName` | `sex`, `weighted`, `unique` | `person.fullName()`, `String` |
+| `Fake.gender` | `unique` | `person.gender()`, `String` |
+| `Fake.hobby` | `unique` | `person.hobby()`, `String` |
+| `Fake.jobArea` | `unique` | `person.jobArea()`, `String` |
+| `Fake.jobDescriptor` | `unique` | `person.jobDescriptor()`, `String` |
+| `Fake.jobTitle` | `unique` | `person.jobTitle()`, `String` |
+| `Fake.jobType` | `unique` | `person.jobType()`, `String` |
+| `Fake.lastName` | `weighted`, `unique` | `person.lastName()`, `String` |
+| `Fake.middleName` | `sex`, `weighted`, `unique` | `person.middleName()`, `String` |
+| `Fake.nationalId` | `valid`, `unique` | `person.nationalId()`, `String` |
+| `Fake.passportNumber` | `valid`, `unique` | `person.passportNumber()`, `String` |
+| `Fake.personSuffix` | `unique` | `person.suffix()`, `String` |
+| `Fake.personTaxId` | `valid`, `unique` | `person.taxId()`, `String` |
+| `Fake.personality` | `unique` | `person.personality()`, `String` |
+| `Fake.prefix` | `sex`, `unique` | `person.prefix()`, `String` |
+| `Fake.zodiacSign` | `unique` | `person.zodiacSign()`, `String` |
+
+### phone
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.number` | `realistic`, `unique` | `phone.number()`, `String` |
+
+### quote
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.quote` | `unique` | `quote.quote()`, `String` |
+
+### software
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.appName` | `unique` | `software.appName()`, `String` |
+| `Fake.licence` | `unique` | `software.licence()`, `String` |
+| `Fake.programmingLanguage` | `unique` | `software.programmingLanguage()`, `String` |
+| `Fake.versionString` |  | `software.versionString()`, `String` |
+
+### space
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.constellation` | `unique` | `space.constellation()`, `String` |
+| `Fake.moon` | `unique` | `space.moon()`, `String` |
+| `Fake.planet` | `unique` | `space.planet()`, `String` |
+| `Fake.star` | `unique` | `space.star()`, `String` |
+
+### sports
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.sport` | `unique` | `sports.sport()`, `String` |
+| `Fake.team` | `unique` | `sports.team()`, `String` |
+
+### system
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.cronExpression` |  | `system.cronExpression()`, `String` |
+| `Fake.directoryPath` |  | `system.directoryPath()`, `String` |
+| `Fake.fileExtension` | `unique` | `system.fileExtension()`, `String` |
+| `Fake.fileName` | `unique` | `system.fileName()`, `String` |
+| `Fake.filePath` |  | `system.filePath()`, `String` |
+| `Fake.mimeType` | `unique` | `system.mimeType()`, `String` |
+| `Fake.networkInterface` | `unique` | `system.networkInterface()`, `String` |
+| `Fake.operatingSystem` | `unique` | `system.operatingSystem()`, `String` |
+| `Fake.semanticVersion` | `prerelease`, `build` | `system.semanticVersion()`, `String` |
+
+### vehicle
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.bicycleType` | `unique` | `vehicle.bicycleType()`, `String` |
+| `Fake.fuel` | `unique` | `vehicle.fuel()`, `String` |
+| `Fake.manufacturer` | `unique` | `vehicle.manufacturer()`, `String` |
+| `Fake.model` |  | `vehicle.model()`, `String` |
+| `Fake.numberPlate` | `unique` | `vehicle.numberPlate()`, `String` |
+| `Fake.vehicleColor` | `unique` | `vehicle.color()`, `String` |
+| `Fake.vehicleType` | `unique` | `vehicle.type()`, `String` |
+| `Fake.vin` | `valid`, `unique` | `vehicle.vin()`, `String` |
+
+### word
+
+| Annotation | Parameters | Value |
+|---|---|---|
+| `Fake.adjective` | `unique` | `word.adjective()`, `String` |
+| `Fake.adverb` | `unique` | `word.adverb()`, `String` |
+| `Fake.conjunction` | `unique` | `word.conjunction()`, `String` |
+| `Fake.interjection` | `unique` | `word.interjection()`, `String` |
+| `Fake.preposition` | `unique` | `word.preposition()`, `String` |
+| `Fake.wordNoun` | `unique` | `word.noun()`, `String` |
+| `Fake.wordVerb` | `unique` | `word.verb()`, `String` |

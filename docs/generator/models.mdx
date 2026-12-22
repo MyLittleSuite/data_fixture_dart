@@ -1,0 +1,135 @@
+---
+title: Special Models
+description: Collections, recursive, sealed, Freezed and primary-constructor Models.
+---
+
+# Special Models
+
+## Collections
+
+Lists and sets have 3 elements, and maps are empty. `@Fake.count(5)` changes the number, and
+an annotation such as `@Fake.city()` chooses each element.
+
+A set has exactly the asked number of elements, so duplicates are drawn again. When its type
+has only a few values (`bool`, an enum, `@Fake.oneOf`), it takes them all if they are fewer
+than 3, and asking `@Fake.count` for more is a generator error. Values are compared as Dart
+compares them, so `1` and `1.0` are one, as are `Duration(days: 1)` and `Duration(hours: 24)`. For any other type with too
+few values, such as `@Fake.integer(min: 1, max: 2)`, building the Fixture throws a
+`StateError`.
+
+## Recursive Models
+
+While a Model is being built, the fields that lead back to it end the recursion: a nullable
+one is `null`, and a list or a set is empty, also through other Models. A cycle with no such
+field is a generator error that names its Models.
+
+```dart
+class Node {
+  Node({required this.value, required this.children, this.parent});
+
+  final int value;
+  final List<Node> children; // empty
+  final Node? parent; // null
+}
+```
+
+A sealed Model ends through its subtypes. While one is being built, its Factory picks only
+among the subtypes that end soonest, so `Add(Expr, Expr)` below gets two `Literal`s. It is an
+error when no subtype can end, and when a subtype can never be created.
+
+```dart
+sealed class Expr {}
+
+class Literal extends Expr {
+  Literal(this.value);
+  final int value;
+}
+
+class Add extends Expr {
+  Add(this.left, this.right);
+  final Expr left;
+  final Expr right;
+}
+```
+
+## Sealed Models
+
+A `sealed` Model gets a Factory that picks one of its subtypes with the Faker, and each
+subtype gets its own. Sealed hierarchies can be nested, and a subtype listed with
+`@FixtureFor` keeps its options.
+
+```dart
+sealed class Payment {}
+
+final class Cash extends Payment {
+  Cash({required this.id, required this.amount});
+  final int id;
+  final double amount;
+}
+
+final class Card extends Payment {
+  Card({required this.id, required this.holder});
+  final int id;
+  final String holder;
+}
+```
+
+```dart
+PaymentFixture.factory().make(); // a Cash or a Card
+CardFixture.factory().make();
+```
+
+- The Factory of a sealed Model has no `having`: its fields are those of the subtype.
+- It is a JSON Factory when it can give JSON for every subtype: through the `toJson` of the
+  sealed type, or through the Factory of each subtype. `hasJson: false` turns it off.
+- A sealed Model with no concrete subtype is an error.
+- A subtype that generated code cannot create, such as a private or generic class, is never
+  picked, and the build warns about it.
+- `constructor:` does not apply to a sealed Model.
+
+## Freezed
+
+Annotations go on the parameters of the factory constructor. In a union, a public case such
+as `= Circle` is a subtype like any other. A private one such as `= _Square` is built by its
+redirecting constructor, and its Factory, of the sealed type and without `having`, is named
+after that constructor:
+
+```dart
+@freezed
+sealed class Shape with _$Shape {
+  const factory Shape.circle(int radius) = Circle;
+  const factory Shape.square(int side) = _Square;
+}
+```
+
+```dart
+CircleFixture.factory().having(radius: 2).make();
+ShapeFixture.square().make();
+ShapeFixture.factory().make(); // either
+```
+
+An unnamed private case is reached with `ShapeFixture.unnamed()`.
+
+In a union with JSON, Freezed gives each case a `$type` parameter that names it, under
+`runtimeType` or your `unionKey`. It gets no value and is not a parameter of `having`, so that
+`fromJson` reads the JSON of the Fixtures back.
+
+## Final and primary-constructor Models
+
+`final` Models need nothing special. Nor do primary constructors: put the annotations on
+their parameters.
+
+```dart
+class Book(
+  final int id, {
+  @Fake.city() required final String title,
+});
+```
+
+## Types with the same name
+
+When two libraries of a generated file declare the same name, they are imported with a
+prefix. So is a library that declares a name the generated code takes from `dart:core` or from
+`data_fixture_dart`, such as `List` or `Define`. Two Models with the same name are an error,
+since their Factories would clash, and so are names whose generated declarations clash, such
+as `Dog` and `DogFixture`: list one of them in another file.

@@ -1,0 +1,81 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
+
+// **************************************************************************
+// FixtureGenerator
+// **************************************************************************
+
+// ignore_for_file: type=lint
+
+import 'package:a/freezed.dart';
+import 'package:data_fixture_dart/data_fixture_dart.dart';
+
+Shape _$createShape(Faker faker, int index) => faker.pick(
+  <Shape Function(Faker, int)>[_$createCircle, _$createShape$square],
+)(faker, index);
+
+class _$ShapeFixtureFactory extends FixtureFactory<Shape> {
+  @override
+  FixtureDefinition<Shape> definition() => define.indexed(_$createShape);
+}
+
+extension ShapeFixture on Shape {
+  static FixtureFactory<Shape> factory() => _$ShapeFixtureFactory();
+  static FixtureFactory<Shape> square() => _$Shape$squareFixtureFactory();
+}
+
+Shape _$createShape$square(Faker faker, int index) =>
+    Shape.square(side: faker.integer(min: 0, max: 99));
+
+class _$Shape$squareFixtureFactory extends FixtureFactory<Shape> {
+  @override
+  FixtureDefinition<Shape> definition() => define.indexed(_$createShape$square);
+}
+
+Circle _$createCircle(Faker faker, int index) =>
+    Circle(radius: faker.integer(min: 0, max: 99));
+
+class _$CircleFixtureFactory extends FixtureFactory<Circle> {
+  @override
+  FixtureDefinition<Circle> definition() => define.indexed(_$createCircle);
+}
+
+extension CircleFixture on Circle {
+  static FixtureFactory<Circle> factory() => _$CircleFixtureFactory();
+}
+
+/// The type of `having` on the Factories of [Circle].
+abstract class CircleHaving<F extends FixtureFactory<Circle>> {
+  F call({int radius});
+}
+
+class _$CircleHaving<F extends FixtureFactory<Circle>>
+    implements CircleHaving<F> {
+  _$CircleHaving(this._redefine);
+
+  final F Function(Circle Function(Circle model) change) _redefine;
+
+  @override
+  F call({Object? radius = const _$CircleOmitted()}) => _redefine(
+    (_$model) => Circle(
+      radius: radius is _$CircleOmitted ? _$model.radius : radius as int,
+      $type: _$model.$type,
+    ),
+  );
+}
+
+class _$CircleOmitted {
+  const _$CircleOmitted();
+}
+
+extension CircleFixtureHaving on FixtureFactory<Circle> {
+  /// A Factory whose Models have the passed values in these fields.
+  CircleHaving<FixtureFactory<Circle>> get having =>
+      _$CircleHaving(redefine.call);
+}
+
+extension CircleFixtureHavingJson on JsonFixtureFactory<Circle> {
+  /// A Factory whose Models have the passed values in these fields.
+  CircleHaving<JsonFixtureFactory<Circle>> get having =>
+      _$CircleHaving(redefine.call);
+}

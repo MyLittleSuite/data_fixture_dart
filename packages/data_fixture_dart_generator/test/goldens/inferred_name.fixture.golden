@@ -1,0 +1,66 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
+
+// **************************************************************************
+// FixtureGenerator
+// **************************************************************************
+
+// ignore_for_file: type=lint
+
+import 'package:a/inferred_name.dart';
+import 'package:data_fixture_dart/data_fixture_dart.dart';
+
+class _$ContactFixtureFactory extends FixtureFactory<Contact> {
+  @override
+  FixtureDefinition<Contact> definition() => define(
+    (faker) => Contact(
+      email: faker.internet.email(),
+      firstName: faker.person.firstName(),
+    ),
+  );
+}
+
+extension ContactFixture on Contact {
+  static FixtureFactory<Contact> factory() => _$ContactFixtureFactory();
+}
+
+/// The type of `having` on the Factories of [Contact].
+abstract class ContactHaving<F extends FixtureFactory<Contact>> {
+  F call({String email, String firstName});
+}
+
+class _$ContactHaving<F extends FixtureFactory<Contact>>
+    implements ContactHaving<F> {
+  _$ContactHaving(this._redefine);
+
+  final F Function(Contact Function(Contact model) change) _redefine;
+
+  @override
+  F call({
+    Object? email = const _$ContactOmitted(),
+    Object? firstName = const _$ContactOmitted(),
+  }) => _redefine(
+    (_$model) => Contact(
+      email: email is _$ContactOmitted ? _$model.email : email as String,
+      firstName: firstName is _$ContactOmitted
+          ? _$model.firstName
+          : firstName as String,
+    ),
+  );
+}
+
+class _$ContactOmitted {
+  const _$ContactOmitted();
+}
+
+extension ContactFixtureHaving on FixtureFactory<Contact> {
+  /// A Factory whose Models have the passed values in these fields.
+  ContactHaving<FixtureFactory<Contact>> get having =>
+      _$ContactHaving(redefine.call);
+}
+
+extension ContactFixtureHavingJson on JsonFixtureFactory<Contact> {
+  /// A Factory whose Models have the passed values in these fields.
+  ContactHaving<JsonFixtureFactory<Contact>> get having =>
+      _$ContactHaving(redefine.call);
+}

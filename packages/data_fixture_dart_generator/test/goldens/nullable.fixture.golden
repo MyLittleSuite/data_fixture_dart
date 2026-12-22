@@ -1,0 +1,60 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
+
+// **************************************************************************
+// FixtureGenerator
+// **************************************************************************
+
+// ignore_for_file: type=lint
+
+import 'package:a/nullable.dart';
+import 'package:data_fixture_dart/data_fixture_dart.dart';
+
+class _$MaybeFixtureFactory extends FixtureFactory<Maybe> {
+  @override
+  FixtureDefinition<Maybe> definition() => define(
+    (faker) =>
+        Maybe(count: faker.integer(min: 0, max: 99), note: faker.lorem.word()),
+  );
+}
+
+extension MaybeFixture on Maybe {
+  static FixtureFactory<Maybe> factory() => _$MaybeFixtureFactory();
+}
+
+/// The type of `having` on the Factories of [Maybe].
+abstract class MaybeHaving<F extends FixtureFactory<Maybe>> {
+  F call({int? count, String? note});
+}
+
+class _$MaybeHaving<F extends FixtureFactory<Maybe>> implements MaybeHaving<F> {
+  _$MaybeHaving(this._redefine);
+
+  final F Function(Maybe Function(Maybe model) change) _redefine;
+
+  @override
+  F call({
+    Object? count = const _$MaybeOmitted(),
+    Object? note = const _$MaybeOmitted(),
+  }) => _redefine(
+    (_$model) => Maybe(
+      count: count is _$MaybeOmitted ? _$model.count : count as int?,
+      note: note is _$MaybeOmitted ? _$model.note : note as String?,
+    ),
+  );
+}
+
+class _$MaybeOmitted {
+  const _$MaybeOmitted();
+}
+
+extension MaybeFixtureHaving on FixtureFactory<Maybe> {
+  /// A Factory whose Models have the passed values in these fields.
+  MaybeHaving<FixtureFactory<Maybe>> get having => _$MaybeHaving(redefine.call);
+}
+
+extension MaybeFixtureHavingJson on JsonFixtureFactory<Maybe> {
+  /// A Factory whose Models have the passed values in these fields.
+  MaybeHaving<JsonFixtureFactory<Maybe>> get having =>
+      _$MaybeHaving(redefine.call);
+}

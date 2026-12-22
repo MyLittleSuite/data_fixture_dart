@@ -1,0 +1,11 @@
+name: data_fixture_dart_annotations
+description: Annotations to generate data_fixture_dart Factories from your Models.
+version: 4.0.0-dev.1
+repository: https://github.com/MyLittleSuite/data_fixture_dart/tree/main/packages/data_fixture_dart_annotations
+issue_tracker: https://github.com/MyLittleSuite/data_fixture_dart/issues
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dev_dependencies:
+  test: ^1.24.0

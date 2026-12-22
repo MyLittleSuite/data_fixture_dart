@@ -1,0 +1,110 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
+
+// **************************************************************************
+// FixtureGenerator
+// **************************************************************************
+
+// ignore_for_file: type=lint
+
+import 'package:a/sealed.dart';
+import 'package:data_fixture_dart/data_fixture_dart.dart';
+
+Payment _$createPayment(Faker faker, int index) => faker.pick(
+  <Payment Function(Faker, int)>[_$createCash, _$createCard],
+)(faker, index);
+
+class _$PaymentFixtureFactory extends FixtureFactory<Payment> {
+  @override
+  FixtureDefinition<Payment> definition() => define.indexed(_$createPayment);
+}
+
+extension PaymentFixture on Payment {
+  static FixtureFactory<Payment> factory() => _$PaymentFixtureFactory();
+}
+
+Cash _$createCash(Faker faker, int index) =>
+    Cash(faker.integer(min: 0, max: 99));
+
+class _$CashFixtureFactory extends FixtureFactory<Cash> {
+  @override
+  FixtureDefinition<Cash> definition() => define.indexed(_$createCash);
+}
+
+extension CashFixture on Cash {
+  static FixtureFactory<Cash> factory() => _$CashFixtureFactory();
+}
+
+/// The type of `having` on the Factories of [Cash].
+abstract class CashHaving<F extends FixtureFactory<Cash>> {
+  F call({int amount});
+}
+
+class _$CashHaving<F extends FixtureFactory<Cash>> implements CashHaving<F> {
+  _$CashHaving(this._redefine);
+
+  final F Function(Cash Function(Cash model) change) _redefine;
+
+  @override
+  F call({Object? amount = const _$CashOmitted()}) => _redefine(
+    (_$model) => Cash(amount is _$CashOmitted ? _$model.amount : amount as int),
+  );
+}
+
+class _$CashOmitted {
+  const _$CashOmitted();
+}
+
+extension CashFixtureHaving on FixtureFactory<Cash> {
+  /// A Factory whose Models have the passed values in these fields.
+  CashHaving<FixtureFactory<Cash>> get having => _$CashHaving(redefine.call);
+}
+
+extension CashFixtureHavingJson on JsonFixtureFactory<Cash> {
+  /// A Factory whose Models have the passed values in these fields.
+  CashHaving<JsonFixtureFactory<Cash>> get having =>
+      _$CashHaving(redefine.call);
+}
+
+Card _$createCard(Faker faker, int index) => Card(faker.lorem.word());
+
+class _$CardFixtureFactory extends FixtureFactory<Card> {
+  @override
+  FixtureDefinition<Card> definition() => define.indexed(_$createCard);
+}
+
+extension CardFixture on Card {
+  static FixtureFactory<Card> factory() => _$CardFixtureFactory();
+}
+
+/// The type of `having` on the Factories of [Card].
+abstract class CardHaving<F extends FixtureFactory<Card>> {
+  F call({String holder});
+}
+
+class _$CardHaving<F extends FixtureFactory<Card>> implements CardHaving<F> {
+  _$CardHaving(this._redefine);
+
+  final F Function(Card Function(Card model) change) _redefine;
+
+  @override
+  F call({Object? holder = const _$CardOmitted()}) => _redefine(
+    (_$model) =>
+        Card(holder is _$CardOmitted ? _$model.holder : holder as String),
+  );
+}
+
+class _$CardOmitted {
+  const _$CardOmitted();
+}
+
+extension CardFixtureHaving on FixtureFactory<Card> {
+  /// A Factory whose Models have the passed values in these fields.
+  CardHaving<FixtureFactory<Card>> get having => _$CardHaving(redefine.call);
+}
+
+extension CardFixtureHavingJson on JsonFixtureFactory<Card> {
+  /// A Factory whose Models have the passed values in these fields.
+  CardHaving<JsonFixtureFactory<Card>> get having =>
+      _$CardHaving(redefine.call);
+}
