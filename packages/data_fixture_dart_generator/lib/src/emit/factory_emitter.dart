@@ -18,14 +18,14 @@ String _creatorName(Declaration model) => '_\$create${model.id}';
 /// The class of the Generated factory of [model], whose parameters take
 /// [values]. A marked Factory says that its Model is being built.
 ///
-/// With [isSubtype], or for a variant, the recipe is a function of its own.
+/// With [isSubtype], or for a redirected case, the recipe is a function of its own.
 String emitFactory(
   Model model,
   List<FixtureValue> values, {
   required bool isMarked,
   bool isSubtype = false,
 }) {
-  final shared = isSubtype || model.variant != null;
+  final shared = isSubtype || model.redirectedCase != null;
   final usesFaker = values.any((value) => value.usesFaker);
   final usesIndex = values.any((value) => value.usesIndex);
   final faker = usesFaker ? 'faker' : '_';
@@ -54,44 +54,51 @@ ${model.type} ${_creatorName(model)}(Faker faker, int index) => $body;
       ? 'define.indexed(${_creatorName(model)})'
       : '$define($builderParameters => $body,)';
 
-  return '$function${_factoryClass(model, hasJson: model.hasJson, definition: definition, json: 'defineJson((model) => model.toJson())')}';
+  final factoryClass = _factoryClass(
+    model,
+    hasJson: model.hasJson,
+    definition: definition,
+    json: _modelToJson,
+  );
+  return '$function$factoryClass';
 }
 
+/// The JSON definition of a Model that has `toJson`.
+const _modelToJson = 'defineJson((model) => model.toJson())';
+
 /// The class of the Generated factory of the sealed [model], which picks one of
-/// its [subtypes], [variants] or enums.
+/// its [subtypes], redirected cases or enums.
 ///
 /// A marked Factory says that its Model is being built: meanwhile it picks only
-/// among the [shallow] declarations, and its enums when [shallowEnums].
+/// among those that end soonest, as told by [ranks].
 String emitSealedFactory(
-  SealedModel model, {
+  SealedDeclaration model, {
   required bool hasJson,
   required List<Declaration> subtypes,
-  required List<Model> variants,
   required bool isMarked,
-  required Set<Declaration> shallow,
-  required bool shallowEnums,
+  required Map<String, int> ranks,
 }) {
   final enums = [
     for (final element in model.enums)
       '(faker, index) => faker.pick(${typeRef(element)}.values)',
   ];
-  final all = [
-    for (final subtype in [...subtypes, ...variants]) _creatorName(subtype),
-    ...enums,
-  ];
+  final picks = [...subtypes, ...model.redirectedCases];
+  final all = [...picks.map(_creatorName), ...enums];
+  final rank = ranks[model.id]!;
   final ending = [
-    for (final subtype in [...subtypes, ...variants])
-      if (shallow.contains(subtype)) _creatorName(subtype),
-    if (shallowEnums) ...enums,
+    for (final pick in picks)
+      if (ranks[pick.id] == rank - 1) _creatorName(pick),
+    // An enum needs no other Model.
+    if (rank == 1) ...enums,
   ];
 
   // Without a `toJson` of its own, the JSON is that of the picked subtype.
   final json = model.hasToJson
-      ? 'defineJson((model) => model.toJson())'
+      ? _modelToJson
       : '''
 defineJson((model) => switch (model) {
   ${subtypes.map((subtype) => 'final ${subtype.type} value => '
-            '${subtype.name}Fixture.factory().makeJsonFrom(value),').join('\n')}
+            '${factoryAccess(subtype.name)}.makeJsonFrom(value),').join('\n')}
 })''';
 
   final type = '${model.type} Function(Faker, int)';

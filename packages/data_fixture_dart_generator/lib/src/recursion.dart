@@ -31,8 +31,9 @@ endRecursion(
   final nodes = <String, Declaration>{
     for (final declaration in declarations.values) ...{
       declaration.id: declaration,
-      if (declaration is SealedModel)
-        for (final variant in declaration.variants) variant.id: variant,
+      if (declaration is SealedDeclaration)
+        for (final redirectedCase in declaration.redirectedCases)
+          redirectedCase.id: redirectedCase,
     },
   };
   // What a Model always needs, and what a sealed Model can be.
@@ -41,9 +42,9 @@ endRecursion(
       if (value.whenCut == null)
         for (final nested in value.nestedModels) nested.name!,
   ];
-  List<String> alternatives(SealedModel model) => [
+  List<String> alternatives(SealedDeclaration model) => [
     for (final element in model.subtypes) element.name!,
-    for (final variant in model.variants) variant.id,
+    for (final redirectedCase in model.redirectedCases) redirectedCase.id,
   ];
 
   final ranks = _ranks(nodes, required, alternatives);
@@ -61,7 +62,7 @@ endRecursion(
           for (final value in values[node]!)
             for (final nested in value.nestedModels) nested.name!,
         },
-        SealedModel() => alternatives(node).toSet(),
+        SealedDeclaration() => alternatives(node).toSet(),
       },
   };
   bool reaches(String from, String to) {
@@ -77,7 +78,7 @@ endRecursion(
 
   final marked = <String>{
     for (final node in nodes.values)
-      if (node is SealedModel &&
+      if (node is SealedDeclaration &&
           alternatives(node).any((id) => reaches(id, node.name)))
         node.name,
   };
@@ -113,7 +114,7 @@ endRecursion(
 Map<String, int> _ranks(
   Map<String, Declaration> nodes,
   List<String> Function(Model model) required,
-  List<String> Function(SealedModel model) alternatives,
+  List<String> Function(SealedDeclaration model) alternatives,
 ) {
   final ranks = <String, int>{};
   var found = <String, int>{};
@@ -127,7 +128,7 @@ Map<String, int> _ranks(
           if (needed.every(ranks.containsKey)) {
             found[id] = needed.fold(0, (rank, id) => max(rank, ranks[id]! + 1));
           }
-        case SealedModel():
+        case SealedDeclaration():
           final ends = [
             // An enum is a subtype that needs nothing.
             if (node.enums.isNotEmpty) 0,
@@ -147,20 +148,20 @@ Never _neverEnds(
   Map<String, Declaration> nodes,
   Map<String, int> ranks,
   List<String> Function(Model model) required,
-  List<String> Function(SealedModel model) alternatives,
+  List<String> Function(SealedDeclaration model) alternatives,
 ) {
   final path = [start];
   while (true) {
     final next = switch (nodes[path.last]!) {
       final Model model => required(model),
-      final SealedModel model => alternatives(model),
+      final SealedDeclaration model => alternatives(model),
     }.firstWhere((id) => !ranks.containsKey(id));
     final from = path.indexOf(next);
     path.add(next);
     if (from < 0) continue;
 
     final cycle = path.skip(from).toList();
-    final sealed = cycle.any((id) => nodes[id] is SealedModel);
+    final sealed = cycle.any((id) => nodes[id] is SealedDeclaration);
     throw InvalidGenerationSourceError(
       'Cannot generate a recursive Model that never ends: '
       '${cycle.join(' -> ').replaceAll(r'$', '.')}. Make one of the fields '

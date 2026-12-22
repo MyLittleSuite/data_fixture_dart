@@ -25,7 +25,7 @@ class Model extends Declaration {
     required this.constructor,
     required List<ModelParameter> parameters,
     required this.hasJson,
-    this.variant,
+    this.redirectedCase,
   }) : parameters = [
          ...parameters.where((parameter) => !parameter.isDiscriminator),
        ],
@@ -49,10 +49,10 @@ class Model extends Declaration {
 
   /// For a subtype of a sealed Model that only a constructor of the latter can
   /// build, the name under which its Factory is found.
-  final String? variant;
+  final String? redirectedCase;
 
   @override
-  String get id => variant == null ? name : '$name\$$variant';
+  String get id => redirectedCase == null ? name : '$name\$$redirectedCase';
 
   /// What generated code writes to build the Model, such as `Dog` or
   /// `Dog.puppy`.
@@ -61,12 +61,12 @@ class Model extends Declaration {
 }
 
 /// A sealed Model, whose Factory picks one of its subtypes.
-class SealedModel extends Declaration {
-  const SealedModel(
+class SealedDeclaration extends Declaration {
+  const SealedDeclaration(
     super.element, {
     required this.subtypes,
     required this.enums,
-    required this.variants,
+    required this.redirectedCases,
     required this.isComplete,
     required this.hasToJson,
     required this.askedJson,
@@ -79,7 +79,7 @@ class SealedModel extends Declaration {
   final List<EnumElement> enums;
 
   /// The subtypes built by a constructor of the Model.
-  final List<Model> variants;
+  final List<Model> redirectedCases;
 
   /// Whether no subtype was left out.
   final bool isComplete;

@@ -180,10 +180,7 @@ class Model {
           ),
         );
 
-        expect(
-          tooMany.errors,
-          allOf(contains('"$field"'), contains('only 2')),
-        );
+        expect(tooMany.errors, allOf(contains('"$field"'), contains('only 2')));
       }
     });
 

@@ -112,13 +112,16 @@ class Circle {
 ''', 'Circle');
     expect(build.warnings, isEmpty);
 
-    final output = await build.run(r'''
+    final output = await build.run(
+      r'''
   final factory = CircleFixture.factory();
   print(factory.make().$type);
   print(factory.having(radius: 1).make().$type);
   final other = factory.redefine((c) => Circle(radius: 2, $type: 'other'));
   print(other.having(radius: 3).make().$type);
-''', imports: ['model.dart']);
+''',
+      imports: ['model.dart'],
+    );
 
     expect(output, 'circle\ncircle\nother');
   });

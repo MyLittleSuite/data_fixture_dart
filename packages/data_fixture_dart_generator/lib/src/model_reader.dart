@@ -71,7 +71,7 @@ Declaration readModel(
   );
 }
 
-SealedModel _readSealed(
+SealedDeclaration _readSealed(
   ClassElement element,
   String? constructorName,
   bool? hasJson,
@@ -91,18 +91,18 @@ SealedModel _readSealed(
     );
   }
   final hasToJson = _hasToJson(element);
-  return SealedModel(
+  return SealedDeclaration(
     element,
     subtypes: found.classes,
     enums: found.enums,
-    variants: [
-      for (final (name, constructor) in found.variants)
+    redirectedCases: [
+      for (final (name, constructor) in found.redirectedCases)
         Model(
           element: element,
           constructor: constructor,
           parameters: _parameters(element, constructor),
           hasJson: hasJson != false && hasToJson,
-          variant: name,
+          redirectedCase: name,
         ),
     ],
     isComplete: found.skipped.isEmpty,
@@ -115,12 +115,13 @@ SealedModel _readSealed(
 class _Subtypes {
   final List<ClassElement> classes = [];
   final List<EnumElement> enums = [];
-  final List<(String, ConstructorElement)> variants = [];
+  final List<(String, ConstructorElement)> redirectedCases = [];
 
   /// Why the other subtypes are left out.
   final List<String> skipped = [];
 
-  bool get isEmpty => classes.isEmpty && enums.isEmpty && variants.isEmpty;
+  bool get isEmpty =>
+      classes.isEmpty && enums.isEmpty && redirectedCases.isEmpty;
 }
 
 /// The direct subtypes of the sealed [element]. Those of a private sealed
@@ -152,7 +153,7 @@ _Subtypes _subtypes(ClassElement element) {
                 '${subtype.name} is private, and no public redirecting '
                 'constructor of ${element.name} builds it',
               )
-            : found.variants.add((name, constructor!));
+            : found.redirectedCases.add((name, constructor!));
       }
     }
   }

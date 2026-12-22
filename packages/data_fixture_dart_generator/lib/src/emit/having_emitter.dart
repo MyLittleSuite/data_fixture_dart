@@ -141,17 +141,22 @@ String _havingExtensions(
   String Function(String factory) member,
 ) =>
     [
-      ('${model.name}FixtureHaving', 'FixtureFactory<${model.type}>'),
-      // Also for a Model without JSON: a hand-written JSON Factory may have it.
-      ('${model.name}FixtureHavingJson', 'JsonFixtureFactory<${model.type}>'),
-    ].map((extension) {
-      final (name, factory) = extension;
-      return '''
+          ('${model.name}FixtureHaving', 'FixtureFactory<${model.type}>'),
+          // Also for a Model without JSON: a hand-written JSON Factory may have it.
+          (
+            '${model.name}FixtureHavingJson',
+            'JsonFixtureFactory<${model.type}>',
+          ),
+        ]
+        .map((extension) {
+          final (name, factory) = extension;
+          return '''
 extension $name on $factory {
 ${member(factory)}
 }
 ''';
-    }).join('\n');
+        })
+        .join('\n');
 
 /// Leaves `having` out, and warns about the [reason].
 String _skip(Model model, String reason) {

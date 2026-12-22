@@ -67,35 +67,35 @@ class FixtureGenerator extends Generator {
       switch (model) {
         case Model():
           resolve(model);
-        case SealedModel():
+        case SealedDeclaration():
           model.subtypes.forEach(discover);
           model.enums.forEach(imports.add);
-          model.variants.forEach(resolve);
+          model.redirectedCases.forEach(resolve);
       }
     }
 
     final recursion = endRecursion(found, values);
 
-    List<Declaration> subtypesOf(SealedModel model) => [
+    List<Declaration> subtypesOf(SealedDeclaration model) => [
       for (final element in model.subtypes) found[element.name]!,
     ];
 
     // A sealed Factory gives JSON when it can for every subtype.
     bool hasJson(Declaration model) => switch (model) {
       Model() => model.hasJson,
-      SealedModel(askedJson: false) => false,
-      SealedModel() =>
+      SealedDeclaration(askedJson: false) => false,
+      SealedDeclaration() =>
         subtypesOf(model).every(hasJson) &&
             (model.hasToJson ||
                 model.isComplete &&
                     model.enums.isEmpty &&
-                    model.variants.isEmpty),
+                    model.redirectedCases.isEmpty),
     };
 
     // The Models that a sealed Factory creates.
     final picked = <ClassElement>{
       for (final model in found.values)
-        if (model is SealedModel) ...model.subtypes,
+        if (model is SealedDeclaration) ...model.subtypes,
     };
 
     final declarations = StringBuffer();
@@ -103,7 +103,7 @@ class FixtureGenerator extends Generator {
       model,
       recursion.values[model]!,
       isMarked: recursion.marked.contains(model.name),
-      isSubtype: model.variant == null && picked.contains(model.element),
+      isSubtype: model.redirectedCase == null && picked.contains(model.element),
     );
     for (final model in found.values) {
       switch (model) {
@@ -112,7 +112,7 @@ class FixtureGenerator extends Generator {
             ..writeln(factoryOf(model))
             ..writeln(emitFactoryExtension(model, hasJson: model.hasJson))
             ..writeln(emitHaving(model, imports));
-        case SealedModel():
+        case SealedDeclaration():
           final json = hasJson(model);
           if (model.askedJson == true && !json) {
             throw InvalidGenerationSourceError(
@@ -121,32 +121,28 @@ class FixtureGenerator extends Generator {
               element: model.element,
             );
           }
-          final subtypes = subtypesOf(model);
-          final variants = model.variants;
-          final rank = recursion.ranks[model.id]!;
           declarations
             ..writeln(
               emitSealedFactory(
                 model,
                 hasJson: json,
-                subtypes: subtypes,
-                variants: variants,
+                subtypes: subtypesOf(model),
                 isMarked: recursion.marked.contains(model.name),
-                shallow: {
-                  for (final subtype in [...subtypes, ...variants])
-                    if (recursion.ranks[subtype.id] == rank - 1) subtype,
-                },
-                shallowEnums: model.enums.isNotEmpty && rank == 1,
+                ranks: recursion.ranks,
               ),
             )
             ..writeln(
-              emitFactoryExtension(model, hasJson: json, variants: variants),
+              emitFactoryExtension(
+                model,
+                hasJson: json,
+                redirectedCases: model.redirectedCases,
+              ),
             )
             ..writeln(emitNoHaving(model));
-          for (final variant in variants) {
-            declarations.writeln(factoryOf(variant));
+          for (final redirectedCase in model.redirectedCases) {
+            declarations.writeln(factoryOf(redirectedCase));
             log.warning(
-              '${model.name}Fixture.${variant.variant}() gets no `having`: it '
+              '${model.name}Fixture.${redirectedCase.redirectedCase}() gets no `having`: it '
               'builds a private subtype of ${model.name}.',
             );
           }

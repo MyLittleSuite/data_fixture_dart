@@ -1,3 +1,7 @@
+/// What generated code writes to reach the Generated factory of the Model
+/// named [name].
+String factoryAccess(String name) => '${name}Fixture.factory()';
+
 /// The name of the helper that fills a set.
 const setOfName = r'_$setOf';
 

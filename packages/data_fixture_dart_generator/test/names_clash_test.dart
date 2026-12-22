@@ -62,7 +62,8 @@ class Node {
   Map<String, dynamic> toJson() => {'name': name};
 }
 ''',
-      'test/fixtures.dart': '''
+      'test/fixtures.dart':
+          '''
 import 'package:data_fixture_dart_annotations/data_fixture_dart_annotations.dart';
 import 'package:a/names.dart' as names;
 import 'package:a/node.dart' as node;

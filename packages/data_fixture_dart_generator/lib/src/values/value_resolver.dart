@@ -56,13 +56,26 @@ FixtureValue _valueOfField(
   if (isCollection(type)) {
     return _collection(model, parameter, annotations, type, length);
   }
+  if (annotations.value == null &&
+      type.isDartCoreInt &&
+      normalize(parameter.name) == 'id') {
+    return const FixtureValue('index', usesIndex: true);
+  }
+  return _single(model, parameter, annotations, type);
+}
+
+/// The value of [parameter] of [model], or of one of its elements, of a [type]
+/// that is not a collection.
+FixtureValue _single(
+  Model model,
+  ModelParameter parameter,
+  FakeAnnotations annotations,
+  DartType type,
+) {
   if (annotations.value != null) {
     return annotatedValue(model, annotations, type);
   }
   if (type.isDartCoreMap) return const FixtureValue('{}');
-  if (type.isDartCoreInt && normalize(parameter.name) == 'id') {
-    return const FixtureValue('index', usesIndex: true);
-  }
   return _inferred(model, parameter, type);
 }
 
@@ -82,15 +95,11 @@ FixtureValue _collection(
   final elementType = (type as InterfaceType).typeArguments.single;
   final element = isCollection(elementType)
       ? _collection(model, parameter, annotations, elementType, null)
-      : annotations.value != null
-      ? annotatedValue(model, annotations, elementType)
-      : elementType.isDartCoreMap
-      ? const FixtureValue('{}')
-      : _inferred(model, parameter, elementType);
+      : _single(model, parameter, annotations, elementType);
 
   final nestedModel = _factoryModel(elementType);
   String batch(Object count) => nestedModel != null
-      ? '${nestedModel.name}Fixture.factory().makeMany($count)'
+      ? '${factoryAccess(nestedModel.name!)}.makeMany($count)'
       : 'List.generate($count, (_) => ${element.code})';
 
   if (!type.isDartCoreSet) {
@@ -151,7 +160,7 @@ FixtureValue _inferred(Model model, ModelParameter parameter, DartType type) {
     final notConstructible = whyNotConstructible(element);
     if (notConstructible == null) {
       return FixtureValue(
-        '${element.name}Fixture.factory().make()',
+        '${factoryAccess(element.name!)}.make()',
         nestedModels: [element],
       );
     }
