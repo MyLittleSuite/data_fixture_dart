@@ -196,7 +196,7 @@ class Model {
   for (final (field, annotation, messages) in [
     ('int age', 'Fake.email()', ['@Fake.email', 'String', 'int']),
     ('int age', 'Fake.decimal()', ['@Fake.decimal', 'double', 'int']),
-    ('List<String> tags', 'Fake.city()', ['@Fake.city', 'List<String>']),
+    ('List<int> tags', 'Fake.city()', ['@Fake.city', 'String', 'int']),
     ('int age', "Fake.oneOf([1, 'two'])", ['@Fake.oneOf', "'two'", 'int']),
     ('String name', 'Fake.oneOf([null])', ['@Fake.oneOf', 'null', 'String']),
     ('String name', 'Fake.oneOf([])', ['@Fake.oneOf', 'at least one']),

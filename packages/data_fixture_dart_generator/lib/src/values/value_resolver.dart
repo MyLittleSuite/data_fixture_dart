@@ -1,53 +1,153 @@
+import 'dart:math';
+
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:source_gen/source_gen.dart';
 
+import '../emit/helpers_emitter.dart';
+import '../imports.dart';
 import '../model.dart';
 import '../model_reader.dart';
 import 'fake_annotation.dart';
 import 'fixture_value.dart';
 import 'inferred_names.dart';
-import 'similarity.dart';
 
 export 'fixture_value.dart';
 
-/// The value of [parameter] of [model]: the one its Fake annotation asks for,
+/// How many elements a list or a set has, unless `@Fake.count` says otherwise.
+const _defaultLength = 3;
+
+/// The value of [parameter] of [model]: the one its Fake annotations ask for,
 /// or one inferred from its name and type.
 ///
 /// Throws an [InvalidGenerationSourceError] that names the field when its type
-/// is not supported, or when its annotation does not fit it.
+/// is not supported, or when an annotation does not fit it.
 FixtureValue resolveValue(Model model, ModelParameter parameter) {
-  final annotated = annotatedValue(model, parameter);
-  if (annotated != null) return annotated;
-
+  final annotations = readAnnotations(model, parameter);
+  final length = annotations.length;
+  final nullProbability = annotations.nullProbability;
   final type = parameter.type;
+  final value = _valueOfField(model, parameter, annotations, type, length);
 
-  if (type.nullabilitySuffix == NullabilitySuffix.question) {
-    return FixtureValue('null', nestedModels: _modelsIn(type));
+  if (type.nullabilitySuffix != NullabilitySuffix.question &&
+      nullProbability == null) {
+    return value;
   }
-  if (type.isDartCoreList || type.isDartCoreIterable) {
-    return FixtureValue('[]', nestedModels: _elementModels(type));
+  return value.wrap(
+    nullProbability == null
+        ? value.code
+        : 'faker.maybe(() => ${value.code}, '
+              'probability: 1 - $nullProbability)',
+    usesFaker: nullProbability != null,
+    whenCut: 'null',
+  );
+}
+
+/// The value of [parameter] of [model] when it is not `null`. A collection has
+/// [length] elements.
+FixtureValue _valueOfField(
+  Model model,
+  ModelParameter parameter,
+  FakeAnnotations annotations,
+  DartType type,
+  int? length,
+) {
+  if (isCollection(type)) {
+    return _collection(model, parameter, annotations, type, length);
   }
-  if (type.isDartCoreSet) {
-    return FixtureValue('{}', nestedModels: _elementModels(type));
+  if (annotations.value != null) {
+    return annotatedValue(model, annotations, type);
   }
   if (type.isDartCoreMap) return const FixtureValue('{}');
-
   if (type.isDartCoreInt && normalize(parameter.name) == 'id') {
     return const FixtureValue('index', usesIndex: true);
   }
+  return _inferred(model, parameter, type);
+}
 
+/// The value of a list or a set of [type], with [length] elements.
+FixtureValue _collection(
+  Model model,
+  ModelParameter parameter,
+  FakeAnnotations annotations,
+  DartType type,
+  int? length,
+) {
+  final empty = type.isDartCoreSet ? '{}' : '[]';
+  // With no element there is no value to find.
+  if (length == 0) return FixtureValue(empty, whenCut: empty);
+
+  // The annotation that chooses a value applies to each element, at any depth.
+  final elementType = (type as InterfaceType).typeArguments.single;
+  final element = isCollection(elementType)
+      ? _collection(model, parameter, annotations, elementType, null)
+      : annotations.value != null
+      ? annotatedValue(model, annotations, elementType)
+      : elementType.isDartCoreMap
+      ? const FixtureValue('{}')
+      : _inferred(model, parameter, elementType);
+
+  final nestedModel = _factoryModel(elementType);
+  String batch(Object count) => nestedModel != null
+      ? '${nestedModel.name}Fixture.factory().makeMany($count)'
+      : 'List.generate($count, (_) => ${element.code})';
+
+  if (!type.isDartCoreSet) {
+    return element.wrap(batch(length ?? _defaultLength), whenCut: empty);
+  }
+
+  final choices = element.choices;
+  if (choices != null) {
+    if (length != null && length > choices.length) {
+      throw InvalidGenerationSourceError(
+        'Cannot fill the set of the field "${parameter.name}" of '
+        '${model.name} with $length elements: there are only '
+        '${choices.length} different values.',
+        element: parameter.element,
+      );
+    }
+    final count = length ?? min(_defaultLength, choices.length);
+    return element.wrap(
+      '{...faker.pickMany(${choices.code}, count: $count)}',
+      usesFaker: true,
+      whenCut: empty,
+    );
+  }
+  return element.wrap(
+    '$setOfName(${length ?? _defaultLength}, (missing) => ${batch('missing')})',
+    usesSetOf: true,
+    whenCut: empty,
+  );
+}
+
+/// The value inferred for [parameter] of [model], or for one of its elements,
+/// of type [type].
+FixtureValue _inferred(Model model, ModelParameter parameter, DartType type) {
   final simpleType = _simpleTypeName(type);
   if (simpleType != null) {
     return FixtureValue.fake(
       inferFromName(simpleType, parameter.name) ?? _valueOfType[simpleType]!,
+      choices: simpleType == 'bool' ? booleanChoices : null,
     );
   }
 
   final String reason;
   final element = type.element;
-  if (element is ClassElement) {
+  if (element is EnumElement) {
+    if (!element.isPrivate) {
+      return FixtureValue(
+        'faker.pick(${typeRef(element)}.values)',
+        usesFaker: true,
+        imports: [element],
+        choices: Choices(
+          '${typeRef(element)}.values',
+          element.constants.length,
+        ),
+      );
+    }
+    reason = '${element.name} is private';
+  } else if (element is ClassElement) {
     final notConstructible = whyNotConstructible(element);
     if (notConstructible == null) {
       return FixtureValue(
@@ -62,10 +162,24 @@ FixtureValue resolveValue(Model model, ModelParameter parameter) {
 
   throw InvalidGenerationSourceError(
     'Cannot generate a value for the field "${parameter.name}" of '
-    '${model.name}: its type ${type.getDisplayString()} is not supported, '
-    '$reason.',
+    '${model.name}: its type ${parameter.type.getDisplayString()} is not '
+    'supported, $reason.'
+    '${parameter.type.nullabilitySuffix == NullabilitySuffix.question ? ''
+              ' Use @Fake.oneOf([null]) to leave it null.' : ''}',
     element: parameter.element,
   );
+}
+
+/// The Model that [type] is, when it is one.
+ClassElement? _factoryModel(DartType type) {
+  final element = type.element;
+  return element is ClassElement &&
+          _simpleTypeName(type) == null &&
+          !isCollection(type) &&
+          !type.isDartCoreMap &&
+          whyNotConstructible(element) == null
+      ? element
+      : null;
 }
 
 /// The value of a field whose name says nothing.
@@ -88,18 +202,3 @@ String? _simpleTypeName(DartType type) {
   }
   return null;
 }
-
-/// [type] itself, when it is a Model.
-List<ClassElement> _modelsIn(DartType type) {
-  final element = type.element;
-  if (type.isDartCoreList || type.isDartCoreIterable || type.isDartCoreSet) {
-    return _elementModels(type);
-  }
-  return element is ClassElement && whyNotConstructible(element) == null
-      ? [element]
-      : const [];
-}
-
-/// The Model that a collection [type] holds.
-List<ClassElement> _elementModels(DartType type) =>
-    _modelsIn((type as InterfaceType).typeArguments.single);

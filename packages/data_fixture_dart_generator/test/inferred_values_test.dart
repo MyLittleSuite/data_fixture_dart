@@ -83,33 +83,31 @@ class Model {
     await build.run('  ModelFixture.factory().make();');
   });
 
-  test('collections and maps are empty and nullable fields are null', () async {
+  test('a name matches only a known one, or its plural', () async {
     final build = await _build('''
 class Model {
-  final List<String> list;
-  final Set<int> set;
-  final Map<String, int> map;
-  final Iterable<bool> iterable;
-  final String? nickname;
-  final Uri? link;
+  final String fileName;
+  final String county;
+  final String prince;
+  final String emailAddress;
+  final List<String> emails;
+  final List<String> addresses;
+  final List<int> id;
 
-  Model({
-    required this.list,
-    required this.set,
-    required this.map,
-    required this.iterable,
-    this.nickname,
-    this.link,
-  });
+  Model(this.fileName, this.county, this.prince, this.emailAddress, this.emails,
+      this.addresses, this.id);
 }
 ''');
 
-    final output = await build.run('''
-  final model = ModelFixture.factory().make();
-  print([model.list, model.set, model.map, model.iterable, model.nickname, model.link]);
-''');
-
-    expect(output, '[[], {}, {}, [], null, null]');
+    final generated = build.generated;
+    expect(generated, isNot(contains('middleName')));
+    expect(generated, isNot(contains('fullName')));
+    expect(generated, isNot(contains('location.country')));
+    expect(generated, isNot(contains('commerce.price')));
+    expect('faker.internet.email()'.allMatches(generated), hasLength(2));
+    expect(generated, contains('faker.location.address()'));
+    expect(generated, isNot(contains('index')));
+    await build.run('  ModelFixture.factory().make();');
   });
 
   group('is an error that names the field', () {
@@ -121,15 +119,17 @@ class Model {
       'dynamic',
       'void Function()',
       '(int, int)',
-      'Kind',
       'Shape',
       'Closed',
       'Box<int>',
+      'Uri?',
+      'List<Uri>',
+      '_Private',
       'Hidden',
     ]) {
       test('when its type is $type', () async {
         final build = await _build('''
-enum Kind { one }
+enum _Private { one }
 abstract class Shape {}
 sealed class Closed {}
 class Box<T> {}

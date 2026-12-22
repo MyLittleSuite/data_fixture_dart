@@ -18,8 +18,8 @@ class _$OwnerFixtureFactory extends FixtureFactory<Owner> {
       index,
       name: faker.person.fullName(),
       favourite: DogFixture.factory().make(),
-      dogs: [],
-      since: null,
+      dogs: DogFixture.factory().makeMany(3),
+      since: faker.date.past(),
     ),
   );
 }

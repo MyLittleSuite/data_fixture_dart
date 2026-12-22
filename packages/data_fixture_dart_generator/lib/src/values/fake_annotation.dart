@@ -14,40 +14,137 @@ const _fake = TypeChecker.typeNamed(
   inPackage: 'data_fixture_dart_annotations',
 );
 
-/// The value that the Fake annotation of [parameter] of [model] asks for, or
-/// `null` when it has none.
-///
-/// Throws an [InvalidGenerationSourceError] when the annotation does not fit
-/// the type of the field.
-FixtureValue? annotatedValue(Model model, ModelParameter parameter) {
-  final annotations = {
-    for (final element in [
-      parameter.element,
-      ...parameter.counterparts,
-    ].expand((element) => _annotatedElements(model, element)))
-      for (final annotation in _fake.annotationsOf(element))
-        if (_givesValue(annotation)) annotation,
-  };
-  if (annotations.isEmpty) return null;
+/// What the Fake annotations of a field ask for.
+class FakeAnnotations {
+  FakeAnnotations._(this._parameter, this._field, Set<DartObject> annotations)
+    : value = _single(_parameter, _field, annotations, _givesValue),
+      _count = _single(
+        _parameter,
+        _field,
+        annotations,
+        (annotation) => !annotation.getField('length')!.isNull,
+      ),
+      _nullable = _single(
+        _parameter,
+        _field,
+        annotations,
+        (annotation) => !annotation.getField('probability')!.isNull,
+      );
 
-  final field = 'the field "${parameter.name}" of ${model.name}';
-  if (annotations.length > 1) {
+  final ModelParameter _parameter;
+
+  /// The field, as errors name it.
+  final String _field;
+
+  /// The annotation that says which value the field, or each of its elements,
+  /// takes.
+  final DartObject? value;
+
+  final DartObject? _count;
+
+  final DartObject? _nullable;
+
+  /// The number of elements of `@Fake.count`, or `null` when not given.
+  ///
+  /// Throws an [InvalidGenerationSourceError] when the field cannot have it.
+  int? get length {
+    final annotation = _count;
+    if (annotation == null) return null;
+
+    final type = _parameter.type;
+    if (!isCollection(type)) {
+      fail(
+        annotation,
+        'needs a list or a set, not ${type.getDisplayString()}.',
+      );
+    }
+    final length = annotation.getField('length')!.toIntValue()!;
+    if (length < 0) fail(annotation, 'cannot be negative.');
+    return length;
+  }
+
+  /// The probability of `@Fake.nullable`, or `null` when not given.
+  ///
+  /// Throws an [InvalidGenerationSourceError] when the field cannot have it.
+  double? get nullProbability {
+    final annotation = _nullable;
+    if (annotation == null) return null;
+
+    final type = _parameter.type;
+    if (type is! DynamicType &&
+        type.nullabilitySuffix != NullabilitySuffix.question) {
+      fail(
+        annotation,
+        'needs a nullable field, not ${type.getDisplayString()}.',
+      );
+    }
+    final probability = annotation.getField('probability')!.toDoubleValue()!;
+    if (!(probability >= 0 && probability <= 1)) {
+      fail(annotation, 'needs a probability between 0 and 1.');
+    }
+    return probability;
+  }
+
+  /// Throws the error of an [annotation] that does not fit the field.
+  Never fail(DartObject annotation, String reason) =>
+      throw InvalidGenerationSourceError(
+        'The annotation @Fake.'
+        '${annotation.constructorInvocation!.constructor.name} of $_field '
+        '$reason',
+        element: _parameter.element,
+      );
+}
+
+/// The only annotation of [annotations] that passes [test], or `null`.
+DartObject? _single(
+  ModelParameter parameter,
+  String field,
+  Set<DartObject> annotations,
+  bool Function(DartObject annotation) test,
+) {
+  final matching = annotations.where(test).toList();
+  if (matching.length > 1) {
     throw InvalidGenerationSourceError(
-      'There are two Fake annotations on $field. Keep one.',
+      'There are two Fake annotations of the same kind on $field. Keep one.',
       element: parameter.element,
     );
   }
+  return matching.firstOrNull;
+}
 
-  final annotation = annotations.single;
-  final name = '@Fake.${annotation.constructorInvocation!.constructor.name}';
-  Never fail(String reason) => throw InvalidGenerationSourceError(
-    'The annotation $name of $field $reason',
-    element: parameter.element,
-  );
+/// The Fake annotations of [parameter] of [model].
+FakeAnnotations readAnnotations(Model model, ModelParameter parameter) =>
+    FakeAnnotations._(
+      parameter,
+      'the field "${parameter.name}" of ${model.name}',
+      {
+        for (final element in [
+          parameter.element,
+          ...parameter.counterparts,
+        ].expand((element) => _annotatedElements(model, element)))
+          ..._fake.annotationsOf(element),
+      },
+    );
+
+/// Whether a field of [type] is filled with elements.
+bool isCollection(DartType type) =>
+    type.isDartCoreList || type.isDartCoreIterable || type.isDartCoreSet;
+
+/// The value that the annotation of [annotations] asks for, for a field or an
+/// element of type [type].
+///
+/// Throws an [InvalidGenerationSourceError] when it does not fit [type].
+FixtureValue annotatedValue(
+  Model model,
+  FakeAnnotations annotations,
+  DartType type,
+) {
+  final annotation = annotations.value!;
+  Never fail(String reason) => annotations.fail(annotation, reason);
 
   return annotation.getField('method')!.isNull
-      ? _oneOf(model, parameter.type, annotation, fail)
-      : _method(parameter.type, annotation, fail);
+      ? _oneOf(model, type, annotation, fail)
+      : _method(type, annotation, fail);
 }
 
 /// Whether [annotation] says which value a field takes.
@@ -124,6 +221,7 @@ FixtureValue _method(
     'faker.${unique ? 'unique.' : ''}$method(${arguments.join(', ')})',
     usesFaker: true,
     usesDartFaker: usesDartFaker,
+    choices: returnType == 'bool' ? booleanChoices : null,
   );
 }
 
@@ -178,10 +276,13 @@ FixtureValue _oneOf(
     constants.add(written);
   }
 
+  final list = '[${constants.join(', ')}]';
+  final distinct = constants.toSet();
   return FixtureValue(
-    'faker.pick([${constants.join(', ')}])',
+    'faker.pick($list)',
     usesFaker: true,
     imports: imports,
+    choices: Choices('[${distinct.join(', ')}]', distinct.length),
   );
 }
 

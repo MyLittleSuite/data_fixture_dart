@@ -41,7 +41,23 @@ final dogs = DogFixture.factory().using(Faker(seed: 42)).makeMany(3);
 - A [Fake annotation](https://pub.dev/packages/data_fixture_dart_annotations) on a field, or on a constructor parameter, wins over the Inferred value. One whose value does not fit the type of the field is an error.
 - Traits are written by hand, in an extension on `FixtureFactory<Dog>` or `JsonFixtureFactory<Dog>`.
 
-For now, lists, sets and maps are empty and nullable fields without an annotation are `null`. A field of a type with no value, such as an enum, is an error that names it.
+A name is recognised when it is a known one, or its plural: `emails` holds email addresses, while `fileName` is just a string.
+
+## Complete Fixtures
+
+- Lists and sets have 3 elements. `@Fake.count(5)` changes that, and an annotation such as `@Fake.city()` chooses each element.
+- Maps are empty.
+- Enums get a random constant.
+- Nullable fields are filled. `@Fake.nullable(probability: 0.3)` makes one `null` now and then, the same way for the same Seed.
+- A field of a type with no value, such as `Uri`, is an error that names it, also when it is nullable: `@Fake.oneOf([null])` leaves it `null`.
+
+A set has exactly the asked number of elements, so duplicates are drawn again. When its type has only a few values (`bool`, an enum, `@Fake.oneOf`), it takes them all if they are fewer than 3, and asking `@Fake.count` for more is an error. For any other type with too few values, such as `@Fake.integer(min: 1, max: 2)`, building the Fixture throws a `StateError`.
+
+## Recursive Models
+
+While a Model is being built, the fields that lead back to it end the recursion: a nullable one is `null` and a list or a set is empty, also through other Models. This holds from whichever Factory you start. A cycle with no such field is an error that names its Models.
+
+A sealed Model ends through its subtypes. While one is being built, its Factory picks only among the subtypes that end soonest, so `Add(Expr, Expr)` gets two `Literal`s. It is an error when no subtype can end, and when a subtype can never be created, such as one that needs itself.
 
 ## Sealed, Freezed and primary-constructor Models
 

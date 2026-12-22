@@ -22,9 +22,9 @@ class _$OwnerFixtureFactory extends JsonFixtureFactory<Owner> {
       id: index,
       user: UserFixture.factory().make(),
       dog: DogFixture.factory().make(),
-      puppies: [],
+      puppies: DogFixture.factory().makeMany(3),
       birthday: faker.date.birthdate(),
-      nickname: null,
+      nickname: faker.lorem.word(),
     ),
   );
 
@@ -149,15 +149,13 @@ extension BookJsonFixtureHaving on JsonFixtureFactory<Book> {
       _$BookHaving(redefine.call);
 }
 
-Shape _$buildShape(Faker faker, int index) =>
-    faker.pick<Shape Function(Faker, int)>([
-      _$buildCircle,
-      _$buildShape$square,
-    ])(faker, index);
+Shape _$createShape(Faker faker, int index) => faker.pick(
+  <Shape Function(Faker, int)>[_$createCircle, _$createShape$square],
+)(faker, index);
 
 class _$ShapeFixtureFactory extends JsonFixtureFactory<Shape> {
   @override
-  FixtureDefinition<Shape> definition() => define.indexed(_$buildShape);
+  FixtureDefinition<Shape> definition() => define.indexed(_$createShape);
 
   @override
   JsonFixtureDefinition<Shape> jsonDefinition() =>
@@ -169,12 +167,12 @@ extension ShapeFixture on Shape {
   static JsonFixtureFactory<Shape> square() => _$Shape$squareFixtureFactory();
 }
 
-Shape _$buildShape$square(Faker faker, int index) =>
+Shape _$createShape$square(Faker faker, int index) =>
     Shape.square(id: index, side: faker.integer(min: 1, max: 9));
 
 class _$Shape$squareFixtureFactory extends JsonFixtureFactory<Shape> {
   @override
-  FixtureDefinition<Shape> definition() => define.indexed(_$buildShape$square);
+  FixtureDefinition<Shape> definition() => define.indexed(_$createShape$square);
 
   @override
   JsonFixtureDefinition<Shape> jsonDefinition() =>
@@ -297,27 +295,28 @@ extension DogJsonFixtureHaving on JsonFixtureFactory<Dog> {
   DogHaving<JsonFixtureFactory<Dog>> get having => _$DogHaving(redefine.call);
 }
 
-Payment _$buildPayment(Faker faker, int index) =>
-    faker.pick<Payment Function(Faker, int)>([_$buildCash, _$buildElectronic])(
-      faker,
-      index,
-    );
+Payment _$createPayment(Faker faker, int index) => faker.pick(
+  <Payment Function(Faker, int)>[_$createCash, _$createElectronic],
+)(faker, index);
 
 class _$PaymentFixtureFactory extends FixtureFactory<Payment> {
   @override
-  FixtureDefinition<Payment> definition() => define.indexed(_$buildPayment);
+  FixtureDefinition<Payment> definition() => define.indexed(_$createPayment);
 }
 
 extension PaymentFixture on Payment {
   static FixtureFactory<Payment> factory() => _$PaymentFixtureFactory();
 }
 
-Circle _$buildCircle(Faker faker, int index) =>
-    Circle(id: index, radius: faker.integer(min: 1, max: 9), $type: null);
+Circle _$createCircle(Faker faker, int index) => Circle(
+  id: index,
+  radius: faker.integer(min: 1, max: 9),
+  $type: faker.lorem.word(),
+);
 
 class _$CircleFixtureFactory extends JsonFixtureFactory<Circle> {
   @override
-  FixtureDefinition<Circle> definition() => define.indexed(_$buildCircle);
+  FixtureDefinition<Circle> definition() => define.indexed(_$createCircle);
 
   @override
   JsonFixtureDefinition<Circle> jsonDefinition() =>
@@ -369,12 +368,12 @@ extension CircleJsonFixtureHaving on JsonFixtureFactory<Circle> {
       _$CircleHaving(redefine.call);
 }
 
-Cash _$buildCash(Faker faker, int index) =>
+Cash _$createCash(Faker faker, int index) =>
     Cash(id: index, amount: faker.decimal());
 
 class _$CashFixtureFactory extends FixtureFactory<Cash> {
   @override
-  FixtureDefinition<Cash> definition() => define.indexed(_$buildCash);
+  FixtureDefinition<Cash> definition() => define.indexed(_$createCash);
 }
 
 extension CashFixture on Cash {
@@ -418,28 +417,26 @@ extension CashJsonFixtureHaving on JsonFixtureFactory<Cash> {
       _$CashHaving(redefine.call);
 }
 
-Electronic _$buildElectronic(Faker faker, int index) =>
-    faker.pick<Electronic Function(Faker, int)>([_$buildCard, _$buildTransfer])(
-      faker,
-      index,
-    );
+Electronic _$createElectronic(Faker faker, int index) => faker.pick(
+  <Electronic Function(Faker, int)>[_$createCard, _$createTransfer],
+)(faker, index);
 
 class _$ElectronicFixtureFactory extends FixtureFactory<Electronic> {
   @override
   FixtureDefinition<Electronic> definition() =>
-      define.indexed(_$buildElectronic);
+      define.indexed(_$createElectronic);
 }
 
 extension ElectronicFixture on Electronic {
   static FixtureFactory<Electronic> factory() => _$ElectronicFixtureFactory();
 }
 
-Card _$buildCard(Faker faker, int index) =>
+Card _$createCard(Faker faker, int index) =>
     Card(id: index, holder: faker.lorem.word());
 
 class _$CardFixtureFactory extends FixtureFactory<Card> {
   @override
-  FixtureDefinition<Card> definition() => define.indexed(_$buildCard);
+  FixtureDefinition<Card> definition() => define.indexed(_$createCard);
 }
 
 extension CardFixture on Card {
@@ -483,12 +480,12 @@ extension CardJsonFixtureHaving on JsonFixtureFactory<Card> {
       _$CardHaving(redefine.call);
 }
 
-Transfer _$buildTransfer(Faker faker, int index) =>
+Transfer _$createTransfer(Faker faker, int index) =>
     Transfer(id: index, iban: faker.lorem.word());
 
 class _$TransferFixtureFactory extends FixtureFactory<Transfer> {
   @override
-  FixtureDefinition<Transfer> definition() => define.indexed(_$buildTransfer);
+  FixtureDefinition<Transfer> definition() => define.indexed(_$createTransfer);
 }
 
 extension TransferFixture on Transfer {

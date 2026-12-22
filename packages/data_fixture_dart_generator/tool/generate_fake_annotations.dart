@@ -205,7 +205,11 @@ String _write(List<_Annotation> annotations, Map<String, EnumElement> enums) {
 /// }
 /// ```
 ///
-/// Except [Fake.oneOf], each annotation is named after the `dart_faker` method
+/// On a list or a set, the annotation gives the value of each element.
+/// [Fake.count] sets how many there are, and [Fake.nullable] makes a nullable
+/// field sometimes `null`: both combine with the one that gives the value.
+///
+/// Except [Fake.oneOf], [Fake.count] and [Fake.nullable], each annotation is named after the `dart_faker` method
 /// that gives the value, with the module first when the name alone would be
 /// ambiguous, as in `Fake.companyName`. Its parameters are those of the method.
 /// With `unique: true`, the value comes from `faker.unique` and does not
@@ -230,13 +234,42 @@ class Fake {
   /// The constants of [Fake.oneOf].
   final List<Object?>? values;
 
+  /// The number of elements of [Fake.count].
+  final int? length;
+
+  /// The probability of [Fake.nullable].
+  final double? probability;
+
   /// One of [values], which are constants of the type of the field.
   const Fake.oneOf(List<Object?> this.values)
       : method = null,
         returnType = null,
         arguments = (),
         unique = false,
-        uniqueParameters = const [];
+        uniqueParameters = const [],
+        length = null,
+        probability = null;
+
+  /// The list or set has [length] elements, instead of 3.
+  const Fake.count(int this.length)
+      : method = null,
+        returnType = null,
+        arguments = (),
+        unique = false,
+        uniqueParameters = const [],
+        values = null,
+        probability = null;
+
+  /// The nullable field is `null` with the given [probability], between 0 and
+  /// 1. Without this annotation it is never `null`.
+  const Fake.nullable({required double this.probability})
+      : method = null,
+        returnType = null,
+        arguments = (),
+        unique = false,
+        uniqueParameters = const [],
+        values = null,
+        length = null;
 ''');
 
   for (final annotation in annotations) {
@@ -286,6 +319,8 @@ String _constructor(_Annotation annotation, Map<String, EnumElement> enums) {
     if (annotation.unique == null) 'unique = false',
     'uniqueParameters = const [${uniqueParameters.join(', ')}]',
     'values = null',
+    'length = null',
+    'probability = null',
   ];
 
   return '${_documentation(annotation)}'

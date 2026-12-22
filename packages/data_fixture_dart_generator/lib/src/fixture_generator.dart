@@ -8,9 +8,11 @@ import 'package:source_gen/source_gen.dart';
 import 'emit/extension_emitter.dart';
 import 'emit/factory_emitter.dart';
 import 'emit/having_emitter.dart';
+import 'emit/helpers_emitter.dart';
 import 'imports.dart';
 import 'model.dart';
 import 'model_reader.dart';
+import 'recursion.dart';
 import 'values/value_resolver.dart';
 
 const _fixtureFor = TypeChecker.typeNamed(
@@ -32,7 +34,7 @@ class FixtureGenerator extends Generator {
     final found = <String, Declaration>{
       for (final model in models) model.name: model,
     };
-    final values = <Declaration, List<FixtureValue>>{};
+    final values = <Model, List<FixtureValue>>{};
     final pending = Queue<Declaration>.of(models);
 
     void discover(ClassElement element) {
@@ -69,36 +71,42 @@ class FixtureGenerator extends Generator {
       }
     }
 
+    final recursion = endRecursion(found, values);
+
+    List<Declaration> subtypesOf(SealedModel model) => [
+      for (final element in model.subtypes) found[element.name]!,
+    ];
+
     // A sealed Factory gives JSON when it can for every subtype.
     bool hasJson(Declaration model) => switch (model) {
       Model() => model.hasJson,
       SealedModel(askedJson: false) => false,
       SealedModel() =>
-        model.subtypes.every((element) => hasJson(found[element.name]!)) &&
+        subtypesOf(model).every(hasJson) &&
             (model.hasToJson ||
                 model.isComplete &&
                     model.enums.isEmpty &&
                     model.variants.isEmpty),
     };
 
-    // The Models that a sealed Factory builds.
+    // The Models that a sealed Factory creates.
     final picked = <ClassElement>{
       for (final model in found.values)
         if (model is SealedModel) ...model.subtypes,
     };
 
     final declarations = StringBuffer();
+    String factoryOf(Model model) => emitFactory(
+      model,
+      recursion.values[model]!,
+      isMarked: recursion.marked.contains(model.name),
+      isSubtype: model.variant == null && picked.contains(model.element),
+    );
     for (final model in found.values) {
       switch (model) {
         case Model():
           declarations
-            ..writeln(
-              emitFactory(
-                model,
-                values[model]!,
-                isSubtype: picked.contains(model.element),
-              ),
-            )
+            ..writeln(factoryOf(model))
             ..writeln(emitFactoryExtension(model, hasJson: model.hasJson))
             ..writeln(emitHaving(model, imports));
         case SealedModel():
@@ -110,25 +118,29 @@ class FixtureGenerator extends Generator {
               element: model.element,
             );
           }
+          final subtypes = subtypesOf(model);
+          final variants = model.variants;
+          final rank = recursion.ranks[model.id]!;
           declarations
             ..writeln(
               emitSealedFactory(
                 model,
                 hasJson: json,
-                subtypes: [
-                  for (final element in model.subtypes) found[element.name]!,
-                ],
+                subtypes: subtypes,
+                variants: variants,
+                isMarked: recursion.marked.contains(model.name),
+                shallow: {
+                  for (final subtype in [...subtypes, ...variants])
+                    if (recursion.ranks[subtype.id] == rank - 1) subtype,
+                },
+                shallowEnums: model.enums.isNotEmpty && rank == 1,
               ),
             )
             ..writeln(
-              emitFactoryExtension(
-                model,
-                hasJson: json,
-                variants: model.variants,
-              ),
+              emitFactoryExtension(model, hasJson: json, variants: variants),
             );
-          for (final variant in model.variants) {
-            declarations.writeln(emitFactory(variant, values[variant]!));
+          for (final variant in variants) {
+            declarations.writeln(factoryOf(variant));
             log.warning(
               '${model.name}Fixture.${variant.variant}() gets no `having`: it '
               'builds a private subtype of ${model.name}.',
@@ -136,6 +148,12 @@ class FixtureGenerator extends Generator {
           }
       }
     }
+    if (recursion.values.values.any(
+      (values) => values.any((value) => value.usesSetOf),
+    )) {
+      declarations.writeln(setOfHelper);
+    }
+    if (recursion.marked.isNotEmpty) declarations.writeln(buildHelper);
 
     return '// ignore_for_file: type=lint\n\n'
         '${imports.resolve('$declarations')}';

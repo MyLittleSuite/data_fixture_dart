@@ -49,7 +49,11 @@ enum FakeSex {
 /// }
 /// ```
 ///
-/// Except [Fake.oneOf], each annotation is named after the `dart_faker` method
+/// On a list or a set, the annotation gives the value of each element.
+/// [Fake.count] sets how many there are, and [Fake.nullable] makes a nullable
+/// field sometimes `null`: both combine with the one that gives the value.
+///
+/// Except [Fake.oneOf], [Fake.count] and [Fake.nullable], each annotation is named after the `dart_faker` method
 /// that gives the value, with the module first when the name alone would be
 /// ambiguous, as in `Fake.companyName`. Its parameters are those of the method.
 /// With `unique: true`, the value comes from `faker.unique` and does not
@@ -74,13 +78,42 @@ class Fake {
   /// The constants of [Fake.oneOf].
   final List<Object?>? values;
 
+  /// The number of elements of [Fake.count].
+  final int? length;
+
+  /// The probability of [Fake.nullable].
+  final double? probability;
+
   /// One of [values], which are constants of the type of the field.
   const Fake.oneOf(List<Object?> this.values)
       : method = null,
         returnType = null,
         arguments = (),
         unique = false,
-        uniqueParameters = const [];
+        uniqueParameters = const [],
+        length = null,
+        probability = null;
+
+  /// The list or set has [length] elements, instead of 3.
+  const Fake.count(int this.length)
+      : method = null,
+        returnType = null,
+        arguments = (),
+        unique = false,
+        uniqueParameters = const [],
+        values = null,
+        probability = null;
+
+  /// The nullable field is `null` with the given [probability], between 0 and
+  /// 1. Without this annotation it is never `null`.
+  const Fake.nullable({required double this.probability})
+      : method = null,
+        returnType = null,
+        arguments = (),
+        unique = false,
+        uniqueParameters = const [],
+        values = null,
+        length = null;
 
   /// A `String` from `faker.hacker.abbreviation()`.
   ///
@@ -91,7 +124,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.finance.accountName()`.
   ///
@@ -102,7 +137,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.finance.accountNumber()`.
   ///
@@ -118,7 +155,9 @@ class Fake {
         returnType = 'String',
         arguments = (length: length,),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.finance.accountType()`.
   ///
@@ -129,7 +168,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.location.address()`.
   ///
@@ -144,7 +185,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.word.adjective()`.
   ///
@@ -155,7 +198,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.word.adverb()`.
   ///
@@ -166,7 +211,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.airline.aircraftType()`.
   ///
@@ -177,7 +224,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.airline.airlineIataCode()`.
   ///
@@ -188,7 +237,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.airline.airlineName()`.
   ///
@@ -199,7 +250,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.airline.airportIataCode()`.
   ///
@@ -210,7 +263,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.airline.airportName()`.
   ///
@@ -222,7 +277,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.music.albumTitle()`.
   ///
@@ -233,7 +290,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.alphabeticString()`.
   ///
@@ -249,7 +308,9 @@ class Fake {
         ),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.alphanumericString()`.
   ///
@@ -266,7 +327,9 @@ class Fake {
         ),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.finance.amount()`.
   ///
@@ -289,7 +352,9 @@ class Fake {
         ),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.animal.type()`.
   ///
@@ -300,7 +365,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.identifier.apiKey()`.
   ///
@@ -313,7 +380,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.software.appName()`.
   ///
@@ -325,7 +394,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.image.avatarUrl()`.
   ///
@@ -344,7 +415,9 @@ class Fake {
         ),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.finance.bic()`.
   ///
@@ -357,7 +430,9 @@ class Fake {
         arguments = (countryCode: countryCode,),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.vehicle.bicycleType()`.
   ///
@@ -368,7 +443,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.binaryString()`.
   ///
@@ -380,7 +457,9 @@ class Fake {
         arguments = (length: length,),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.person.bio()`.
   ///
@@ -392,7 +471,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.animal.bird()`.
   ///
@@ -403,7 +484,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `DateTime` from `faker.date.birthdate()`.
   ///
@@ -424,7 +507,9 @@ class Fake {
         ),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.finance.bitcoinAddress()`.
   ///
@@ -443,7 +528,9 @@ class Fake {
           valid: valid,
         ),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.medical.bloodType()`.
   ///
@@ -454,7 +541,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.book.genre()`.
   ///
@@ -465,7 +554,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `bool` from `faker.boolean()`.
   ///
@@ -476,7 +567,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.git.branchName()`.
   ///
@@ -488,7 +581,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.location.buildingNumber()`.
   ///
@@ -499,7 +594,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.company.buzzword()`.
   ///
@@ -511,7 +608,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.animal.cat()`.
   ///
@@ -522,7 +621,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.company.catchPhrase()`.
   ///
@@ -535,7 +636,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.location.city()`.
   ///
@@ -547,7 +650,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.color.cmyk()`.
   ///
@@ -559,7 +664,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.database.collation()`.
   ///
@@ -570,7 +677,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.color.name()`.
   ///
@@ -581,7 +690,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.database.columnName()`.
   ///
@@ -592,7 +703,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.database.columnType()`.
   ///
@@ -603,7 +716,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.commerce.department()`.
   ///
@@ -614,7 +729,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.git.commitEntry()`.
   ///
@@ -628,7 +745,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.git.commitHash()`.
   ///
@@ -641,7 +760,9 @@ class Fake {
         arguments = (abbreviated: abbreviated,),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.git.commitMessage()`.
   ///
@@ -653,7 +774,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.company.department()`.
   ///
@@ -665,7 +788,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.company.name()`.
   ///
@@ -677,7 +802,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.company.suffix()`.
   ///
@@ -689,7 +816,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.company.taxId()`.
   ///
@@ -706,7 +835,9 @@ class Fake {
         returnType = 'String',
         arguments = (valid: valid,),
         uniqueParameters = const ['valid'],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.medical.condition()`.
   ///
@@ -718,7 +849,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.word.conjunction()`.
   ///
@@ -729,7 +862,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.space.constellation()`.
   ///
@@ -740,7 +875,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.location.country()`.
   ///
@@ -751,7 +888,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.location.countryCode()`.
   ///
@@ -762,7 +901,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.hardware.cpu()`.
   ///
@@ -774,7 +915,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.finance.creditCardCvv()`.
   ///
@@ -789,7 +932,9 @@ class Fake {
         arguments = (issuer: issuer,),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.finance.creditCardExpiry()`.
   ///
@@ -801,7 +946,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.finance.creditCardIssuer()`.
   ///
@@ -813,7 +960,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.finance.creditCardNumber()`.
   ///
@@ -834,7 +983,9 @@ class Fake {
           valid: valid,
         ),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.system.cronExpression()`.
   ///
@@ -845,7 +996,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.finance.currencyCode()`.
   ///
@@ -856,7 +1009,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.finance.currencyName()`.
   ///
@@ -867,7 +1022,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.finance.currencyNumericCode()`.
   ///
@@ -879,7 +1036,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.finance.currencySymbol()`.
   ///
@@ -891,7 +1050,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.image.dataUri()`.
   ///
@@ -911,7 +1072,9 @@ class Fake {
         ),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `double` from `faker.decimal()`.
   ///
@@ -933,7 +1096,9 @@ class Fake {
         ),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.education.degree()`.
   ///
@@ -945,7 +1110,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.location.direction()`.
   ///
@@ -956,7 +1123,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.system.directoryPath()`.
   ///
@@ -968,7 +1137,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.food.dish()`.
   ///
@@ -979,7 +1150,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.hardware.display()`.
   ///
@@ -991,7 +1164,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.internet.displayName()`.
   ///
@@ -1003,7 +1178,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.color.displayP3()`.
   ///
@@ -1016,7 +1193,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.animal.dog()`.
   ///
@@ -1027,7 +1206,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.internet.domain()`.
   ///
@@ -1039,7 +1220,9 @@ class Fake {
         arguments = (realistic: realistic,),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.internet.domainSuffix()`.
   ///
@@ -1051,7 +1234,9 @@ class Fake {
         arguments = (realistic: realistic,),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.food.drink()`.
   ///
@@ -1062,7 +1247,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.person.drivingLicenceNumber()`.
   ///
@@ -1078,7 +1265,9 @@ class Fake {
         returnType = 'String',
         arguments = (valid: valid,),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `Duration` from `faker.date.duration()`.
   ///
@@ -1097,7 +1286,9 @@ class Fake {
         ),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.identifier.ean13()`.
   ///
@@ -1112,7 +1303,9 @@ class Fake {
         returnType = 'String',
         arguments = (valid: valid,),
         uniqueParameters = const ['valid'],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.identifier.ean8()`.
   ///
@@ -1125,7 +1318,9 @@ class Fake {
         returnType = 'String',
         arguments = (valid: valid,),
         uniqueParameters = const ['valid'],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.internet.email()`.
   ///
@@ -1137,7 +1332,9 @@ class Fake {
         returnType = 'String',
         arguments = (realistic: realistic,),
         uniqueParameters = const ['realistic'],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.emoji.animal()`.
   ///
@@ -1148,7 +1345,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.emoji.food()`.
   ///
@@ -1159,7 +1358,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.database.engine()`.
   ///
@@ -1170,7 +1371,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.finance.ethereumAddress()`.
   ///
@@ -1185,7 +1388,9 @@ class Fake {
         returnType = 'String',
         arguments = (valid: valid,),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.system.fileExtension()`.
   ///
@@ -1196,7 +1401,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.system.fileName()`.
   ///
@@ -1208,7 +1415,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.system.filePath()`.
   ///
@@ -1220,7 +1429,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.person.firstName()`.
   ///
@@ -1236,7 +1447,9 @@ class Fake {
           weighted: weighted,
         ),
         uniqueParameters = const ['sex'],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.animal.fish()`.
   ///
@@ -1247,7 +1460,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.airline.flightNumber()`.
   ///
@@ -1260,7 +1475,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.book.format()`.
   ///
@@ -1271,7 +1488,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.food.fruit()`.
   ///
@@ -1282,7 +1501,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.vehicle.fuel()`.
   ///
@@ -1293,7 +1514,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.person.fullName()`.
   ///
@@ -1310,7 +1533,9 @@ class Fake {
           weighted: weighted,
         ),
         uniqueParameters = const ['sex'],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `DateTime` from `faker.date.future()`.
   ///
@@ -1325,7 +1550,9 @@ class Fake {
         arguments = (years: years,),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.person.gender()`.
   ///
@@ -1337,7 +1564,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.hacker.noun()`.
   ///
@@ -1348,7 +1577,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.hacker.verb()`.
   ///
@@ -1359,7 +1590,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.identifier.hash()`.
   ///
@@ -1373,7 +1606,9 @@ class Fake {
         returnType = 'String',
         arguments = (algorithm: algorithm,),
         uniqueParameters = const ['algorithm'],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.color.hex()`.
   ///
@@ -1384,7 +1619,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.hexString()`.
   ///
@@ -1400,7 +1637,9 @@ class Fake {
         ),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.person.hobby()`.
   ///
@@ -1411,7 +1650,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.color.hsl()`.
   ///
@@ -1424,7 +1665,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.color.hsla()`.
   ///
@@ -1436,7 +1679,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.internet.httpMethod()`.
   ///
@@ -1447,7 +1692,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `int` from `faker.internet.httpStatusCode()`.
   ///
@@ -1458,7 +1705,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.color.hwb()`.
   ///
@@ -1471,7 +1720,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.finance.iban()`.
   ///
@@ -1491,7 +1742,9 @@ class Fake {
           valid: valid,
         ),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.finance.imei()`.
   ///
@@ -1503,7 +1756,9 @@ class Fake {
         returnType = 'String',
         arguments = (valid: valid,),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.company.industry()`.
   ///
@@ -1514,7 +1769,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.food.ingredient()`.
   ///
@@ -1525,7 +1782,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.animal.insect()`.
   ///
@@ -1536,7 +1795,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.education.institution()`.
   ///
@@ -1548,7 +1809,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.music.instrument()`.
   ///
@@ -1559,7 +1822,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `int` from `faker.integer()`.
   ///
@@ -1575,7 +1840,9 @@ class Fake {
         ),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.word.interjection()`.
   ///
@@ -1586,7 +1853,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.internet.slug()`.
   ///
@@ -1598,7 +1867,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.internet.ipv4()`.
   ///
@@ -1610,7 +1881,9 @@ class Fake {
         returnType = 'String',
         arguments = (realistic: realistic,),
         uniqueParameters = const ['realistic'],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.internet.ipv6()`.
   ///
@@ -1623,7 +1896,9 @@ class Fake {
         returnType = 'String',
         arguments = (realistic: realistic,),
         uniqueParameters = const ['realistic'],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.identifier.isbn10()`.
   ///
@@ -1637,7 +1912,9 @@ class Fake {
         returnType = 'String',
         arguments = (valid: valid,),
         uniqueParameters = const ['valid'],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.identifier.isbn13()`.
   ///
@@ -1650,7 +1927,9 @@ class Fake {
         returnType = 'String',
         arguments = (valid: valid,),
         uniqueParameters = const ['valid'],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.identifier.issn()`.
   ///
@@ -1664,7 +1943,9 @@ class Fake {
         returnType = 'String',
         arguments = (valid: valid,),
         uniqueParameters = const ['valid'],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.person.jobArea()`.
   ///
@@ -1675,7 +1956,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.person.jobDescriptor()`.
   ///
@@ -1686,7 +1969,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.person.jobTitle()`.
   ///
@@ -1698,7 +1983,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.person.jobType()`.
   ///
@@ -1709,7 +1996,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.internet.jwt()`.
   ///
@@ -1722,7 +2011,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.color.lab()`.
   ///
@@ -1735,7 +2026,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.location.languageCode()`.
   ///
@@ -1746,7 +2039,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.person.lastName()`.
   ///
@@ -1758,7 +2053,9 @@ class Fake {
         returnType = 'String',
         arguments = (weighted: weighted,),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `double` from `faker.location.latitude()`.
   ///
@@ -1775,7 +2072,9 @@ class Fake {
         ),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.color.lch()`.
   ///
@@ -1788,7 +2087,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.software.licence()`.
   ///
@@ -1800,7 +2101,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.lorem.lines()`.
   ///
@@ -1814,7 +2117,9 @@ class Fake {
         arguments = (count: count,),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.location.localeCode()`.
   ///
@@ -1826,7 +2131,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `double` from `faker.location.longitude()`.
   ///
@@ -1843,7 +2150,9 @@ class Fake {
         ),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.lorem.slug()`.
   ///
@@ -1858,7 +2167,9 @@ class Fake {
         arguments = (wordCount: wordCount,),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.lorem.word()`.
   ///
@@ -1869,7 +2180,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.internet.macAddress()`.
   ///
@@ -1882,7 +2195,9 @@ class Fake {
         returnType = 'String',
         arguments = (realistic: realistic,),
         uniqueParameters = const ['realistic'],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.vehicle.manufacturer()`.
   ///
@@ -1893,7 +2208,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.measurement.measure()`.
   ///
@@ -1906,7 +2223,9 @@ class Fake {
         arguments = (quantity: quantity,),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.food.meat()`.
   ///
@@ -1917,7 +2236,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.hardware.memory()`.
   ///
@@ -1929,7 +2250,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.measurement.metricPrefix()`.
   ///
@@ -1941,7 +2264,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.measurement.metricPrefixSymbol()`.
   ///
@@ -1952,7 +2277,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.person.middleName()`.
   ///
@@ -1968,7 +2295,9 @@ class Fake {
           weighted: weighted,
         ),
         uniqueParameters = const ['sex'],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.system.mimeType()`.
   ///
@@ -1979,7 +2308,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.vehicle.model()`.
   ///
@@ -1992,7 +2323,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.date.monthName()`.
   ///
@@ -2004,7 +2337,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.space.moon()`.
   ///
@@ -2016,7 +2351,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.music.genre()`.
   ///
@@ -2027,7 +2364,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.identifier.nanoid()`.
   ///
@@ -2042,7 +2381,9 @@ class Fake {
         returnType = 'String',
         arguments = (length: length,),
         uniqueParameters = const ['length'],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.person.nationalId()`.
   ///
@@ -2055,7 +2396,9 @@ class Fake {
         returnType = 'String',
         arguments = (valid: valid,),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.emoji.nature()`.
   ///
@@ -2066,7 +2409,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.system.networkInterface()`.
   ///
@@ -2077,7 +2422,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.phone.number()`.
   ///
@@ -2093,7 +2440,9 @@ class Fake {
         returnType = 'String',
         arguments = (realistic: realistic,),
         uniqueParameters = const ['realistic'],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.vehicle.numberPlate()`.
   ///
@@ -2105,7 +2454,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.numericString()`.
   ///
@@ -2117,7 +2468,9 @@ class Fake {
         arguments = (length: length,),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.database.objectId()`.
   ///
@@ -2129,7 +2482,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.octalString()`.
   ///
@@ -2141,7 +2496,9 @@ class Fake {
         arguments = (length: length,),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.color.oklab()`.
   ///
@@ -2153,7 +2510,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.color.oklch()`.
   ///
@@ -2165,7 +2524,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.system.operatingSystem()`.
   ///
@@ -2176,7 +2537,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.lorem.paragraph()`.
   ///
@@ -2191,7 +2554,9 @@ class Fake {
         arguments = (sentenceCount: sentenceCount,),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.lorem.paragraphs()`.
   ///
@@ -2205,7 +2570,9 @@ class Fake {
         arguments = (count: count,),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.person.passportNumber()`.
   ///
@@ -2221,7 +2588,9 @@ class Fake {
         returnType = 'String',
         arguments = (valid: valid,),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.internet.password()`.
   ///
@@ -2236,7 +2605,9 @@ class Fake {
         arguments = (length: length,),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `DateTime` from `faker.date.past()`.
   ///
@@ -2251,7 +2622,9 @@ class Fake {
         arguments = (years: years,),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.pattern()`.
   ///
@@ -2266,7 +2639,9 @@ class Fake {
         arguments = (format,),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.person.suffix()`.
   ///
@@ -2277,7 +2652,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.person.taxId()`.
   ///
@@ -2294,7 +2671,9 @@ class Fake {
         returnType = 'String',
         arguments = (valid: valid,),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.person.personality()`.
   ///
@@ -2306,7 +2685,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.animal.petName()`.
   ///
@@ -2317,7 +2698,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.hacker.phrase()`.
   ///
@@ -2329,7 +2712,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.finance.pin()`.
   ///
@@ -2344,7 +2729,9 @@ class Fake {
         arguments = (length: length,),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.image.placeholderUrl()`.
   ///
@@ -2365,7 +2752,9 @@ class Fake {
         ),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.space.planet()`.
   ///
@@ -2376,7 +2765,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `int` from `faker.internet.port()`.
   ///
@@ -2387,7 +2778,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.location.postalCode()`.
   ///
@@ -2398,7 +2791,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.person.prefix()`.
   ///
@@ -2410,7 +2805,9 @@ class Fake {
         returnType = 'String',
         arguments = (sex: sex,),
         uniqueParameters = const ['sex'],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.word.preposition()`.
   ///
@@ -2421,7 +2818,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `double` from `faker.commerce.price()`.
   ///
@@ -2443,7 +2842,9 @@ class Fake {
           max: max,
         ),
         uniqueParameters = const ['min', 'max'],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.commerce.productAdjective()`.
   ///
@@ -2454,7 +2855,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.commerce.productDescription()`.
   ///
@@ -2467,7 +2870,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.commerce.productMaterial()`.
   ///
@@ -2478,7 +2883,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.commerce.productName()`.
   ///
@@ -2490,7 +2897,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.software.programmingLanguage()`.
   ///
@@ -2501,7 +2910,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.book.publisher()`.
   ///
@@ -2512,7 +2923,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.quote.quote()`.
   ///
@@ -2525,7 +2938,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `DateTime` from `faker.date.recent()`.
   ///
@@ -2540,7 +2955,9 @@ class Fake {
         arguments = (days: days,),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.airline.recordLocator()`.
   ///
@@ -2553,7 +2970,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.regex()`.
   ///
@@ -2564,7 +2983,9 @@ class Fake {
         arguments = (pattern,),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.company.registrationNumber()`.
   ///
@@ -2581,7 +3002,9 @@ class Fake {
         returnType = 'String',
         arguments = (valid: valid,),
         uniqueParameters = const ['valid'],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.color.rgb()`.
   ///
@@ -2593,7 +3016,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.color.rgba()`.
   ///
@@ -2605,7 +3030,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.finance.routingNumber()`.
   ///
@@ -2617,7 +3044,9 @@ class Fake {
         returnType = 'String',
         arguments = (valid: valid,),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.education.schoolType()`.
   ///
@@ -2628,7 +3057,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.airline.seat()`.
   ///
@@ -2639,7 +3070,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.location.secondaryAddress()`.
   ///
@@ -2651,7 +3084,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.system.semanticVersion()`.
   ///
@@ -2668,7 +3103,9 @@ class Fake {
         ),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.lorem.sentence()`.
   ///
@@ -2681,7 +3118,9 @@ class Fake {
         arguments = (wordCount: wordCount,),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.lorem.sentences()`.
   ///
@@ -2695,7 +3134,9 @@ class Fake {
         arguments = (count: count,),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.commerce.sku()`.
   ///
@@ -2707,7 +3148,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.emoji.smiley()`.
   ///
@@ -2718,7 +3161,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.music.songTitle()`.
   ///
@@ -2729,7 +3174,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `DateTime` from `faker.date.soon()`.
   ///
@@ -2744,7 +3191,9 @@ class Fake {
         arguments = (days: days,),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.finance.sortCode()`.
   ///
@@ -2757,7 +3206,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.medical.specialty()`.
   ///
@@ -2768,7 +3219,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.food.spice()`.
   ///
@@ -2779,7 +3232,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.sports.sport()`.
   ///
@@ -2790,7 +3245,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.color.srgb()`.
   ///
@@ -2802,7 +3259,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.space.star()`.
   ///
@@ -2813,7 +3272,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.location.state()`.
   ///
@@ -2825,7 +3286,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.hardware.storage()`.
   ///
@@ -2837,7 +3300,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.location.street()`.
   ///
@@ -2852,7 +3317,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.location.streetAddress()`.
   ///
@@ -2867,7 +3334,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.education.subject()`.
   ///
@@ -2878,7 +3347,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.image.svgPlaceholder()`.
   ///
@@ -2897,7 +3368,9 @@ class Fake {
         ),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.sports.team()`.
   ///
@@ -2908,7 +3381,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.location.timezone()`.
   ///
@@ -2919,7 +3394,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.book.title()`.
   ///
@@ -2930,7 +3407,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.identifier.token()`.
   ///
@@ -2944,7 +3423,9 @@ class Fake {
         returnType = 'String',
         arguments = (length: length,),
         uniqueParameters = const ['length'],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.finance.transactionType()`.
   ///
@@ -2955,7 +3436,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.identifier.ulid()`.
   ///
@@ -2968,7 +3451,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.measurement.unit()`.
   ///
@@ -2981,7 +3466,9 @@ class Fake {
         returnType = 'String',
         arguments = (quantity: quantity,),
         uniqueParameters = const ['quantity'],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.identifier.upcA()`.
   ///
@@ -2995,7 +3482,9 @@ class Fake {
         returnType = 'String',
         arguments = (valid: valid,),
         uniqueParameters = const ['valid'],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.internet.url()`.
   ///
@@ -3007,7 +3496,9 @@ class Fake {
         returnType = 'String',
         arguments = (realistic: realistic,),
         uniqueParameters = const ['realistic'],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.internet.userAgent()`.
   ///
@@ -3019,7 +3510,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.internet.username()`.
   ///
@@ -3031,7 +3524,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.identifier.uuid()`.
   ///
@@ -3046,7 +3541,9 @@ class Fake {
         returnType = 'String',
         arguments = (version: version,),
         uniqueParameters = const ['version'],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `double` from `faker.measurement.value()`.
   ///
@@ -3060,7 +3557,9 @@ class Fake {
         arguments = (quantity: quantity,),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.company.vatId()`.
   ///
@@ -3077,7 +3576,9 @@ class Fake {
         returnType = 'String',
         arguments = (valid: valid,),
         uniqueParameters = const ['valid'],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.food.vegetable()`.
   ///
@@ -3088,7 +3589,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.vehicle.color()`.
   ///
@@ -3099,7 +3602,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.vehicle.type()`.
   ///
@@ -3110,7 +3615,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.software.versionString()`.
   ///
@@ -3121,7 +3628,9 @@ class Fake {
         arguments = (),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.vehicle.vin()`.
   ///
@@ -3134,7 +3643,9 @@ class Fake {
         returnType = 'String',
         arguments = (valid: valid,),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.date.weekdayName()`.
   ///
@@ -3146,7 +3657,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.word.noun()`.
   ///
@@ -3157,7 +3670,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.word.verb()`.
   ///
@@ -3168,7 +3683,9 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.lorem.words()`.
   ///
@@ -3183,7 +3700,9 @@ class Fake {
         arguments = (count: count,),
         unique = false,
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 
   /// A `String` from `faker.person.zodiacSign()`.
   ///
@@ -3194,5 +3713,7 @@ class Fake {
         returnType = 'String',
         arguments = (),
         uniqueParameters = const [],
-        values = null;
+        values = null,
+        length = null,
+        probability = null;
 }
