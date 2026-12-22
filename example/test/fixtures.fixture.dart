@@ -19,9 +19,9 @@ class _$OwnerFixtureFactory extends JsonFixtureFactory<Owner> {
       id: index,
       user: UserFixture.factory().make(),
       dog: DogFixture.factory().make(),
-      puppies: [],
+      puppies: DogFixture.factory().makeMany(3),
       birthday: faker.date.birthdate(),
-      nickname: null,
+      nickname: faker.lorem.word(),
     ),
   );
 

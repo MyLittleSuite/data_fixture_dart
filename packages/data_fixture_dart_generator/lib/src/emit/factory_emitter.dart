@@ -1,5 +1,6 @@
 import '../model.dart';
 import '../values/value_resolver.dart';
+import 'helpers_emitter.dart';
 
 /// The name of the class of the Generated factory of [model].
 String factoryClassName(Model model) => '_\$${model.name}FixtureFactory';
@@ -10,8 +11,12 @@ String factoryType(Model model) => model.hasJson
     : 'FixtureFactory<${model.name}>';
 
 /// The class of the Generated factory of [model], whose parameters take
-/// [values].
-String emitFactory(Model model, List<FixtureValue> values) {
+/// [values]. A marked Factory says that its Model is being built.
+String emitFactory(
+  Model model,
+  List<FixtureValue> values, {
+  required bool isMarked,
+}) {
   final name = model.name;
   final usesFaker = values.any((value) => value.usesFaker);
   final usesIndex = values.any((value) => value.usesIndex);
@@ -27,6 +32,11 @@ String emitFactory(Model model, List<FixtureValue> values) {
           : '${values[position].code},',
   ].join('\n');
 
+  final construction = '${model.constructorCall}($arguments)';
+  final body = isMarked
+      ? '$buildName<$name>(() => $construction)'
+      : construction;
+
   final json = model.hasJson
       ? '''
 
@@ -40,7 +50,7 @@ String emitFactory(Model model, List<FixtureValue> values) {
 class ${factoryClassName(model)} extends ${factoryType(model)} {
   @override
   FixtureDefinition<$name> definition() => $define(
-        $builderParameters => ${model.constructorCall}($arguments),
+        $builderParameters => $body,
       );
 $json}
 ''';

@@ -1,5 +1,3 @@
-import 'similarity.dart';
-
 /// The `dart_faker` values chosen by name, for each type of field.
 ///
 /// The names are normalized: lowercase, with no underscore.
@@ -15,6 +13,7 @@ const Map<String, Map<String, String>> _valuesByTypeAndName = {
     'username': 'faker.internet.username()',
     'password': 'faker.internet.password()',
     'email': 'faker.internet.email()',
+    'emailaddress': 'faker.internet.email()',
     'url': 'faker.internet.url()',
     'website': 'faker.internet.url()',
     'phone': 'faker.phone.number()',
@@ -41,24 +40,23 @@ const Map<String, Map<String, String>> _valuesByTypeAndName = {
   },
 };
 
-/// How close a field name must be to a known one.
-const double _threshold = 0.85;
+/// Normalizes a field name: strips underscores and lowercases.
+/// camelCase fields like `firstName` become `firstname`.
+String normalize(String name) => name.replaceAll('_', '').toLowerCase();
 
-/// The value of the known name closest to [fieldName] among those of [type], or
-/// `null` when none is close.
+/// The value of [fieldName] among those of [type], or `null` when it is not a
+/// known name, nor the plural of one.
+///
+/// A name that only looks like a known one says something else: `fileName` is
+/// not a middle name, and `county` is not a country.
 String? inferFromName(String type, String fieldName) {
   final values = _valuesByTypeAndName[type];
   if (values == null) return null;
 
   final name = normalize(fieldName);
-  String? best;
-  var bestScore = _threshold;
-  for (final MapEntry(key: known, value: code) in values.entries) {
-    final score = jaroWinkler(name, known);
-    if (score > bestScore || (best == null && score == bestScore)) {
-      bestScore = score;
-      best = code;
-    }
-  }
-  return best;
+  return values[name] ??
+      (name.endsWith('s')
+          ? values[name.substring(0, name.length - 1)]
+          : null) ??
+      (name.endsWith('es') ? values[name.substring(0, name.length - 2)] : null);
 }

@@ -2,4 +2,6 @@
 
 * First version: Factories for the Models listed with `@FixtureFor` and for those nested in them, with Inferred values and JSON.
 * Fake annotations on fields and constructor parameters choose the value of a field.
+* Lists and sets have 3 elements, maps are empty, enums get a constant and nullable fields are filled. `@Fake.count` and `@Fake.nullable` change this.
+* Recursive Models end.
 * `having` sets the fields of the Fixtures of one test.

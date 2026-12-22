@@ -173,6 +173,7 @@ abstract class Named {
       'lib/odd.dart': '''
 import 'dart:typed_data';
 
+import 'package:data_fixture_dart_annotations/data_fixture_dart_annotations.dart';
 import 'kind.dart';
 
 class Base implements Named {
@@ -190,9 +191,13 @@ class Odd extends Base {
   final Set<int> definition;
   final Map<String, Extra> extras;
   final Scores scores;
+  @Fake.oneOf([null])
   final Uint8List? bytes;
+  @Fake.oneOf([null])
   final (int, {String label})? record;
+  @Fake.oneOf([null])
   final void Function(Flag flag, {required int times})? callback;
+  @Fake.oneOf([null])
   final Object? anything;
 
   Odd(

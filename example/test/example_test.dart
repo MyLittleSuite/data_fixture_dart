@@ -25,6 +25,8 @@ void main() {
     final owner = OwnerFixture.factory().make();
 
     expect(owner.user.email, contains('@'));
+    expect(owner.puppies, hasLength(3));
+    expect(owner.nickname, isNotEmpty);
     expect(owner.dog.name, isNotEmpty);
   });
 

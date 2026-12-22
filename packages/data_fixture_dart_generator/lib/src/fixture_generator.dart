@@ -8,9 +8,11 @@ import 'package:source_gen/source_gen.dart';
 import 'emit/extension_emitter.dart';
 import 'emit/factory_emitter.dart';
 import 'emit/having_emitter.dart';
+import 'emit/helpers_emitter.dart';
 import 'imports.dart';
 import 'model.dart';
 import 'model_reader.dart';
+import 'recursion.dart';
 import 'values/value_resolver.dart';
 
 const _fixtureFor = TypeChecker.typeNamed(
@@ -27,7 +29,7 @@ class FixtureGenerator extends Generator {
     if (models.isEmpty) return null;
 
     final imports = Imports(buildStep.inputId);
-    final declarations = StringBuffer();
+    final resolved = <(Model, List<FixtureValue>)>[];
 
     // Listed Models come first, so that they are never discovered again.
     final names = {for (final model in models) model.name: model.element};
@@ -51,11 +53,27 @@ class FixtureGenerator extends Generator {
         }
       }
 
+      resolved.add((model, values));
+    }
+
+    final (:values, :marked) = endRecursion(resolved);
+    final declarations = StringBuffer();
+    for (final (position, (model, _)) in resolved.indexed) {
       declarations
-        ..writeln(emitFactory(model, values))
+        ..writeln(
+          emitFactory(
+            model,
+            values[position],
+            isMarked: marked.contains(model.name),
+          ),
+        )
         ..writeln(emitFactoryExtension(model))
         ..writeln(emitHaving(model, imports));
     }
+    if (values.any((values) => values.any((value) => value.usesSetOf))) {
+      declarations.writeln(setOfHelper);
+    }
+    if (marked.isNotEmpty) declarations.writeln(buildHelper);
 
     return '// ignore_for_file: type=lint\n\n$imports\n\n$declarations';
   }

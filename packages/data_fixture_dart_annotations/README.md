@@ -30,7 +30,12 @@ class User {
 }
 ```
 
-Each annotation is named after a `dart_faker` method and takes its parameters,
+On a list or a set the annotation chooses each element. `@Fake.count(5)` sets how
+many there are instead of 3, and `@Fake.nullable(probability: 0.3)` makes a
+nullable field sometimes `null`. Both combine with the annotation that chooses
+the value.
+
+Except for `oneOf`, `count` and `nullable`, each annotation is named after a `dart_faker` method and takes its parameters,
 with the module first when the name alone would be ambiguous (`Fake.companyName`,
 `Fake.colorName`). The annotations are constants, so they bring no test code
 into your app.
