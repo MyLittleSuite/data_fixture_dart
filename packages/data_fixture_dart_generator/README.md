@@ -39,7 +39,7 @@ final dogs = DogFixture.factory().using(Faker(seed: 42)).makeMany(3);
 - The Models nested in a listed one get their Factory too.
 - A Model with `toJson` gets a JSON Factory, unless `@FixtureFor(Dog, hasJson: false)` says otherwise.
 - `@FixtureFor(Dog, constructor: 'puppy')` chooses the constructor.
-- A [Fake annotation](https://pub.dev/packages/data_fixture_dart_annotations) on a field, or on a constructor parameter, wins over the Inferred value. One whose value does not fit the type of the field is an error.
+- A [Fake annotation](https://pub.dev/packages/data_fixture_dart_annotations) on a field, on a constructor parameter, or on a getter that reads it, wins over the Inferred value. One whose value does not fit the type of the field is an error.
 - Traits are written by hand, in an extension on `FixtureFactory<Dog>` or `JsonFixtureFactory<Dog>`.
 
 A name is recognised when the whole of it, or its last words, are a known one, possibly in the plural: `userEmail` and `emails` hold email addresses, `billingCity` a city. `name`, `title` and `address` count only as the whole name, so `fileName` and `ipAddress` are just strings. Letters are not compared: `county` is not a country.
@@ -114,7 +114,7 @@ extension DogTraits on FixtureFactory<Dog> {
 }
 ```
 
-`having` rebuilds the Model from its fields. When a constructor parameter has no readable field with the same name and type, the Model gets no `having`: the build warns about it and still writes the Factory.
+`having` rebuilds the Model from its fields. When a constructor parameter has no readable field with the same name and type, the Model gets no `having`: the build warns about it and still writes the Factory. Such a Model does not take the `having` of one it extends: calling it does not compile.
 
 ## Maintenance
 

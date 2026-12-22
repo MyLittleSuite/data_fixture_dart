@@ -6,7 +6,8 @@ description: Choose the value of a field with a Fake annotation.
 # Annotations
 
 When the [Inferred value](/generator/inferred-values) of a field is not good enough, put a
-Fake annotation on the field or on the constructor parameter:
+Fake annotation on the field, on the constructor parameter, or on a getter that reads it, such
+as `name` for a parameter stored in `_name`:
 
 ```dart
 import 'package:data_fixture_dart_annotations/data_fixture_dart_annotations.dart';

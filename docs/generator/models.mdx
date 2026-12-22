@@ -12,7 +12,8 @@ an annotation such as `@Fake.city()` chooses each element.
 
 A set has exactly the asked number of elements, so duplicates are drawn again. When its type
 has only a few values (`bool`, an enum, `@Fake.oneOf`), it takes them all if they are fewer
-than 3, and asking `@Fake.count` for more is a generator error. For any other type with too
+than 3, and asking `@Fake.count` for more is a generator error. Values are compared as Dart
+compares them, so `1` and `1.0` are one, as are `Duration(days: 1)` and `Duration(hours: 24)`. For any other type with too
 few values, such as `@Fake.integer(min: 1, max: 2)`, building the Fixture throws a
 `StateError`.
 
@@ -109,6 +110,10 @@ ShapeFixture.factory().make(); // either
 
 An unnamed private case is reached with `ShapeFixture.unnamed()`.
 
+In a union with JSON, Freezed gives each case a `$type` parameter that names it, under
+`runtimeType` or your `unionKey`. It gets no value and is not a parameter of `having`, so that
+`fromJson` reads the JSON of the Fixtures back.
+
 ## Final and primary-constructor Models
 
 `final` Models need nothing special. Nor do primary constructors: put the annotations on
@@ -124,5 +129,7 @@ class Book(
 ## Types with the same name
 
 When two libraries of a generated file declare the same name, they are imported with a
-prefix. Two Models with the same name are an error, since their Factories would clash: list
-one of them in another file.
+prefix. So is a library that declares a name the generated code takes from `dart:core` or from
+`data_fixture_dart`, such as `List` or `Define`. Two Models with the same name are an error,
+since their Factories would clash, and so are names whose generated declarations clash, such
+as `Dog` and `DogFixture`: list one of them in another file.

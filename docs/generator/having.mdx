@@ -39,6 +39,9 @@ constructor parameter has no readable field with the same name and type, or gene
 cannot name its type, the Model gets no `having`. The build warns about it and still writes
 the Factory.
 
+A Model without `having` that extends or implements a Model is not given the `having` of the
+latter, which could not rebuild it: calling `having` on its Factory does not compile.
+
 The Factory of a sealed Model has no `having` either: use that of a subtype. See
 [Sealed Models](/generator/models#sealed-models).
 
