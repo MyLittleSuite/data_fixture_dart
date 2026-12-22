@@ -1,0 +1,43 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
+
+// **************************************************************************
+// FixtureGenerator
+// **************************************************************************
+
+// ignore_for_file: type=lint
+
+import 'package:a/dog.dart';
+import 'package:a/owner.dart';
+import 'package:data_fixture_dart/data_fixture_dart.dart';
+
+class _$OwnerFixtureFactory extends FixtureFactory<Owner> {
+  @override
+  FixtureDefinition<Owner> definition() => define.indexed(
+    (faker, index) => Owner(
+      index,
+      name: faker.person.fullName(),
+      favourite: DogFixture.factory().make(),
+      dogs: [],
+      since: null,
+    ),
+  );
+}
+
+extension OwnerFixture on Owner {
+  static FixtureFactory<Owner> factory() => _$OwnerFixtureFactory();
+}
+
+class _$DogFixtureFactory extends JsonFixtureFactory<Dog> {
+  @override
+  FixtureDefinition<Dog> definition() =>
+      define((faker) => Dog(name: faker.person.fullName()));
+
+  @override
+  JsonFixtureDefinition<Dog> jsonDefinition() =>
+      defineJson((model) => model.toJson());
+}
+
+extension DogFixture on Dog {
+  static JsonFixtureFactory<Dog> factory() => _$DogFixtureFactory();
+}

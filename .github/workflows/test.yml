@@ -16,6 +16,18 @@ jobs:
             sdk: "3.0"
           - package: packages/data_fixture_dart
             sdk: stable
+          - package: packages/data_fixture_dart_annotations
+            sdk: "3.0"
+          - package: packages/data_fixture_dart_annotations
+            sdk: stable
+          - package: packages/data_fixture_dart_generator
+            sdk: "3.13"
+          - package: packages/data_fixture_dart_generator
+            sdk: stable
+          - package: example
+            sdk: "3.13"
+          - package: example
+            sdk: stable
     steps:
       - name: Checkout code
         uses: actions/checkout@v7

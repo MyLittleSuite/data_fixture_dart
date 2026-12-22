@@ -16,6 +16,18 @@ jobs:
             sdk: "3.0"
           - package: packages/data_fixture_dart
             sdk: stable
+          - package: packages/data_fixture_dart_annotations
+            sdk: "3.0"
+          - package: packages/data_fixture_dart_annotations
+            sdk: stable
+          - package: packages/data_fixture_dart_generator
+            sdk: "3.13"
+          - package: packages/data_fixture_dart_generator
+            sdk: stable
+          - package: example
+            sdk: "3.13"
+          - package: example
+            sdk: stable
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -32,3 +44,18 @@ jobs:
         if: ${{ matrix.sdk == 'stable' }}
         working-directory: ${{ matrix.package }}
         run: dart format --output=none --set-exit-if-changed .
+      # The generated files of the example are committed: they are deleted and
+      # built again, so that stale and leftover ones both fail.
+      - name: Check generated files are up to date
+        if: ${{ matrix.package == 'example' && matrix.sdk == 'stable' }}
+        working-directory: ${{ matrix.package }}
+        run: |
+          git ls-files -z -- '*.fixture.dart' '*.freezed.dart' '*.g.dart' | xargs -0 rm
+          dart run build_runner build
+          CHANGES=$(git status --porcelain -- '*.dart')
+          if [ -n "$CHANGES" ]; then
+            git diff
+            echo "$CHANGES"
+            echo "::error::Run 'dart run build_runner build' in example/ and commit the result."
+            exit 1
+          fi

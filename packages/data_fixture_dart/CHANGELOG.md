@@ -1,3 +1,15 @@
+## 4.0.0-dev.1
+
+A breaking release, still in progress.
+
+* Replaced `faker` with `dart_faker`: one Seed reproduces a whole object graph, and `FixtureFactory.onSeed` reports it.
+* `redefine` returns a Factory, so Traits are extensions that can be chained.
+* Method names follow one rule: `make`, `makeMany`, `makeJson`, `makeManyJson`, `makeWithJson`, `makeManyWithJson`, `makeJsonFrom`, `makeManyJsonFrom`.
+* The Index is passed only to the `indexed` builders, and the Model and its JSON share it.
+* Added `redefineJson` to change the JSON alone.
+* Removed `FixtureTuple`, `growableList` and the `faker` parameter of `define` and `redefine`.
+* Requires Dart 3.0.
+
 ## 3.0.0
 
 * Exposed index for makeMany.

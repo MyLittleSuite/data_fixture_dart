@@ -1,0 +1,6 @@
+# Resolves the other packages of this repository. It is not published.
+dependency_overrides:
+  data_fixture_dart:
+    path: ../data_fixture_dart
+  data_fixture_dart_annotations:
+    path: ../data_fixture_dart_annotations
