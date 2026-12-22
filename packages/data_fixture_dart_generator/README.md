@@ -43,6 +43,25 @@ final dogs = DogFixture.factory().using(Faker(seed: 42)).makeMany(3);
 
 For now, lists, sets and maps are empty and nullable fields without an annotation are `null`. A field of a type with no value, such as an enum, is an error that names it.
 
+## Set fields with having
+
+`having` sets the fields that matter to one test. The others keep their generated values, and the Model needs no `copyWith`:
+
+```dart
+final rex = DogFixture.factory().having(name: 'Rex', age: 20).make();
+final unborn = DogFixture.factory().having(born: null).makeJson();
+```
+
+It has a typed parameter for each parameter of the constructor, keeps the JSON of a JSON Factory, and can be chained and used in Traits:
+
+```dart
+extension DogTraits on FixtureFactory<Dog> {
+  FixtureFactory<Dog> old() => having(age: 20);
+}
+```
+
+`having` rebuilds the Model from its fields. When a constructor parameter has no readable field with the same name and type, the Model gets no `having`: the build warns about it and still writes the Factory.
+
 ## Maintenance
 
 The Fake annotations of `data_fixture_dart_annotations` are written from the API of `dart_faker`. After updating it, run this here and commit the result; CI fails when they are out of date:

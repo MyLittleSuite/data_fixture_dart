@@ -28,6 +28,51 @@ extension OwnerFixture on Owner {
   static FixtureFactory<Owner> factory() => _$OwnerFixtureFactory();
 }
 
+/// The type of `having` on the Factories of [Owner].
+abstract class OwnerHaving<F extends FixtureFactory<Owner>> {
+  F call({int id, String name, Dog favourite, List<Dog> dogs, DateTime? since});
+}
+
+class _$OwnerHaving<F extends FixtureFactory<Owner>> implements OwnerHaving<F> {
+  _$OwnerHaving(this._redefine);
+
+  final F Function(Owner Function(Owner model) change) _redefine;
+
+  @override
+  F call({
+    Object? id = const _$OwnerOmitted(),
+    Object? name = const _$OwnerOmitted(),
+    Object? favourite = const _$OwnerOmitted(),
+    Object? dogs = const _$OwnerOmitted(),
+    Object? since = const _$OwnerOmitted(),
+  }) => _redefine(
+    (_$model) => Owner(
+      id is _$OwnerOmitted ? _$model.id : id as int,
+      name: name is _$OwnerOmitted ? _$model.name : name as String,
+      favourite: favourite is _$OwnerOmitted
+          ? _$model.favourite
+          : favourite as Dog,
+      dogs: dogs is _$OwnerOmitted ? _$model.dogs : dogs as List<Dog>,
+      since: since is _$OwnerOmitted ? _$model.since : since as DateTime?,
+    ),
+  );
+}
+
+class _$OwnerOmitted {
+  const _$OwnerOmitted();
+}
+
+extension OwnerFixtureHaving on FixtureFactory<Owner> {
+  /// A Factory whose Models have the passed values in these fields.
+  OwnerHaving<FixtureFactory<Owner>> get having => _$OwnerHaving(redefine.call);
+}
+
+extension OwnerJsonFixtureHaving on JsonFixtureFactory<Owner> {
+  /// A Factory whose Models have the passed values in these fields.
+  OwnerHaving<JsonFixtureFactory<Owner>> get having =>
+      _$OwnerHaving(redefine.call);
+}
+
 class _$DogFixtureFactory extends JsonFixtureFactory<Dog> {
   @override
   FixtureDefinition<Dog> definition() =>
@@ -40,4 +85,35 @@ class _$DogFixtureFactory extends JsonFixtureFactory<Dog> {
 
 extension DogFixture on Dog {
   static JsonFixtureFactory<Dog> factory() => _$DogFixtureFactory();
+}
+
+/// The type of `having` on the Factories of [Dog].
+abstract class DogHaving<F extends FixtureFactory<Dog>> {
+  F call({String name});
+}
+
+class _$DogHaving<F extends FixtureFactory<Dog>> implements DogHaving<F> {
+  _$DogHaving(this._redefine);
+
+  final F Function(Dog Function(Dog model) change) _redefine;
+
+  @override
+  F call({Object? name = const _$DogOmitted()}) => _redefine(
+    (_$model) =>
+        Dog(name: name is _$DogOmitted ? _$model.name : name as String),
+  );
+}
+
+class _$DogOmitted {
+  const _$DogOmitted();
+}
+
+extension DogFixtureHaving on FixtureFactory<Dog> {
+  /// A Factory whose Models have the passed values in these fields.
+  DogHaving<FixtureFactory<Dog>> get having => _$DogHaving(redefine.call);
+}
+
+extension DogJsonFixtureHaving on JsonFixtureFactory<Dog> {
+  /// A Factory whose Models have the passed values in these fields.
+  DogHaving<JsonFixtureFactory<Dog>> get having => _$DogHaving(redefine.call);
 }

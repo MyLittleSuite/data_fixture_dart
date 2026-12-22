@@ -23,13 +23,16 @@ void fixtures() {}
 /// The result of building the fixtures of package `a`, made of [sources], whose
 /// keys are paths in the package.
 class Build {
-  Build._(this._sources, this._generated, this.errors);
+  Build._(this._sources, this._generated, this.errors, this.warnings);
 
   final Map<String, String> _sources;
   final String? _generated;
 
   /// What the builder reported, empty when the build succeeded.
   final String errors;
+
+  /// The warnings of the builder.
+  final String warnings;
 
   /// The generated file.
   String get generated {
@@ -43,13 +46,17 @@ class Build {
     await readerWriter.testing.loadIsolateSources();
 
     final logged = <String>[];
+    final warnings = <String>[];
     final result = await testBuilder(
       fixtureGeneratorBuilder(BuilderOptions.empty),
       {for (final entry in sources.entries) 'a|${entry.key}': entry.value},
       rootPackage: 'a',
       generateFor: {'a|test/fixtures.dart'},
       readerWriter: readerWriter,
-      onLog: (record) => logged.add(record.message),
+      onLog: (record) {
+        logged.add(record.message);
+        if (record.level.name == 'WARNING') warnings.add(record.message);
+      },
     );
 
     // The test build keeps its outputs out of the source folders.
@@ -60,12 +67,31 @@ class Build {
           ? readerWriter.testing.readString(output)
           : null,
       result.succeeded ? '' : [...result.errors, ...logged].join('\n'),
+      warnings.join('\n'),
     );
   }
 
   /// Compiles the generated file and runs [main], the body of a `main` that can
-  /// use it and the libraries of [imports]. Returns what it prints.
+  /// use it and the libraries of [imports], paths in `lib` or `test/...`. Returns what it prints.
   Future<String> run(String main, {List<String> imports = const []}) async {
+    final result = await _execute(main, imports);
+    expect(result.exitCode, 0, reason: '${result.stderr}\n$generated');
+
+    return (result.stdout as String).trim();
+  }
+
+  /// Why [main], written as for [run], does not compile.
+  Future<String> compileErrors(
+    String main, {
+    List<String> imports = const [],
+  }) async {
+    final result = await _execute(main, imports);
+    expect(result.exitCode, isNot(0), reason: 'It compiled:\n$main');
+
+    return '${result.stderr}';
+  }
+
+  Future<ProcessResult> _execute(String main, List<String> imports) async {
     final directory = Directory.systemTemp.createTempSync('data_fixture_dart');
     addTearDown(() => directory.deleteSync(recursive: true));
 
@@ -97,7 +123,7 @@ class Build {
     final entryPoint = File.fromUri(directory.uri.resolve('test/main.dart'))
       ..writeAsStringSync('''
 import 'package:data_fixture_dart/data_fixture_dart.dart';
-${imports.map((name) => "import 'package:a/$name';").join('\n')}
+${imports.map(_importFromTest).join('\n')}
 
 import 'fixtures.fixture.dart';
 
@@ -106,12 +132,15 @@ $main
 }
 ''');
 
-    final result = await Process.run(Platform.resolvedExecutable, [
+    return Process.run(Platform.resolvedExecutable, [
       '--packages=${packageConfig.path}',
       entryPoint.path,
     ]);
-    expect(result.exitCode, 0, reason: '${result.stderr}\n$generated');
-
-    return (result.stdout as String).trim();
   }
 }
+
+/// The import of [name], a path in the `lib` or the `test` folder of package
+/// `a`, from a library in its `test` folder.
+String _importFromTest(String name) => name.startsWith('test/')
+    ? "import '${name.substring('test/'.length)}';"
+    : "import 'package:a/$name';";

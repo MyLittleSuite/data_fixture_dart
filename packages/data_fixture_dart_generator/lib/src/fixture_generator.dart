@@ -7,6 +7,7 @@ import 'package:source_gen/source_gen.dart';
 
 import 'emit/extension_emitter.dart';
 import 'emit/factory_emitter.dart';
+import 'emit/having_emitter.dart';
 import 'imports.dart';
 import 'model.dart';
 import 'model_reader.dart';
@@ -52,7 +53,8 @@ class FixtureGenerator extends Generator {
 
       declarations
         ..writeln(emitFactory(model, values))
-        ..writeln(emitFactoryExtension(model));
+        ..writeln(emitFactoryExtension(model))
+        ..writeln(emitHaving(model, imports));
     }
 
     return '// ignore_for_file: type=lint\n\n$imports\n\n$declarations';
