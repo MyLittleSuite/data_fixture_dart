@@ -161,6 +161,31 @@ class Model extends Base {
     expect(output, 'inherited field parameter');
   });
 
+  test('an explicit getter of a parameter is read', () async {
+    final build = await _build('''
+class Model {
+  final String _name;
+
+  final String _code;
+
+  Model(this._code, {required String name}) : _name = name;
+
+  @Fake.oneOf(['name'])
+  String get name => _name;
+
+  @Fake.oneOf(['code'])
+  String get code => _code;
+}
+''');
+
+    final output = await build.run(r'''
+  final model = ModelFixture.factory().make();
+  print('${model.name} ${model.code}');
+''');
+
+    expect(output, 'name code');
+  });
+
   test('a discovered nested Model keeps its annotations', () async {
     final build = await Build.of({
       'lib/plug.dart':

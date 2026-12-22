@@ -153,7 +153,8 @@ bool _givesValue(DartObject annotation) =>
     !annotation.getField('values')!.isNull;
 
 /// Where the annotations of [parameter] can be: on the parameter, on its field
-/// and, for a `super` parameter, on the parameter it passes its value to.
+/// or the getter that reads it and, for a `super` parameter, on the parameter
+/// it passes its value to.
 Iterable<Element> _annotatedElements(
   Model model,
   FormalParameterElement parameter,
@@ -164,12 +165,17 @@ Iterable<Element> _annotatedElements(
     if (target != null) yield* _annotatedElements(model, target);
   }
 
-  final field = parameter is FieldFormalParameterElement
-      ? parameter.field
-      : model.element.thisType
-            .lookUpGetter(parameter.name!, model.element.library)
-            ?.variable;
-  if (field != null) yield field;
+  if (parameter case FieldFormalParameterElement(:final field?)) yield field;
+
+  // A parameter named `_code` is read through `code`.
+  final name = parameter.name!;
+  for (final getterName in {name, name.replaceFirst(RegExp('^_'), '')}) {
+    final getter = model.element.thisType.lookUpGetter(
+      getterName,
+      model.element.library,
+    );
+    if (getter != null) yield* [getter, getter.variable];
+  }
 }
 
 FixtureValue _method(
@@ -237,6 +243,8 @@ FixtureValue _oneOf(
   final typeSystem = model.element.library.typeSystem;
   final imports = <Element>[];
   final constants = <String>[];
+  // Each value once, as a set has it.
+  final distinct = <Object, String>{};
   for (final value in values) {
     final valueType = value.type!;
     final element = valueType.element;
@@ -274,15 +282,15 @@ FixtureValue _oneOf(
       );
     }
     constants.add(written);
+    distinct.putIfAbsent(_valueOf(value), () => written);
   }
 
   final list = '[${constants.join(', ')}]';
-  final distinct = constants.toSet();
   return FixtureValue(
     'faker.pick($list)',
     usesFaker: true,
     imports: imports,
-    choices: Choices('[${distinct.join(', ')}]', distinct.length),
+    choices: Choices('[${distinct.values.join(', ')}]', distinct.length),
   );
 }
 
@@ -293,6 +301,17 @@ bool _accepts(DartType type, String name) {
   if (type.isDartCoreNum) return name == 'int' || name == 'double';
   final element = type.element;
   return element?.name == name && element!.library!.isDartCore;
+}
+
+/// What makes [value] equal to another constant when the Models are built,
+/// however the two are written.
+Object _valueOf(DartObject value) {
+  final number = value.toIntValue() ?? value.toDoubleValue();
+  // `1` and `1.0` are equal numbers, though not equal constants.
+  if (number != null) return number;
+
+  final microseconds = value.getField('_duration')?.toIntValue();
+  return microseconds == null ? value : (Duration, microseconds);
 }
 
 int _enumIndex(DartObject value) => value.getField('index')!.toIntValue()!;

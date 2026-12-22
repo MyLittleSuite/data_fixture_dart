@@ -153,6 +153,40 @@ class Model {
       expect(build.errors, contains('only 2'));
     });
 
+    test('compares the constants by value, not as they are written', () async {
+      const model = '''
+class Model {
+  @Fake.oneOf([Duration(days: 1), Duration(hours: 24), Duration(days: 2)])
+  final Set<Duration> waits;
+
+  @Fake.oneOf([1, 1.0, 2])
+  final Set<num> numbers;
+
+  Model(this.waits, this.numbers);
+}
+''';
+      final build = await _build(model);
+      final output = await build.run(r'''
+  final model = ModelFixture.factory().make();
+  print('${model.waits.length} ${model.numbers.length}');
+''');
+
+      expect(output, '2 2');
+      for (final field in ['waits', 'numbers']) {
+        final tooMany = await _build(
+          model.replaceFirst(
+            RegExp('(?=@Fake.oneOf[^\\n]*\\n  final Set<\\w+> $field)'),
+            '@Fake.count(3)\n  ',
+          ),
+        );
+
+        expect(
+          tooMany.errors,
+          allOf(contains('"$field"'), contains('only 2')),
+        );
+      }
+    });
+
     test('throws when the values run out while building', () async {
       final build = await _build('''
 class Model {
