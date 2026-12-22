@@ -41,7 +41,7 @@ final dogs = DogFixture.factory().using(Faker(seed: 42)).makeMany(3);
 - A [Fake annotation](https://pub.dev/packages/data_fixture_dart_annotations) on a field, or on a constructor parameter, wins over the Inferred value. One whose value does not fit the type of the field is an error.
 - Traits are written by hand, in an extension on `FixtureFactory<Dog>` or `JsonFixtureFactory<Dog>`.
 
-A name is recognised when it is a known one, or its plural: `emails` holds email addresses, while `fileName` is just a string.
+A name is recognised when the whole of it, or its last words, are a known one, possibly in the plural: `userEmail` and `emails` hold email addresses, `billingCity` a city. `name`, `title` and `address` count only as the whole name, so `fileName` and `ipAddress` are just strings. Letters are not compared: `county` is not a country.
 
 ## Complete Fixtures
 

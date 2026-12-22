@@ -83,31 +83,92 @@ class Model {
     await build.run('  ModelFixture.factory().make();');
   });
 
-  test('a name matches only a known one, or its plural', () async {
-    final build = await _build('''
-class Model {
-  final String fileName;
-  final String county;
-  final String prince;
-  final String emailAddress;
-  final List<String> emails;
-  final List<String> addresses;
-  final List<int> id;
+  group('a name matches', () {
+    const email = 'faker.internet.email()';
+    const word = 'faker.lorem.word()';
+    const phone = 'faker.phone.number()';
+    const address = 'faker.location.address()';
+    const cases = {
+      'the last words of a longer name': {
+        'String userEmail': email,
+        'String contact_email': email,
+        'String contactEmailAddress': email,
+        'String billingCity': 'faker.location.city()',
+        'String homePhoneNumber': phone,
+        'String workPhone': phone,
+        'String imageUrl': 'faker.internet.url()',
+        'String profileURL': 'faker.internet.url()',
+        'String ownerFirstName': 'faker.person.firstName()',
+        'String authorFullName': 'faker.person.fullName()',
+        'String birthCountry': 'faker.location.country()',
+        'String billingCountryCode': 'faker.location.countryCode()',
+        'String shippingZipCode': 'faker.location.postalCode()',
+        'String parentCompany': 'faker.company.name()',
+        'String currentJobTitle': 'faker.person.jobTitle()',
+        'String customerHomeAddress': address,
+        'String billingAddress': address,
+        'String shippingAddress': address,
+        'String streetAddress': address,
+        'double unitPrice': 'faker.commerce.price()',
+        'double startLatitude': 'faker.location.latitude()',
+        'DateTime ownerBirthDate': 'faker.date.birthdate()',
+      },
+      'the plural of a known one': {
+        'List<String> emails': email,
+        'List<String> workAddresses': word,
+        'List<String> addresses': address,
+        'List<String> backupEmails': email,
+      },
+      'nothing when only a generic word, or a part of one, is known': {
+        'String fileName': word,
+        'String productName': word,
+        'String pageTitle': word,
+        'String currencyCode': word,
+        'String ipAddress': word,
+        'String macAddress': word,
+        'String county': word,
+        'String prince': word,
+        'String velocity': word,
+        'String useremail': word,
+        'String emailToken': word,
+        'int userEmail': 'faker.integer(min: 0, max: 99)',
+        'String unitPrice': word,
+      },
+    };
 
-  Model(this.fileName, this.county, this.prince, this.emailAddress, this.emails,
-      this.addresses, this.id);
+    for (final MapEntry(key: group, value: expected) in cases.entries) {
+      test(group, () async {
+        final fields = expected.keys.map((field) => field.split(' ')).toList();
+
+        final build = await _build('''
+class Model {
+  ${fields.map((field) => 'final ${field[0]} ${field[1]};').join('\n')}
+
+  Model({${fields.map((field) => 'required this.${field[1]}').join(', ')}});
 }
 ''');
 
-    final generated = build.generated;
-    expect(generated, isNot(contains('middleName')));
-    expect(generated, isNot(contains('fullName')));
-    expect(generated, isNot(contains('location.country')));
-    expect(generated, isNot(contains('commerce.price')));
-    expect('faker.internet.email()'.allMatches(generated), hasLength(2));
-    expect(generated, contains('faker.location.address()'));
-    expect(generated, isNot(contains('index')));
-    await build.run('  ModelFixture.factory().make();');
+        expect({
+          for (final [type, name] in fields)
+            '$type $name': _argument(build, name).replaceFirstMapped(
+              RegExp(r'^List\.generate\(3, \(_\) => (.*)\)$'),
+              (match) => match[1]!,
+            ),
+        }, expected);
+      });
+    }
+  });
+
+  test('a name never makes an id of the elements', () async {
+    final build = await _build('''
+class Model {
+  final List<int> id;
+
+  Model(this.id);
+}
+''');
+
+    expect(build.generated, isNot(contains('index')));
   });
 
   group('is an error that names the field', () {
