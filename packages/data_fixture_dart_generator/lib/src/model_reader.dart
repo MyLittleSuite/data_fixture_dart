@@ -1,4 +1,5 @@
 import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/type.dart';
 import 'package:build/build.dart';
 import 'package:source_gen/source_gen.dart';
 
@@ -35,11 +36,12 @@ bool mayHaveHaving(ClassElement element) =>
 /// constructor when not given, or as a sealed Model.
 ///
 /// The Factory has JSON when the Model has a `toJson` method, unless [hasJson]
-/// says otherwise.
+/// says otherwise, and when [toJson] is given, which then makes it.
 Declaration readModel(
   ClassElement element, {
   String? constructorName,
   bool? hasJson,
+  ExecutableElement? toJson,
 }) {
   final reason = whyNotConstructible(element);
   if (reason != null) {
@@ -49,17 +51,26 @@ Declaration readModel(
     );
   }
 
+  if (toJson != null) _checkToJsonFunction(element, toJson, hasJson);
   if (element.isSealed && _plainConstructor(element) == null) {
-    return _readSealed(element, constructorName, hasJson);
+    return _readSealed(element, constructorName, hasJson, toJson);
   }
 
   final constructor = _constructor(element, constructorName);
-  final hasToJson = _hasToJson(element);
-  if (hasJson == true && !hasToJson) {
+  final (:hasToJson, :problem) = _toJsonMethod(element);
+  if (hasJson == true && !hasToJson && toJson == null) {
     throw InvalidGenerationSourceError(
       '@FixtureFor(${element.name}, hasJson: true) needs a `toJson` method '
-      'that takes no argument and returns a Map<String, dynamic>.',
+      'with no required parameter that returns a Map<String, dynamic>, or a '
+      '`toJson:` function that takes a ${element.name}.',
       element: element,
+    );
+  }
+  if (problem != null && hasJson == null && toJson == null) {
+    log.warning(
+      '${element.name} gets no JSON: its `toJson` cannot be used, because '
+      '$problem. Pass a function with '
+      '`@FixtureFor(${element.name}, toJson: ...)`, or say `hasJson: false`.',
     );
   }
 
@@ -67,7 +78,8 @@ Declaration readModel(
     element: element,
     constructor: constructor,
     parameters: _parameters(element, constructor),
-    hasJson: hasJson ?? hasToJson,
+    hasJson: hasJson ?? (toJson != null || hasToJson),
+    toJsonFunction: toJson,
   );
 }
 
@@ -75,6 +87,7 @@ SealedDeclaration _readSealed(
   ClassElement element,
   String? constructorName,
   bool? hasJson,
+  ExecutableElement? toJson,
 ) {
   if (constructorName != null) {
     throw InvalidGenerationSourceError(
@@ -90,7 +103,15 @@ SealedDeclaration _readSealed(
       'The Factory of ${element.name} never picks a subtype: $reason.',
     );
   }
-  final hasToJson = _hasToJson(element);
+  final (:hasToJson, :problem) = _toJsonMethod(element);
+  if (problem != null && hasJson == null && toJson == null) {
+    log.warning(
+      'The Factory of ${element.name} does not use the `toJson` of '
+      '${element.name}, because $problem. It has JSON only if every subtype '
+      'has. Pass a function with `@FixtureFor(${element.name}, toJson: ...)`, '
+      'or say `hasJson: false`.',
+    );
+  }
   return SealedDeclaration(
     element,
     subtypes: found.classes,
@@ -101,13 +122,16 @@ SealedDeclaration _readSealed(
           element: element,
           constructor: constructor,
           parameters: _parameters(element, constructor),
-          hasJson: hasJson != false && hasToJson,
+          // A case is a Factory of the sealed type, so it has its JSON.
+          hasJson: hasJson != false && (toJson != null || hasToJson),
           redirectedCase: name,
+          toJsonFunction: toJson,
         ),
     ],
     isComplete: found.skipped.isEmpty,
     hasToJson: hasToJson,
     askedJson: hasJson,
+    toJsonFunction: toJson,
   );
 }
 
@@ -258,16 +282,108 @@ ConstructorElement _constructor(ClassElement element, String? name) {
   );
 }
 
-bool _hasToJson(ClassElement element) {
-  final method = element.thisType.lookUpMethod('toJson', element.library);
-  if (method == null || method.isStatic) return false;
-  if (method.formalParameters.any((parameter) => parameter.isRequired)) {
-    return false;
-  }
+/// Whether the `toJson` method of [element] can make its JSON, and the
+/// [problem] when there is one that cannot.
+({bool hasToJson, String? problem}) _toJsonMethod(ClassElement element) {
+  final method =
+      element.thisType.lookUpMethod('toJson', element.library) ??
+      element.getMethod('toJson');
+  if (method == null) return (hasToJson: false, problem: null);
 
+  final problem = method.isStatic
+      ? 'it is static'
+      : method.formalParameters.any((parameter) => parameter.isRequired)
+      ? 'it has required parameters'
+      : !_isJson(element, method.returnType)
+      ? 'it returns ${method.returnType.getDisplayString()}, not a '
+            'Map<String, dynamic>'
+      : null;
+  return (hasToJson: problem == null, problem: problem);
+}
+
+/// Whether a value of [type] can be returned as JSON.
+bool _isJson(ClassElement element, DartType type) {
   final types = element.library.typeProvider;
   return element.library.typeSystem.isAssignableTo(
-    method.returnType,
+    type,
     types.mapType(types.stringType, types.dynamicType),
   );
+}
+
+/// Throws an [InvalidGenerationSourceError] when generated code cannot make the
+/// JSON of [element] with [function].
+void _checkToJsonFunction(
+  ClassElement element,
+  ExecutableElement function,
+  bool? hasJson,
+) {
+  final owner = function is MethodElement ? function.enclosingElement : null;
+  final name = function is ConstructorElement
+      ? function.displayName
+      : owner == null
+      ? function.name!
+      : '${owner.displayName}.${function.name}';
+  final annotation = '@FixtureFor(${element.name}, toJson: $name)';
+
+  Never fail(String message) =>
+      throw InvalidGenerationSourceError(message, element: element);
+
+  if (hasJson == false) {
+    fail(
+      '@FixtureFor(${element.name}, hasJson: false, toJson: $name) contradicts '
+      'itself: `hasJson: false` leaves the JSON out. Remove one of the two.',
+    );
+  }
+  if (function is ConstructorElement) {
+    fail(
+      '$annotation cannot use $name, which is a constructor. Pass a public '
+      'function that calls it.',
+    );
+  }
+  if (function.isPrivate ||
+      owner != null && (owner.name == null || owner.isPrivate)) {
+    fail(
+      '$annotation cannot call $name, which is private. Pass a public function '
+      'that calls it.',
+    );
+  }
+
+  // A generic function is accepted only when its type parameters have no bound
+  // and do not change what it returns: then any call infers them.
+  var type = function.type;
+  if (type.typeParameters.isNotEmpty) {
+    final types = element.library.typeProvider;
+    FunctionType instantiate(DartType argument) => function.type.instantiate([
+      for (final _ in function.type.typeParameters) argument,
+    ]);
+    type = instantiate(types.objectQuestionType);
+    if (function.type.typeParameters.any((it) => it.bound != null) ||
+        type.returnType != instantiate(types.neverType).returnType) {
+      fail(
+        '$annotation cannot use $name, which is generic. Pass a function '
+        'without type parameters that calls it.',
+      );
+    }
+  }
+
+  final parameters = type.formalParameters;
+  final positional = parameters.where((parameter) => parameter.isPositional);
+  if (positional.isEmpty ||
+      positional.skip(1).any((parameter) => parameter.isRequired) ||
+      parameters.any((parameter) => parameter.isRequiredNamed) ||
+      !element.library.typeSystem.isSubtypeOf(
+        element.thisType,
+        positional.first.type,
+      )) {
+    fail(
+      '$annotation needs a function that can be called with a ${element.name} '
+      'as its only argument.',
+    );
+  }
+  if (!_isJson(element, type.returnType)) {
+    fail(
+      '$annotation needs a function that returns a Map<String, dynamic>, but '
+      '$name returns ${type.returnType.getDisplayString()}.',
+    );
+  }
 }

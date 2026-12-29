@@ -8,3 +8,9 @@ class Book(
   @Fake.city() required final String title,
   required final Payment payment,
 });
+
+/// The JSON of [book], which has no `toJson` of its own.
+Map<String, dynamic> bookToJson(Book book) => {
+  'id': book.id,
+  'title': book.title,
+};

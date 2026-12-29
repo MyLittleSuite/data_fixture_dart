@@ -9,6 +9,17 @@ import 'values/fixture_value.dart';
 String typeRef(Element element) =>
     '\x00${element.library!.uri}\x00${element.name}\x00';
 
+/// The top-level declaration through which generated code reaches [function]:
+/// itself, or the one that declares it as a static method.
+Element _declarationOf(ExecutableElement function) =>
+    function is MethodElement ? function.enclosingElement! : function;
+
+/// Stands for [function], a top-level function or a static method, in generated
+/// code, as [typeRef] does for a type.
+String functionRef(ExecutableElement function) => function is MethodElement
+    ? '${typeRef(_declarationOf(function))}.${function.name}'
+    : typeRef(function);
+
 final _ref = RegExp('\x00([^\x00]*)\x00([^\x00]*)\x00');
 
 /// The names that the core exports, all of them: a test compares the two.
@@ -32,6 +43,18 @@ const coreNames = {
 /// The type parameters that generated declarations have, which would hide a
 /// Model of the same name.
 const _typeParameters = {'E', 'F', 'T'};
+
+/// The names that generated classes use for their members and parameters: an
+/// imported declaration would hide an inherited member, and a parameter would
+/// hide an imported function.
+const _memberNames = {
+  'define',
+  'defineJson',
+  'definition',
+  'jsonDefinition',
+  'model',
+  'redefine',
+};
 
 /// The top-level declarations of generated code.
 final _declaration = RegExp(
@@ -60,6 +83,10 @@ class Imports {
   /// The declarations that generated code names.
   final Set<Element> _named = {};
 
+  /// The libraries that need a prefix because generated code would otherwise
+  /// read one of their names as another.
+  final Set<String> _hidden = {};
+
   /// Whether `dart_faker` is imported, with its name as prefix: names such as
   /// `Person` would clash with Models.
   bool _dartFaker = false;
@@ -76,6 +103,19 @@ class Imports {
     _named.add(element);
     final library = element.library!;
     if (!library.isDartCore) _libraries['${library.uri}'] = library;
+  }
+
+  /// Imports the library of [function], which a JSON definition calls with
+  /// [functionRef].
+  void addFunction(ExecutableElement function) {
+    final declaration = _declarationOf(function);
+    add(declaration);
+    final library = declaration.library!;
+    if (_memberNames.any(
+      (name) => library.exportNamespace.get2(name) != null,
+    )) {
+      _hidden.add('${library.uri}');
+    }
   }
 
   /// The generated file made of [declarations], with its imports.
@@ -114,7 +154,7 @@ class Imports {
 
   /// The prefixes of the libraries that need one.
   Map<String, String> _prefixes(Set<String> declared) {
-    final clashing = <String>{};
+    final clashing = {..._hidden};
     for (final element in _named) {
       final name = element.name!;
       final declarations = {

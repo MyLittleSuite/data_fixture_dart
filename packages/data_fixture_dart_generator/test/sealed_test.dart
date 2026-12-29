@@ -182,6 +182,87 @@ enum Flat implements Shape { line }
     expect(build.errors, contains('takes no constructor'));
   });
 
+  test('a toJson function serves the whole sealed type', () async {
+    final build = await Build.of({
+      'lib/model.dart': '''
+sealed class Shape {
+  const factory Shape.dot() = _Dot;
+}
+
+class _Dot implements Shape {
+  const _Dot();
+}
+
+class Circle implements Shape {}
+
+class Ring implements Shape {
+  Map<String, dynamic> toJson() => {'ring': 1};
+}
+
+enum Flat implements Shape { line }
+''',
+      'test/fixtures.dart': fixtures(
+        ['model.dart'],
+        [
+          "Map<String, dynamic> shapeToJson(Shape shape) => {'shape': 1};",
+          '@FixtureFor(Shape, hasJson: true, toJson: shapeToJson)',
+        ],
+      ),
+    });
+
+    final output = await build.run('''
+  print(ShapeFixture.factory().makeManyJson(20).map((json) => '\$json').toSet());
+  print(ShapeFixture.dot().makeJson());
+  print(RingFixture.factory().makeJson());
+  print(CircleFixture.factory() is JsonFixtureFactory);
+''');
+
+    expect(output, '{{shape: 1}}\n{shape: 1}\n{ring: 1}\nfalse');
+  });
+
+  test('a subtype listed with toJson gives its JSON to the sealed one', () async {
+    final build = await Build.of({
+      'lib/model.dart': '''
+sealed class Shape {}
+
+class Circle extends Shape {}
+''',
+      'test/fixtures.dart': fixtures(
+        ['model.dart'],
+        [
+          "Map<String, dynamic> circleToJson(Circle circle) => {'circle': 1};",
+          '@FixtureFor(Shape)',
+          '@FixtureFor(Circle, toJson: circleToJson)',
+        ],
+      ),
+    });
+
+    final output = await build.run(
+      '  print(ShapeFixture.factory().makeJson());',
+    );
+
+    expect(output, '{circle: 1}');
+  });
+
+  test('a sealed toJson that cannot be used is warned about', () async {
+    final build = await _build('''
+sealed class Shape {
+  String toJson() => '';
+}
+
+class Circle extends Shape {}
+''');
+
+    expect(
+      build.warnings,
+      contains(
+        'The Factory of Shape does not use the `toJson` of Shape, because it '
+        'returns String',
+      ),
+    );
+    expect(build.warnings, contains('Circle gets no JSON'));
+  });
+
   test('final Models work', () async {
     final build = await _build('''
 final class Dog {

@@ -160,6 +160,18 @@ class _Square implements Shape {
 }
 ''',
   ),
+  'to_json': (
+    'Parcel',
+    '''
+class Parcel {
+  final int id;
+
+  Parcel(this.id);
+}
+
+Map<String, dynamic> parcelToJson(Parcel parcel) => {'id': parcel.id};
+''',
+  ),
   'primary_constructor': (
     'Book',
     '''
@@ -178,7 +190,14 @@ void main() {
       for (final MapEntry(key: name, value: (model, source))
           in _goldens.entries) ...{
         'lib/$name.dart': source,
-        'test/$name.dart': fixtures(['$name.dart'], ['@FixtureFor($model)']),
+        'test/$name.dart': fixtures(
+          ['$name.dart'],
+          [
+            name == 'to_json'
+                ? '@FixtureFor($model, toJson: parcelToJson)'
+                : '@FixtureFor($model)',
+          ],
+        ),
       },
     },
     languageVersion: '3.13',

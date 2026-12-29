@@ -32,6 +32,32 @@ class _DogFixtureFactory extends JsonFixtureFactory<Dog> {
 `defineJson.indexed((dog, index) => ...)` receives the Index too. It is the same Index the
 Model was built with.
 
+## The keys of generated JSON
+
+A [Generated factory](/generator/setup) has no keys of its own: its JSON definition calls the
+`toJson` of the Model. So `@JsonKey(name:)` and `fieldRename` of `json_serializable` work with
+no extra setup:
+
+```dart
+@freezed
+abstract class User with _$User {
+  const factory User({
+    required int id,
+    @JsonKey(name: 'email_address') required String email,
+  }) = _User;
+
+  factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
+}
+```
+
+```dart
+UserFixture.factory().makeJson(); // {id: 0, email_address: ...}
+```
+
+When a Model has no `toJson`, give `@FixtureFor` a function with
+[toJson:](/generator/models#json). To change a key in one test only, use
+[redefineJson](#change-only-the-json).
+
 ## Make JSON
 
 ```dart

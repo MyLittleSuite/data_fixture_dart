@@ -36,4 +36,45 @@ class Model {
 
     expect(output, 'red blue');
   });
+
+  test('functions with the same name are imported with a prefix', () async {
+    String dump(String model) =>
+        "import 'model.dart';\n"
+        "Map<String, dynamic> dump($model model) => {'of': '$model'};\n"
+        'class Dumps {\n'
+        "  static Map<String, dynamic> all($model model) => {'all': '$model'};\n"
+        '}';
+    final build = await Build.of({
+      'lib/model.dart':
+          'class Cat {}\nclass Dog {}\nclass Fox {}\nclass Owl {}',
+      'lib/a.dart': dump('Cat'),
+      'lib/b.dart': dump('Dog'),
+      'lib/c.dart': dump('Fox'),
+      'lib/d.dart': dump('Owl'),
+      'test/fixtures.dart':
+          '''
+$_annotations
+import 'package:a/model.dart';
+import 'package:a/a.dart' as a;
+import 'package:a/b.dart' as b;
+import 'package:a/c.dart' as c;
+import 'package:a/d.dart' as d;
+
+@FixtureFor(Cat, toJson: a.dump)
+@FixtureFor(Dog, toJson: b.dump)
+@FixtureFor(Fox, toJson: c.Dumps.all)
+@FixtureFor(Owl, toJson: d.Dumps.all)
+void fixtures() {}
+''',
+    });
+
+    final output = await build.run('''
+  print(CatFixture.factory().makeJson());
+  print(DogFixture.factory().makeJson());
+  print(FoxFixture.factory().makeJson());
+  print(OwlFixture.factory().makeJson());
+''');
+
+    expect(output, '{of: Cat}\n{of: Dog}\n{all: Fox}\n{all: Owl}');
+  });
 }

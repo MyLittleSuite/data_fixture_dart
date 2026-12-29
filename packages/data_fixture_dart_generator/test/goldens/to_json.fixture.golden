@@ -1,0 +1,58 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
+
+// **************************************************************************
+// FixtureGenerator
+// **************************************************************************
+
+// ignore_for_file: type=lint
+
+import 'package:a/to_json.dart';
+import 'package:data_fixture_dart/data_fixture_dart.dart';
+
+class _$ParcelFixtureFactory extends JsonFixtureFactory<Parcel> {
+  @override
+  FixtureDefinition<Parcel> definition() =>
+      define.indexed((_, index) => Parcel(index));
+
+  @override
+  JsonFixtureDefinition<Parcel> jsonDefinition() =>
+      defineJson((model) => parcelToJson(model));
+}
+
+extension ParcelFixture on Parcel {
+  static JsonFixtureFactory<Parcel> factory() => _$ParcelFixtureFactory();
+}
+
+/// The type of `having` on the Factories of [Parcel].
+abstract class ParcelHaving<F extends FixtureFactory<Parcel>> {
+  F call({int id});
+}
+
+class _$ParcelHaving<F extends FixtureFactory<Parcel>>
+    implements ParcelHaving<F> {
+  _$ParcelHaving(this._redefine);
+
+  final F Function(Parcel Function(Parcel model) change) _redefine;
+
+  @override
+  F call({Object? id = const _$ParcelOmitted()}) => _redefine(
+    (_$model) => Parcel(id is _$ParcelOmitted ? _$model.id : id as int),
+  );
+}
+
+class _$ParcelOmitted {
+  const _$ParcelOmitted();
+}
+
+extension ParcelFixtureHaving on FixtureFactory<Parcel> {
+  /// A Factory whose Models have the passed values in these fields.
+  ParcelHaving<FixtureFactory<Parcel>> get having =>
+      _$ParcelHaving(redefine.call);
+}
+
+extension ParcelFixtureHavingJson on JsonFixtureFactory<Parcel> {
+  /// A Factory whose Models have the passed values in these fields.
+  ParcelHaving<JsonFixtureFactory<Parcel>> get having =>
+      _$ParcelHaving(redefine.call);
+}

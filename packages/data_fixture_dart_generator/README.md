@@ -37,7 +37,9 @@ final dogs = DogFixture.factory().using(Faker(seed: 42)).makeMany(3);
 
 - Values are inferred from the names and types of the constructor parameters, and an `int id` takes the Index.
 - The Models nested in a listed one get their Factory too.
-- A Model with `toJson` gets a JSON Factory, unless `@FixtureFor(Dog, hasJson: false)` says otherwise.
+- A Model with `toJson` gets a JSON Factory, unless `@FixtureFor(Dog, hasJson: false)` says otherwise. Its keys are those of `toJson`, so `@JsonKey(name:)` and `fieldRename` need no extra setup.
+- `@FixtureFor(Book, toJson: bookToJson)` makes the JSON with your function: a public top-level function or static method that takes the Model and returns a `Map<String, dynamic>`. It wins over the `toJson` of the Model. A `toJson` of an extension is not seen, so wrap it in such a function.
+- A `toJson` that cannot be used, such as a static one, leaves the JSON out with a warning.
 - `@FixtureFor(Dog, constructor: 'puppy')` chooses the constructor.
 - A [Fake annotation](https://pub.dev/packages/data_fixture_dart_annotations) on a field, on a constructor parameter, or on a getter that reads it, wins over the Inferred value. One whose value does not fit the type of the field is an error.
 - Traits are written by hand, in an extension on `FixtureFactory<Dog>` or `JsonFixtureFactory<Dog>`.
@@ -73,6 +75,7 @@ CardFixture.factory().make();
 
 - The Factory of a sealed Model has no `having`: its fields are those of the subtype. Use the `having` of the subtype's Factory.
 - It is a JSON Factory when it can give JSON for every subtype: through the `toJson` of the sealed type, or through the Factory of each subtype. `hasJson: false` turns it off.
+- With `toJson:`, the function makes the JSON of the whole sealed type, private cases of a union included. The Factory of a public subtype does not use it.
 - A sealed Model with no concrete subtype is an error that names it.
 - A subtype that generated code cannot create, such as a private or generic class, is never picked, and the build warns about it. If the sealed type has no `toJson` of its own, the Factory then has no JSON.
 - `constructor:` does not apply to a sealed Model.

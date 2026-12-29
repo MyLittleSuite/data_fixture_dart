@@ -5,9 +5,13 @@ import 'imports.dart';
 
 /// Something of a Model that gets a Generated factory.
 sealed class Declaration {
-  const Declaration(this.element);
+  const Declaration(this.element, {this.toJsonFunction});
 
   final ClassElement element;
+
+  /// The function given to `@FixtureFor` as `toJson`, which makes the JSON
+  /// instead of the `toJson` of the Model.
+  final ExecutableElement? toJsonFunction;
 
   String get name => element.name!;
 
@@ -26,6 +30,7 @@ class Model extends Declaration {
     required List<ModelParameter> parameters,
     required this.hasJson,
     this.redirectedCase,
+    super.toJsonFunction,
   }) : parameters = [
          ...parameters.where((parameter) => !parameter.isDiscriminator),
        ],
@@ -70,6 +75,7 @@ class SealedDeclaration extends Declaration {
     required this.isComplete,
     required this.hasToJson,
     required this.askedJson,
+    super.toJsonFunction,
   });
 
   /// The subtypes that have a Factory of their own.

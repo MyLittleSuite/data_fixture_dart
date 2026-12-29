@@ -96,7 +96,7 @@ extension OwnerFixtureHavingJson on JsonFixtureFactory<Owner> {
       _$OwnerHaving(redefine.call);
 }
 
-class _$BookFixtureFactory extends FixtureFactory<Book> {
+class _$BookFixtureFactory extends JsonFixtureFactory<Book> {
   @override
   FixtureDefinition<Book> definition() => define.indexed(
     (faker, index) => Book(
@@ -105,10 +105,14 @@ class _$BookFixtureFactory extends FixtureFactory<Book> {
       payment: PaymentFixture.factory().make(),
     ),
   );
+
+  @override
+  JsonFixtureDefinition<Book> jsonDefinition() =>
+      defineJson((model) => bookToJson(model));
 }
 
 extension BookFixture on Book {
-  static FixtureFactory<Book> factory() => _$BookFixtureFactory();
+  static JsonFixtureFactory<Book> factory() => _$BookFixtureFactory();
 }
 
 /// The type of `having` on the Factories of [Book].

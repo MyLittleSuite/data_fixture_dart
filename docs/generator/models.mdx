@@ -1,6 +1,6 @@
 ---
 title: Special Models
-description: Collections, recursive, sealed, Freezed and primary-constructor Models.
+description: Collections, recursive, sealed, Freezed and primary-constructor Models, and JSON.
 ---
 
 # Special Models
@@ -52,6 +52,35 @@ class Add extends Expr {
 }
 ```
 
+## JSON
+
+A Model with a `toJson` method gets a JSON Factory, and its JSON definition calls that method.
+For a Model without one, or to use another one, give `@FixtureFor` a function:
+
+```dart
+Map<String, dynamic> bookToJson(Book book) => {'id': book.id, 'title': book.title};
+
+@FixtureFor(Book, toJson: bookToJson)
+void fixtures() {}
+```
+
+- The function is a public top-level function, or a public static method of a public class.
+- It takes the Model as its only required argument, and returns a `Map<String, dynamic>`.
+- It wins over the `toJson` of the Model.
+- `hasJson: false` cannot be given together with `toJson:`.
+- It makes the whole JSON of the Model, nested Models included. To give one to the Factory of a
+  nested Model, list that Model in the same file with its own `@FixtureFor`.
+
+A `toJson` declared in an extension is not seen: wrap it in a function.
+
+```dart
+Map<String, dynamic> bookToJson(Book book) => book.toJson();
+```
+
+When a Model has a `toJson` that cannot be used, because it is static, has required
+parameters or does not return a `Map<String, dynamic>`, the Factory has no JSON and the build
+warns about it. Pass `toJson:` to fix it, or `hasJson: false` to say that you want no JSON.
+
 ## Sealed Models
 
 A `sealed` Model gets a Factory that picks one of its subtypes with the Faker, and each
@@ -82,6 +111,9 @@ CardFixture.factory().make();
 - The Factory of a sealed Model has no `having`: its fields are those of the subtype.
 - It is a JSON Factory when it can give JSON for every subtype: through the `toJson` of the
   sealed type, or through the Factory of each subtype. `hasJson: false` turns it off.
+- With `toJson:`, the function makes the JSON of the whole sealed type, also for enums,
+  subtypes without `toJson` and the private cases of a union. The Factory of a public subtype
+  does not use it: it has JSON as any other Model does.
 - A sealed Model with no concrete subtype is an error.
 - A subtype that generated code cannot create, such as a private or generic class, is never
   picked, and the build warns about it.

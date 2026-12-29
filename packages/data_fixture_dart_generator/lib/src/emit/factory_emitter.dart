@@ -1,3 +1,5 @@
+import 'package:analyzer/dart/element/element.dart';
+
 import '../imports.dart';
 import '../model.dart';
 import '../values/value_resolver.dart';
@@ -58,13 +60,19 @@ ${model.type} ${_creatorName(model)}(Faker faker, int index) => $body;
     model,
     hasJson: model.hasJson,
     definition: definition,
-    json: _modelToJson,
+    json: _modelToJson(model.toJsonFunction),
   );
   return '$function$factoryClass';
 }
 
-/// The JSON definition of a Model that has `toJson`.
-const _modelToJson = 'defineJson((model) => model.toJson())';
+/// The JSON definition that calls [function] with the Model, or the `toJson` of
+/// the Model when there is none.
+String _modelToJson(ExecutableElement? function) {
+  final call = function == null
+      ? 'model.toJson()'
+      : '${functionRef(function)}(model)';
+  return 'defineJson((model) => $call)';
+}
 
 /// The class of the Generated factory of the sealed [model], which picks one of
 /// its [subtypes], redirected cases or enums.
@@ -92,9 +100,10 @@ String emitSealedFactory(
     if (rank == 1) ...enums,
   ];
 
-  // Without a `toJson` of its own, the JSON is that of the picked subtype.
-  final json = model.hasToJson
-      ? _modelToJson
+  // Without a function or a `toJson` of its own, the JSON is that of the picked
+  // subtype.
+  final json = model.hasToJson || model.toJsonFunction != null
+      ? _modelToJson(model.toJsonFunction)
       : '''
 defineJson((model) => switch (model) {
   ${subtypes.map((subtype) => 'final ${subtype.type} value => '

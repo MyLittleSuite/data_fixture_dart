@@ -161,12 +161,14 @@ From `package:data_fixture_dart_annotations/data_fixture_dart_annotations.dart`.
 
 ### FixtureFor
 
-`const FixtureFor(Type modelType, {String? constructor, bool? hasJson})`: asks for a
-Generated factory of `modelType`. Its fields have the same names.
+`const FixtureFor(Type modelType, {String? constructor, bool? hasJson, Function? toJson})`:
+asks for a Generated factory of `modelType`. Its fields have the same names. `toJson` is the
+[function that makes its JSON](/generator/models#json).
 
 ```dart
 @FixtureFor(Owner)
 @FixtureFor(Dog, constructor: 'puppy', hasJson: false)
+@FixtureFor(Book, toJson: bookToJson)
 void fixtures() {}
 ```
 

@@ -64,6 +64,9 @@ class FixtureGenerator extends Generator {
     while (pending.isNotEmpty) {
       final model = pending.removeFirst();
       imports.add(model.element);
+      if (model.toJsonFunction case final function?) {
+        imports.addFunction(function);
+      }
       switch (model) {
         case Model():
           resolve(model);
@@ -80,10 +83,12 @@ class FixtureGenerator extends Generator {
       for (final element in model.subtypes) found[element.name]!,
     ];
 
-    // A sealed Factory gives JSON when it can for every subtype.
+    // A sealed Factory gives JSON with a `toJson` function, or when it can for
+    // every subtype.
     bool hasJson(Declaration model) => switch (model) {
       Model() => model.hasJson,
       SealedDeclaration(askedJson: false) => false,
+      SealedDeclaration(toJsonFunction: _?) => true,
       SealedDeclaration() =>
         subtypesOf(model).every(hasJson) &&
             (model.hasToJson ||
@@ -117,7 +122,8 @@ class FixtureGenerator extends Generator {
           if (model.askedJson == true && !json) {
             throw InvalidGenerationSourceError(
               '@FixtureFor(${model.name}, hasJson: true) needs JSON for every '
-              'subtype of ${model.name}.',
+              'subtype of ${model.name}, or a `toJson:` function that takes a '
+              '${model.name}.',
               element: model.element,
             );
           }
@@ -178,6 +184,7 @@ class FixtureGenerator extends Generator {
           element,
           constructorName: reader.peek('constructor')?.stringValue,
           hasJson: reader.peek('hasJson')?.boolValue,
+          toJson: reader.peek('toJson')?.objectValue.toFunctionValue(),
         );
         final previous = models[model.name];
         if (previous != null) {

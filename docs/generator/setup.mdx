@@ -42,15 +42,16 @@ from another one.
 | Option | Meaning |
 |---|---|
 | `constructor:` | the constructor that builds the Model, the unnamed one when not given |
-| `hasJson:` | whether the Factory has JSON; when not given, it has it if the Model has `toJson` |
+| `hasJson:` | whether the Factory has JSON; when not given, it has it if the Model has `toJson` or `toJson:` is given |
+| `toJson:` | the function that makes the JSON, instead of the `toJson` of the Model; see [JSON](/generator/models#json) |
 
 ```dart
 @FixtureFor(Dog, constructor: 'puppy', hasJson: false)
 void puppyFixtures() {}
 ```
 
-`hasJson: true` needs a `toJson` method with no required argument that returns a
-`Map<String, dynamic>`.
+`hasJson: true` needs a `toJson` method with no required parameter that returns a
+`Map<String, dynamic>`, or a `toJson:` function.
 
 ## Generate
 

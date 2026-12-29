@@ -9,7 +9,9 @@ abstract class User with _$User {
   const factory User({
     required int id,
     required String name,
-    @Fake.email(unique: true) required String email,
+    @JsonKey(name: 'email_address')
+    @Fake.email(unique: true)
+    required String email,
     required bool isVerified,
   }) = _User;
 

@@ -55,6 +55,19 @@ void main() {
     expect(OwnerFixture.factory().makeJson(), contains('user'));
   });
 
+  test('the keys of the JSON are those of the toJson of the Model', () {
+    final (user, json) = UserFixture.factory().makeWithJson();
+
+    expect(json['email_address'], user.email);
+    expect(json, isNot(contains('email')));
+  });
+
+  test('a toJson function makes the JSON of a Model without toJson', () {
+    final (book, json) = BookFixture.factory().makeWithJson();
+
+    expect(json, {'id': book.id, 'title': book.title});
+  });
+
   test('a hand-written Trait works on a Generated factory', () {
     expect(DogFixture.factory().old().make().age, 20);
 
