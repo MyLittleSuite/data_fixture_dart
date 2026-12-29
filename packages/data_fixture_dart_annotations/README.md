@@ -6,11 +6,11 @@ Add this package to `dependencies`, and `data_fixture_dart` and `data_fixture_da
 
 ```yaml
 dependencies:
-  data_fixture_dart_annotations: ^4.0.0-dev.1
+  data_fixture_dart_annotations: ^4.0.0
 
 dev_dependencies:
-  data_fixture_dart: ^4.0.0-dev.1
-  data_fixture_dart_generator: ^4.0.0-dev.1
+  data_fixture_dart: ^4.0.0
+  data_fixture_dart_generator: ^4.0.0
   build_runner: ^2.17.2
 ```
 

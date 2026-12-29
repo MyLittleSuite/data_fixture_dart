@@ -7,12 +7,10 @@ A breaking release. 3.x builders that declare `[int index = 0]` still compile, b
 * Method names follow one rule: `make`, `makeMany`, `makeJson`, `makeManyJson`, `makeWithJson`, `makeManyWithJson`, `makeJsonFrom`, `makeManyJsonFrom`.
 * The Index is passed only to the `indexed` builders, and the Model and its JSON share it.
 * Added `redefineJson` to change the JSON alone.
+* Added `redefine.sequence`, which gives each Fixture the next value of a list and starts over at the end.
+* Added `using(faker)`, which gives a Factory that draws from that Faker. Nested factories inherit the Faker of the Root factory.
 * Removed `FixtureTuple`, `growableList` and the `faker` parameter of `define` and `redefine`.
 * Requires Dart 3.0.
-
-## 4.0.0-dev.1
-
-Prerelease of 4.0.0.
 
 ## 3.0.0
 

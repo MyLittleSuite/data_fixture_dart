@@ -175,21 +175,21 @@ packages:
       path: "../packages/data_fixture_dart"
       relative: true
     source: path
-    version: "4.0.0-dev.1"
+    version: "4.0.0"
   data_fixture_dart_annotations:
     dependency: "direct main"
     description:
       path: "../packages/data_fixture_dart_annotations"
       relative: true
     source: path
-    version: "4.0.0-dev.1"
+    version: "4.0.0"
   data_fixture_dart_generator:
     dependency: "direct dev"
     description:
       path: "../packages/data_fixture_dart_generator"
       relative: true
     source: path
-    version: "4.0.0-dev.1"
+    version: "4.0.0"
   ffi:
     dependency: transitive
     description:

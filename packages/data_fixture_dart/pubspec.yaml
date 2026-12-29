@@ -1,6 +1,6 @@
 name: data_fixture_dart
 description: Creation of data model easily, with no headache.
-version: 4.0.0-dev.1
+version: 4.0.0
 repository: https://github.com/MyLittleSuite/data_fixture_dart/tree/main/packages/data_fixture_dart
 issue_tracker: https://github.com/MyLittleSuite/data_fixture_dart/issues
 

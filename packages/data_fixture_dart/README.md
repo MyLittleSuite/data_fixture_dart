@@ -10,9 +10,6 @@
 
 [🚀 Getting started](https://docs.page/MyLittleSuite/data_fixture_dart/getting-started) · [📚 Documentation](https://docs.page/MyLittleSuite/data_fixture_dart) · [🧪 Example](https://github.com/MyLittleSuite/data_fixture_dart/tree/main/example) · [🧳 Migrating from 3.x](https://docs.page/MyLittleSuite/data_fixture_dart/migration) · [📝 Changelog](https://github.com/MyLittleSuite/data_fixture_dart/blob/main/packages/data_fixture_dart/CHANGELOG.md)
 
-> [!NOTE]
-> This README describes 4.0, whose packages are at `4.0.0-dev.1` in the repository. Until pub.dev lists a stable 4.0.0, `dart pub add` gets 3.0.0.
-
 ## 💡 Why this library?
 
 You want to test one rule: orders over 100 have free shipping. First, though, you have to build an order.
@@ -101,11 +98,11 @@ UserFixture.factory().makeJson(); // {id: 0, name: ..., email: ..., age: ...}
 
 ```yaml
 dependencies:
-  data_fixture_dart_annotations: ^4.0.0-dev.1
+  data_fixture_dart_annotations: ^4.0.0
 
 dev_dependencies:
-  data_fixture_dart: ^4.0.0-dev.1
-  data_fixture_dart_generator: ^4.0.0-dev.1
+  data_fixture_dart: ^4.0.0
+  data_fixture_dart_generator: ^4.0.0
   build_runner: ^2.17.2
 ```
 

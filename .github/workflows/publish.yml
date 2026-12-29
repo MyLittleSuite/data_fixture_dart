@@ -3,7 +3,7 @@ name: Publish Artifacts
 # Publishes to pub.dev through OIDC: with `id-token: write`, setup-dart gets the
 # token that `dart pub publish` sends. On pub.dev each package must have this
 # repository and the tag pattern `{{version}}` set for automated publishing, as
-# RELEASING.md describes.
+# RELEASING.md describes. A version that pub.dev already lists is skipped.
 #
 # The reusable workflow of dart-lang/setup-dart is not used: it passes the
 # archive between its jobs as an artifact with a fixed name, so two packages of
@@ -36,8 +36,9 @@ jobs:
           package: packages/${{ matrix.package }}
 
       - name: Publish to pub.dev
-        working-directory: packages/${{ matrix.package }}
-        run: dart pub publish --force
+        uses: ./.github/actions/publish
+        with:
+          package: ${{ matrix.package }}
 
   wait-for-annotations:
     name: Wait for the annotations on pub.dev
@@ -82,5 +83,6 @@ jobs:
           package: packages/data_fixture_dart_generator
 
       - name: Publish to pub.dev
-        working-directory: packages/data_fixture_dart_generator
-        run: dart pub publish --force
+        uses: ./.github/actions/publish
+        with:
+          package: data_fixture_dart_generator

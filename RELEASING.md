@@ -30,6 +30,9 @@ The tag run then:
 5. waits, for at most 15 minutes, until pub.dev lists the annotations;
 6. publishes `data_fixture_dart_generator`.
 
+Steps 4 and 6 skip a package, with a notice, when pub.dev already lists its
+version.
+
 To run the checks of step 2 on your machine:
 
 ```sh
@@ -42,9 +45,9 @@ dart run bin/check_release.dart 4.0.0
 
 - **Before anything is published**: fix the cause on `main`, then delete the tag
   and the GitHub Release, if it was created, and push the tag again.
-- **After a package is published**: a version cannot be published twice. Use
-  "Re-run failed jobs", not "Re-run all jobs". If the fix needs a new commit,
-  release a new version.
+- **After a package is published**: all jobs can be re-run, because the packages
+  already published are skipped. A version cannot be published twice: if the fix
+  changes the content of a published package, release a new version.
 
 ## Steps done by hand on pub.dev
 
@@ -53,12 +56,13 @@ They are needed once, before the first tag.
 ### Publish the new packages
 
 pub.dev automates only packages that already exist, so publish
-`data_fixture_dart_annotations` and `data_fixture_dart_generator` by hand the
-first time. It must be a prerelease, such as `4.0.0-dev.1`: if `4.0.0` were
-published by hand, the tag `4.0.0` would fail because the version already exists.
+`data_fixture_dart_annotations` and `data_fixture_dart_generator` by hand, once,
+at the version about to be tagged: `4.0.0`. The tag run skips them, because
+pub.dev already lists that version.
 
-From a clean checkout, with an account that may publish under the publisher of
-`data_fixture_dart`:
+Merge into `main` first. Then, from a clean checkout of `main`, with an account
+that may publish under the publisher of `data_fixture_dart`, publish the
+annotations:
 
 ```sh
 cd packages/data_fixture_dart_annotations
@@ -78,7 +82,8 @@ The hint about the overridden dependencies is expected: `.pubignore` keeps
 `pubspec_overrides.yaml` out of the package.
 
 Then, on each of the two packages' **Admin** tab, transfer it to the publisher of
-`data_fixture_dart`.
+`data_fixture_dart`, and [enable automated publishing](#enable-automated-publishing)
+for the next releases.
 
 ### Enable automated publishing
 
@@ -92,3 +97,8 @@ On the **Admin** tab of each of the three packages
    environment: the workflow uses none.
 
 `data_fixture_dart` already exists: check that its tag pattern is the same.
+
+### Push the tag
+
+Push the tag `4.0.0`, as in [Release a version](#release-a-version). It publishes
+`data_fixture_dart` and skips the two packages already on pub.dev.
