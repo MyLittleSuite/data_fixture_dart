@@ -1,0 +1,75 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
+
+// **************************************************************************
+// FixtureGenerator
+// **************************************************************************
+
+// ignore_for_file: type=lint
+
+import 'package:a/recursive.dart';
+import 'package:data_fixture_dart/data_fixture_dart.dart';
+
+class _$NodeFixtureFactory extends FixtureFactory<Node> {
+  @override
+  FixtureDefinition<Node> definition() => define(
+    (_) => _$build<Node>(
+      () => Node(
+        _$building.contains(Node) ? [] : NodeFixture.factory().makeMany(3),
+        parent: _$building.contains(Node) ? null : NodeFixture.factory().make(),
+      ),
+    ),
+  );
+}
+
+extension NodeFixture on Node {
+  static FixtureFactory<Node> factory() => _$NodeFixtureFactory();
+}
+
+/// The type of `having` on the Factories of [Node].
+abstract class NodeHaving<F extends FixtureFactory<Node>> {
+  F call({List<Node> children, Node? parent});
+}
+
+class _$NodeHaving<F extends FixtureFactory<Node>> implements NodeHaving<F> {
+  _$NodeHaving(this._redefine);
+
+  final F Function(Node Function(Node model) change) _redefine;
+
+  @override
+  F call({
+    Object? children = const _$NodeOmitted(),
+    Object? parent = const _$NodeOmitted(),
+  }) => _redefine(
+    (_$model) => Node(
+      children is _$NodeOmitted ? _$model.children : children as List<Node>,
+      parent: parent is _$NodeOmitted ? _$model.parent : parent as Node?,
+    ),
+  );
+}
+
+class _$NodeOmitted {
+  const _$NodeOmitted();
+}
+
+extension NodeFixtureHaving on FixtureFactory<Node> {
+  /// A Factory whose Models have the passed values in these fields.
+  NodeHaving<FixtureFactory<Node>> get having => _$NodeHaving(redefine.call);
+}
+
+extension NodeFixtureHavingJson on JsonFixtureFactory<Node> {
+  /// A Factory whose Models have the passed values in these fields.
+  NodeHaving<JsonFixtureFactory<Node>> get having =>
+      _$NodeHaving(redefine.call);
+}
+
+final _$building = <Type>{};
+
+T _$build<T>(T Function() build) {
+  final isFirst = _$building.add(T);
+  try {
+    return build();
+  } finally {
+    if (isFirst) _$building.remove(T);
+  }
+}

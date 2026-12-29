@@ -1,0 +1,86 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
+
+// **************************************************************************
+// FixtureGenerator
+// **************************************************************************
+
+// ignore_for_file: type=lint
+
+import 'package:a/nested_model.dart';
+import 'package:data_fixture_dart/data_fixture_dart.dart';
+
+class _$HouseFixtureFactory extends FixtureFactory<House> {
+  @override
+  FixtureDefinition<House> definition() =>
+      define((_) => House(RoomFixture.factory().make()));
+}
+
+extension HouseFixture on House {
+  static FixtureFactory<House> factory() => _$HouseFixtureFactory();
+}
+
+/// The type of `having` on the Factories of [House].
+abstract class HouseHaving<F extends FixtureFactory<House>> {
+  F call({Room room});
+}
+
+class _$HouseHaving<F extends FixtureFactory<House>> implements HouseHaving<F> {
+  _$HouseHaving(this._redefine);
+
+  final F Function(House Function(House model) change) _redefine;
+
+  @override
+  F call({Object? room = const _$HouseOmitted()}) => _redefine(
+    (_$model) => House(room is _$HouseOmitted ? _$model.room : room as Room),
+  );
+}
+
+class _$HouseOmitted {
+  const _$HouseOmitted();
+}
+
+extension HouseFixtureHaving on FixtureFactory<House> {
+  /// A Factory whose Models have the passed values in these fields.
+  HouseHaving<FixtureFactory<House>> get having => _$HouseHaving(redefine.call);
+}
+
+extension HouseFixtureHavingJson on JsonFixtureFactory<House> {
+  /// A Factory whose Models have the passed values in these fields.
+  HouseHaving<JsonFixtureFactory<House>> get having =>
+      _$HouseHaving(redefine.call);
+}
+
+class _$RoomFixtureFactory extends FixtureFactory<Room> {
+  @override
+  FixtureDefinition<Room> definition() => define((_) => Room());
+}
+
+extension RoomFixture on Room {
+  static FixtureFactory<Room> factory() => _$RoomFixtureFactory();
+}
+
+/// The type of `having` on the Factories of [Room].
+abstract class RoomHaving<F extends FixtureFactory<Room>> {
+  F call();
+}
+
+class _$RoomHaving<F extends FixtureFactory<Room>> implements RoomHaving<F> {
+  _$RoomHaving(this._redefine);
+
+  final F Function(Room Function(Room model) change) _redefine;
+
+  @override
+  F call() => _redefine((_$model) => Room());
+}
+
+extension RoomFixtureHaving on FixtureFactory<Room> {
+  /// A Factory whose Models have the passed values in these fields.
+  RoomHaving<FixtureFactory<Room>> get having => _$RoomHaving(redefine.call);
+}
+
+extension RoomFixtureHavingJson on JsonFixtureFactory<Room> {
+  /// A Factory whose Models have the passed values in these fields.
+  RoomHaving<JsonFixtureFactory<Room>> get having =>
+      _$RoomHaving(redefine.call);
+}

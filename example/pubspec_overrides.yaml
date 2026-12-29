@@ -1,0 +1,8 @@
+# Resolves the packages of this repository.
+dependency_overrides:
+  data_fixture_dart:
+    path: ../packages/data_fixture_dart
+  data_fixture_dart_annotations:
+    path: ../packages/data_fixture_dart_annotations
+  data_fixture_dart_generator:
+    path: ../packages/data_fixture_dart_generator

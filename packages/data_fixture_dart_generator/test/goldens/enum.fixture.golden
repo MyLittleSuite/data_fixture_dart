@@ -1,0 +1,53 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
+
+// **************************************************************************
+// FixtureGenerator
+// **************************************************************************
+
+// ignore_for_file: type=lint
+
+import 'package:a/enum.dart';
+import 'package:data_fixture_dart/data_fixture_dart.dart';
+
+class _$PaintFixtureFactory extends FixtureFactory<Paint> {
+  @override
+  FixtureDefinition<Paint> definition() =>
+      define((faker) => Paint(faker.pick(Colour.values)));
+}
+
+extension PaintFixture on Paint {
+  static FixtureFactory<Paint> factory() => _$PaintFixtureFactory();
+}
+
+/// The type of `having` on the Factories of [Paint].
+abstract class PaintHaving<F extends FixtureFactory<Paint>> {
+  F call({Colour colour});
+}
+
+class _$PaintHaving<F extends FixtureFactory<Paint>> implements PaintHaving<F> {
+  _$PaintHaving(this._redefine);
+
+  final F Function(Paint Function(Paint model) change) _redefine;
+
+  @override
+  F call({Object? colour = const _$PaintOmitted()}) => _redefine(
+    (_$model) =>
+        Paint(colour is _$PaintOmitted ? _$model.colour : colour as Colour),
+  );
+}
+
+class _$PaintOmitted {
+  const _$PaintOmitted();
+}
+
+extension PaintFixtureHaving on FixtureFactory<Paint> {
+  /// A Factory whose Models have the passed values in these fields.
+  PaintHaving<FixtureFactory<Paint>> get having => _$PaintHaving(redefine.call);
+}
+
+extension PaintFixtureHavingJson on JsonFixtureFactory<Paint> {
+  /// A Factory whose Models have the passed values in these fields.
+  PaintHaving<JsonFixtureFactory<Paint>> get having =>
+      _$PaintHaving(redefine.call);
+}

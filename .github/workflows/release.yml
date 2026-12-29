@@ -6,9 +6,31 @@ on:
 jobs:
   release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Dart
+        uses: ./.github/actions/setup
+        with:
+          sdk: stable
+          package: tool/release
+
+      # Nothing is released before this passes.
+      - name: Check the tag against the three packages
+        id: check
+        working-directory: tool/release
+        env:
+          TAG: ${{ github.ref_name }}
+        run: dart run bin/check_release.dart "$TAG"
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
-        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          tag_name: ${{ github.ref_name }}
+          prerelease: ${{ steps.check.outputs.prerelease }}
+          generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

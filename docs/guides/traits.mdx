@@ -1,0 +1,73 @@
+---
+title: Traits
+description: Change what a Factory creates, and combine the changes.
+---
+
+# Traits
+
+Tests often need a special case, such as an old dog. `redefine` returns a new Factory that
+changes each Model its source creates. A Trait is a named one, declared in an extension on
+the Factory type of the Model:
+
+```dart
+extension DogTraits on FixtureFactory<Dog> {
+  FixtureFactory<Dog> old() =>
+      redefine((dog) => Dog(id: dog.id, name: dog.name, age: 20));
+
+  FixtureFactory<Dog> named(String name) =>
+      redefine((dog) => Dog(id: dog.id, name: name, age: dog.age));
+}
+```
+
+```dart
+DogFixture.factory().old().make();
+DogFixture.factory().old().named('Rex').makeMany(3);
+```
+
+For this, `DogFixture.factory()` must be declared to return `FixtureFactory<Dog>` or
+`JsonFixtureFactory<Dog>`.
+
+Traits apply in the order you chain them, so the last one wins on a field that two of them
+change. A Redefinition never changes the Factory it is called on.
+
+## With the Index
+
+```dart
+FixtureFactory<Dog> numbered() => redefine.indexed(
+      (dog, index) => Dog(id: dog.id, name: 'Dog $index', age: dog.age),
+    );
+```
+
+## Sequences
+
+`redefine.sequence` gives each Fixture of a batch the next value of a list, and starts over
+at the end. An empty list throws an `ArgumentError`.
+
+```dart
+DogFixture.factory().redefine.sequence(
+      [1, 5, 10],
+      (dog, age) => Dog(id: dog.id, name: dog.name, age: age),
+    ).makeMany(5); // ages 1, 5, 10, 1, 5
+```
+
+The position in the list follows the Index, so `make()` always takes the first value.
+
+## Traits and JSON
+
+A Trait declared on `FixtureFactory<Dog>` can be called on a JSON Factory too, but its
+result has no JSON methods. To keep JSON, declare it on `JsonFixtureFactory<Dog>`:
+
+```dart
+extension DogJsonTraits on JsonFixtureFactory<Dog> {
+  JsonFixtureFactory<Dog> puppy() =>
+      redefine((dog) => Dog(id: dog.id, name: dog.name, age: 1));
+}
+```
+
+`redefine` changes the Model and the JSON follows. To change only the JSON, see
+[redefineJson](/guides/json#change-only-the-json).
+
+## Generated factories
+
+Traits work the same on [Generated factories](/generator/setup), and
+[having](/generator/having) sets single fields without writing a Trait.

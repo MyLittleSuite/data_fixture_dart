@@ -1,178 +1,254 @@
 # data_fixture_dart
 
-![data_fixture_dart_ci](https://github.com/MyLittleSuite/data_fixture_dart/workflows/Dart%20CI/badge.svg)
-[![Pub](https://img.shields.io/pub/v/data_fixture_dart.svg)](https://pub.dev/packages/data_fixture_dart)
-[![License: MIT](https://img.shields.io/badge/license-MIT-purple.svg)](https://opensource.org/licenses/MIT)
-[![contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg?style=flat)](https://github.com/dwyl/esta/issues)
+**Describe a Model once. Get as many realistic test objects as you need.**
 
-Create data models easily, with no headache.
+[![Pipeline](https://github.com/MyLittleSuite/data_fixture_dart/actions/workflows/default.yml/badge.svg?branch=main)](https://github.com/MyLittleSuite/data_fixture_dart/actions/workflows/default.yml?query=branch%3Amain)
+[![data_fixture_dart on pub.dev](https://img.shields.io/pub/v/data_fixture_dart?label=data_fixture_dart&logo=dart)](https://pub.dev/packages/data_fixture_dart)
+[![Pub points](https://img.shields.io/pub/points/data_fixture_dart)](https://pub.dev/packages/data_fixture_dart/score)
+[![Documentation](https://img.shields.io/badge/docs-docs.page-0175C2)](https://docs.page/MyLittleSuite/data_fixture_dart)
+[![MIT license](https://img.shields.io/badge/license-MIT-2ea44f)](https://github.com/MyLittleSuite/data_fixture_dart/blob/main/LICENSE)
 
-## Usage
+[🚀 Getting started](https://docs.page/MyLittleSuite/data_fixture_dart/getting-started) · [📚 Documentation](https://docs.page/MyLittleSuite/data_fixture_dart) · [🧪 Example](https://github.com/MyLittleSuite/data_fixture_dart/tree/main/example) · [🧳 Migrating from 3.x](https://docs.page/MyLittleSuite/data_fixture_dart/migration) · [📝 Changelog](https://github.com/MyLittleSuite/data_fixture_dart/blob/main/packages/data_fixture_dart/CHANGELOG.md)
 
-### Basic
-1. Create a new file to define the fixture factory for a model.
+## 💡 Why this library?
+
+You want to test one rule: orders over 100 have free shipping. First, though, you have to build an order.
+
 ```dart
-import 'package:data_fixture_dart/data_fixture_dart.dart';
+// 😩 Which of these values matters to the test?
+final order = Order(
+  id: 1,
+  customer: User(id: 1, name: 'test', email: 'test@test.com', age: 30),
+  status: OrderStatus.pending,
+  total: 120,
+);
+```
 
-class Company {
+Every test repeats those lines. When `User` gets a new required field, every test breaks. And with `'test'` everywhere, no test ever sees a value that looks real.
+
+**data_fixture_dart** moves that work to one place, a Factory. A test then says only what it is about:
+
+```dart
+// 😌 Only the total matters.
+final order = OrderFixture.factory().having(total: 120).make();
+```
+
+- 🎯 **Readable tests**: what you see is what matters, the rest is filled in.
+- 🔧 **One place to change**: a new field is handled in the Factory, not in every test.
+- 🎲 **Realistic values**: names, emails and cities come from [dart_faker](https://pub.dev/packages/dart_faker).
+- 🔁 **Repeatable**: the same Seed gives the same values, so you can replay a failed test.
+- 📦 **JSON included**: the same Factory gives the Model and the JSON your API would send.
+
+## ✨ From Model to Fixture
+
+Take two Models of your app. Values are inferred from names and types; an annotation decides when that is not enough.
+
+```dart
+// lib/models.dart
+import 'package:data_fixture_dart_annotations/data_fixture_dart_annotations.dart';
+
+enum OrderStatus { pending, shipped, delivered }
+
+class User {
+  final int id;
   final String name;
-  final List<Person> employees;
+  final String email;
+  @Fake.integer(min: 18, max: 99)
+  final int age;
 
-  Company({this.name, this.employees});
+  User({required this.id, required this.name, required this.email, required this.age});
+
+  User.fromJson(Map<String, dynamic> json)
+    : this(id: json['id'], name: json['name'], email: json['email'], age: json['age']);
+
+  Map<String, dynamic> toJson() => {'id': id, 'name': name, 'email': email, 'age': age};
 }
 
-extension CompanyFixture on Company {
-  static _CompanyFixtureFactory factory() => _CompanyFixtureFactory();
-}
+class Order {
+  final int id;
+  final User customer;
+  final OrderStatus status;
+  @Fake.decimal(min: 1, max: 500)
+  final double total;
 
-class _CompanyFixtureFactory extends FixtureFactory<Company> {
-  @override
-  FixtureDefinition<Company> definition() => define(
-        (faker, [int index = 0]) => Company(
-          name: faker.company.name(),
-          employees: PersonFixture.factory().makeMany(5),
-        ),
-      );
-
-  // If you need to override a model field, simply define a function that returns a `FixtureDefinition`.
-  // To redefine the default definition, you must use the `redefine` function.
-  FixtureDefinition<Company> empty(String name) => redefine(
-        (company, [int index = 0]) => Company(
-          name: name,
-          employees: [],
-        ),
-      );
+  Order({required this.id, required this.customer, required this.status, required this.total});
 }
 ```
 
-2. Then you can build the model by using its factory.
+List the ones you want in a file of the test folder. `User` needs no line of its own, because `Order` holds one.
+
 ```dart
-// Create a single object of type Company.
-CompanyFixture.factory().makeSingle();
-// Create a single object of type Company with no employees.
-CompanyFixture.factory().empty("EmptyCompany").make();
+// test/fixtures.dart
+import 'package:data_fixture_dart_annotations/data_fixture_dart_annotations.dart';
+import 'package:my_app/models.dart';
 
-// Create 10 objects of type Company.
-CompanyFixture.factory().makeMany(10);
-// Create 10 objects of type Company with no employees.
-CompanyFixture.factory().empty("EmptyCompany").makeMany(10);
+@FixtureFor(Order)
+void fixtures() {}
 ```
 
-### JSON Fixtures
-A factory can create a JSON Object from a generated model.
-1. First, you have to extend `JSONFixtureFactory` protocol to the model factory.
+Run `dart run build_runner build`, import `fixtures.fixture.dart` in your tests, and ask:
+
+```dart
+OrderFixture.factory().make(); // one order, with its customer
+OrderFixture.factory().makeMany(20); // twenty orders, with ids from 0 to 19
+UserFixture.factory().makeJson(); // {id: 0, name: ..., email: ..., age: ...}
+```
+
+## 🚀 Try it
+
+```yaml
+dependencies:
+  data_fixture_dart_annotations: ^4.0.0
+
+dev_dependencies:
+  data_fixture_dart: ^4.0.0
+  data_fixture_dart_generator: ^4.0.0
+  build_runner: ^2.17.2
+```
+
+The annotations are constants, so no test code ends up in your app. The generator needs Dart 3.13 or later. Prefer no code generation? [Write the Factory by hand](#-without-code-generation): it needs only `data_fixture_dart`, and Dart 3.0.
+
+## 🧪 Recipes
+
+### 🎭 Name the cases you test often
+
+A Trait is a named change to a Factory. Traits can be chained.
+
+```dart
+extension OrderTraits on FixtureFactory<Order> {
+  FixtureFactory<Order> delivered() => having(status: OrderStatus.delivered);
+
+  FixtureFactory<Order> expensive() => having(total: 499);
+}
+```
+
+```dart
+final orders = OrderFixture.factory().delivered().expensive().makeMany(3);
+```
+
+### 🔌 Test a parser against its JSON
+
+`makeWithJson` gives a Model together with its JSON, so the two hold the same values.
+
+```dart
+final (user, json) = UserFixture.factory().makeWithJson();
+
+expect(User.fromJson(json).email, user.email);
+```
+
+### 💥 Simulate a broken API response
+
+`redefineJson` changes only the JSON, so you can remove a key or change its type.
+
+```dart
+final json = UserFixture.factory()
+    .redefineJson((json) => json..remove('email'))
+    .makeJson();
+
+expect(() => User.fromJson(json), throwsA(isA<TypeError>()));
+```
+
+### 🚦 Cover every state in one list
+
+`sequence` gives each Fixture the next value, and starts over at the end.
+
+```dart
+final orders = OrderFixture.factory()
+    .redefine.sequence(
+      OrderStatus.values,
+      (order, status) => Order(
+        id: order.id,
+        customer: order.customer,
+        status: status,
+        total: order.total,
+      ),
+    )
+    .makeMany(6); // pending, shipped, delivered, pending, shipped, delivered
+```
+
+### 🔁 Replay a failed test
+
+Print the Seed when a test fails:
+
+```dart
+setUp(() {
+  FixtureFactory.onSeed = (model, seed) => printOnFailure('$model: seed $seed');
+});
+```
+
+Then use it to get the same order again, customer included:
+
+```dart
+OrderFixture.factory().using(Faker(seed: 42)).make();
+```
+
+## 🪶 Without code generation
+
+A Factory is a small class. Write it yourself when you want full control over the values:
+
 ```dart
 import 'package:data_fixture_dart/data_fixture_dart.dart';
 
-extension CompanyFixture on Company {
-  static _CompanyFixtureFactory factory() => _CompanyFixtureFactory();
+class Dog {
+  final int id;
+  final String name;
+  final int age;
+
+  Dog({required this.id, required this.name, required this.age});
 }
 
-class _CompanyFixtureFactory extends JsonFixtureFactory<Company> {
+extension DogFixture on Dog {
+  static JsonFixtureFactory<Dog> factory() => _DogFixtureFactory();
+}
+
+class _DogFixtureFactory extends JsonFixtureFactory<Dog> {
   @override
-  FixtureDefinition<Company> definition() => define(
-        (faker, [int index = 0]) => Company(
-          name: faker.company.name(),
-          employees: PersonFixture.factory().makeMany(5),
+  FixtureDefinition<Dog> definition() => define.indexed(
+        (faker, index) => Dog(
+          id: index,
+          name: faker.person.firstName(),
+          age: faker.integer(min: 1, max: 15),
         ),
       );
 
-  // This function define the json definition, using the default definition (function `definition()`).
   @override
-  JsonFixtureDefinition<Company> jsonDefinition() => defineJson(
-        (company, [int index = 0]) => {
-          "name": company.name,
-          "employees":
-              PersonFixture.factory().makeJsonArrayFromMany(company.employees),
-        },
-      );
-
-  // If you need to generate the JSON Object of an empty company, change the return type to `JSONFixtureDefinition`
-  // Previously the return was `FixtureDefinition`.
-  JsonFixtureDefinition<Company> empty(String name) => redefineJson(
-        (company, [int index = 0]) => Company(
-          name: name,
-          employees: [],
-        ),
+  JsonFixtureDefinition<Dog> jsonDefinition() => defineJson(
+        (dog) => {'id': dog.id, 'name': dog.name, 'age': dog.age},
       );
 }
 ```
 
-2. Now you can generate the JSON Object of the model.
-```dart
-// Create a single JSON object of type Company.
-CompanyFixture.factory().makeJsonObject();
-// Create a single JSON object of type Company with no employees.
-CompanyFixture.factory().empty("EmptyCompany").makeJsonObject();
+When you do not need the JSON, extend `FixtureFactory` and leave out `jsonDefinition`.
 
-// Create a JSON Array of 10 objects of type Company.
-CompanyFixture.factory().makeJsonArray(10)
-// Create a JSON Array of 10 objects of type Company with no employees.
-CompanyFixture.factory().empty("EmptyCompany").makeJsonArray(10);
+## 🧰 What else can I do?
 
-// Create a Company object with its relative JSON object.
-CompanyFixture.factory().makeSingleWithJsonObject();
-// Create 10 Company object with its relative JSON objects.
-CompanyFixture.factory().makeManyWithJsonArray(10);
-```
+| I want to… | Start here |
+| --- | --- |
+| 🎲 Choose the values of a field | [Annotations](https://docs.page/MyLittleSuite/data_fixture_dart/generator/annotations) · [Inferred values](https://docs.page/MyLittleSuite/data_fixture_dart/generator/inferred-values) |
+| 🎯 Set only the fields that matter to a test | [having](https://docs.page/MyLittleSuite/data_fixture_dart/generator/having) |
+| 🎭 Reuse and combine special cases | [Traits](https://docs.page/MyLittleSuite/data_fixture_dart/guides/traits) |
+| 🔑 Keep the keys of `@JsonKey`, or use my own `toJson` function | [JSON](https://docs.page/MyLittleSuite/data_fixture_dart/guides/json) |
+| 🧊 Use Freezed, sealed or recursive Models | [Special Models](https://docs.page/MyLittleSuite/data_fixture_dart/generator/models) |
+| 🌍 Get unique values, or values of another language | [Seeds and uniqueness](https://docs.page/MyLittleSuite/data_fixture_dart/guides/seeds-and-uniqueness) |
+| 📖 Look up a signature | [API](https://docs.page/MyLittleSuite/data_fixture_dart/reference) |
 
-3. With `JsonFixtureFactory` you can create a JSON from an external model object.
-```dart
-final company = CompanyFixture.factory.makeSingle();
-final JSONObject = CompanyFixture.factory.makeJsonObjectFromSingle(from: company);
+## 🧭 Around the repository
 
-final companies = CompanyFixture.factory.makeMany(3);
-final JSONArray = CompanyFixture.factory.makeJsonArrayFromMany(from: companies);
-```
+| Package | What it contains | Add it to | Dart |
+| --- | --- | --- | --- |
+| [data_fixture_dart](https://github.com/MyLittleSuite/data_fixture_dart/tree/main/packages/data_fixture_dart) | The Factories your tests use | `dev_dependencies` | 3.0 or later |
+| [data_fixture_dart_annotations](https://github.com/MyLittleSuite/data_fixture_dart/tree/main/packages/data_fixture_dart_annotations) | The annotations for your Models | `dependencies` | 3.0 or later |
+| [data_fixture_dart_generator](https://github.com/MyLittleSuite/data_fixture_dart/tree/main/packages/data_fixture_dart_generator) | The builder that writes the Factories | `dev_dependencies` | 3.13 or later |
+| [example](https://github.com/MyLittleSuite/data_fixture_dart/tree/main/example) | Models, generated Factories and tests that you can run | | 3.13 or later |
 
-### Using a custom Faker instance
+## 💬 Get involved
 
-Sometimes you want your `Faker` to have maybe a custom `seed` or custom `provider`.
-In that case you can simply pass a custom `Faker` instance to either `define` or `redefine`
-```dart
-import 'package:data_fixture_dart/data_fixture_dart.dart';
+Did a Factory surprise you? [Open an issue](https://github.com/MyLittleSuite/data_fixture_dart/issues/new) with the Model, its Factory or annotations, and the Fixture you expected. Pull requests are welcome too. Each package has its own directory, and its tests run from there:
 
-extension NewsArticleFixture on NewsArticle {
-  static _NewsArticleFactory factory() => _NewsArticleFactory();
-}
-
-class _NewsArticleFixtureFactory extends FixtureFactory<NewsArticle> {
-  @override
-  FixtureDefinition<NewsArticle> definition() => define(
-    (Faker faker, [int index = 0]) => NewsArticle(
-      title: faker.lorem.sentence(),
-      content: faker.lorem.sentences(3).join(' '),
-    ),
-    faker: Faker(
-      seed: Random().nextInt(1234567890),
-      provider: FakerDataProvider(
-        loremDataProvider: MyCustomLoremDataProvider(),
-      ),
-    ),
-  );
-
-  FixtureDefinition<NewsArticle> noContent() => redefine(
-    (newsArticle, [int index = 0]) => NewsArticle(
-      title: faker.lorem.sentence(),
-      content: null,
-    ),
-    faker: Faker(
-      seed: Random().nextInt(9876543210),
-      provider: FakerDataProvider(
-        loremDataProvider: MyOtherCustomLoremDataProvider(),
-      ),
-    ),
-  );
-}
-```
-
-## Contributing
-data_fixture_dart is an open source project, so feel free to contribute.
-You can open an issue for problems or suggestions, and you can propose your own fixes by opening a pull request with the changes.
-
-## Testing
-In order to test the package run this command
-
-```shell
+```sh
+cd packages/data_fixture_dart
+dart pub get
 dart test
 ```
+
+Made by [MyLittleSuite](https://github.com/MyLittleSuite) · [MIT license](https://github.com/MyLittleSuite/data_fixture_dart/blob/main/LICENSE)

@@ -1,0 +1,51 @@
+---
+title: having
+description: Set the fields of the Fixtures of one test.
+---
+
+# having
+
+Each Generated factory has `having`, which sets the fields that matter to one test. The other
+fields keep their generated values, and the Model needs no `copyWith`.
+
+```dart
+final rex = DogFixture.factory().having(name: 'Rex', age: 20).make();
+final unborn = DogFixture.factory().having(born: null).makeJson();
+```
+
+It has an optional, typed parameter for each parameter of the constructor. Passing `null` to
+a nullable one sets `null`; leaving it out keeps the generated value.
+
+`having` is a Redefinition: it returns a new Factory, keeps the JSON of a JSON Factory, and
+can be chained and used in Traits:
+
+```dart
+extension DogTraits on FixtureFactory<Dog> {
+  FixtureFactory<Dog> old() => having(age: 20);
+}
+```
+
+```dart
+DogFixture.factory().having(name: 'Rex').old().makeMany(3);
+```
+
+On a JSON Factory, a Trait that must keep JSON is declared on `JsonFixtureFactory<Dog>`, as
+for [any Trait](/guides/traits#traits-and-json).
+
+## When there is no having
+
+`having` rebuilds the Model: it reads each field and passes it to the constructor. When a
+constructor parameter has no readable field with the same name and type, or generated code
+cannot name its type, the Model gets no `having`. The build warns about it and still writes
+the Factory.
+
+A Model without `having` that extends or implements a Model is not given the `having` of the
+latter, which could not rebuild it: calling `having` on its Factory does not compile.
+
+The Factory of a sealed Model has no `having` either: use that of a subtype. See
+[Sealed Models](/generator/models#sealed-models).
+
+## Hand-written Factories
+
+`having` is an extension on `FixtureFactory<Dog>` and `JsonFixtureFactory<Dog>`, so it also
+works on your own Factory of the same Model, wherever the generated file is imported.

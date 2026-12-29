@@ -5,11 +5,37 @@ on:
 
 jobs:
   test:
+    name: ${{ matrix.package }} (Dart ${{ matrix.sdk }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # One entry per package and Dart SDK it supports.
+        include:
+          - package: packages/data_fixture_dart
+            sdk: "3.0"
+          - package: packages/data_fixture_dart
+            sdk: stable
+          - package: packages/data_fixture_dart_annotations
+            sdk: "3.0"
+          - package: packages/data_fixture_dart_annotations
+            sdk: stable
+          - package: packages/data_fixture_dart_generator
+            sdk: "3.13"
+          - package: packages/data_fixture_dart_generator
+            sdk: stable
+          - package: example
+            sdk: "3.13"
+          - package: example
+            sdk: stable
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
       - name: Setup Dart
         uses: ./.github/actions/setup
+        with:
+          sdk: ${{ matrix.sdk }}
+          package: ${{ matrix.package }}
       - name: Run Tests
+        working-directory: ${{ matrix.package }}
         run: dart test

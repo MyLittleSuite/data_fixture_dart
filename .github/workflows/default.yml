@@ -6,7 +6,11 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A release must never be cancelled halfway.
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -17,25 +21,35 @@ jobs:
     name: Static Analysis
     uses: ./.github/workflows/analyze.yml
 
-  release:
-    needs:
-      - test
-      - analyze
-    name: Release
-    uses: ./.github/workflows/release.yml
-
-  publish:
-    needs:
-      - release
-    name: Publish
-    uses: ./.github/workflows/publish.yml
+  release-check:
+    name: Release check
+    uses: ./.github/workflows/release-check.yml
 
   ci-ok:
     name: ci-ok
     if: ${{ always() }}
-    needs: [test, analyze]
+    needs: [test, analyze, release-check]
     runs-on: ubuntu-latest
     steps:
       - name: Fail unless every required job succeeded
         if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}
         run: exit 1
+
+  release:
+    name: Release
+    needs:
+      - ci-ok
+    if: ${{ startsWith(github.ref, 'refs/tags/') }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+
+  publish:
+    name: Publish
+    needs:
+      - release
+    if: ${{ startsWith(github.ref, 'refs/tags/') }}
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/publish.yml

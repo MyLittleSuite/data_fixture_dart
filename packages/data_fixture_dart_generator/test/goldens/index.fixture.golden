@@ -1,0 +1,54 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
+
+// **************************************************************************
+// FixtureGenerator
+// **************************************************************************
+
+// ignore_for_file: type=lint
+
+import 'package:a/index.dart';
+import 'package:data_fixture_dart/data_fixture_dart.dart';
+
+class _$IndexedFixtureFactory extends FixtureFactory<Indexed> {
+  @override
+  FixtureDefinition<Indexed> definition() =>
+      define.indexed((_, index) => Indexed(index));
+}
+
+extension IndexedFixture on Indexed {
+  static FixtureFactory<Indexed> factory() => _$IndexedFixtureFactory();
+}
+
+/// The type of `having` on the Factories of [Indexed].
+abstract class IndexedHaving<F extends FixtureFactory<Indexed>> {
+  F call({int id});
+}
+
+class _$IndexedHaving<F extends FixtureFactory<Indexed>>
+    implements IndexedHaving<F> {
+  _$IndexedHaving(this._redefine);
+
+  final F Function(Indexed Function(Indexed model) change) _redefine;
+
+  @override
+  F call({Object? id = const _$IndexedOmitted()}) => _redefine(
+    (_$model) => Indexed(id is _$IndexedOmitted ? _$model.id : id as int),
+  );
+}
+
+class _$IndexedOmitted {
+  const _$IndexedOmitted();
+}
+
+extension IndexedFixtureHaving on FixtureFactory<Indexed> {
+  /// A Factory whose Models have the passed values in these fields.
+  IndexedHaving<FixtureFactory<Indexed>> get having =>
+      _$IndexedHaving(redefine.call);
+}
+
+extension IndexedFixtureHavingJson on JsonFixtureFactory<Indexed> {
+  /// A Factory whose Models have the passed values in these fields.
+  IndexedHaving<JsonFixtureFactory<Indexed>> get having =>
+      _$IndexedHaving(redefine.call);
+}
