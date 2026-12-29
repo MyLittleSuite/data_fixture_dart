@@ -55,7 +55,7 @@ void main() {
       .makeMany(20)
       .map((shape) => shape.runtimeType)
       .join(',');
-  final shapes = ShapeFixture.factory().makeMany(20);
+  final shapes = ShapeFixture.factory().using(Faker(seed: 3)).makeMany(20);
   print(graph() == graph());
   print(shapes.map((shape) => shape.runtimeType.toString()).toSet().toList()..sort());
   print(shapes.indexed.every((entry) => switch (entry.\$2) {
