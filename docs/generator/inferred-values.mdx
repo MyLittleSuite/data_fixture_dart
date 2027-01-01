@@ -13,6 +13,7 @@ A [Fake annotation](/generator/annotations) wins over it.
 | Field | Value |
 |---|---|
 | `int` named `id` | the Index |
+| `String` named `id` | `faker.identifier.uuid()`, see [by name](#by-name) |
 | `int`, `double`, `String`, `bool`, `DateTime` with a [known name](#by-name) | the value of that name |
 | any other `int` | `faker.integer(min: 0, max: 99)` |
 | any other `double` | `faker.decimal()` |
@@ -35,10 +36,11 @@ same.
 
 | Type | Name | Value |
 |---|---|---|
+| `String` | `id` | `identifier.uuid()` |
 | `String` | `firstName` | `person.firstName()` |
 | `String` | `middleName` | `person.middleName()` |
 | `String` | `lastName`, `surname` | `person.lastName()` |
-| `String` | `name`, `fullName` | `person.fullName()` |
+| `String` | `name`, `fullName`, `displayName` | `person.fullName()` |
 | `String` | `jobTitle` | `person.jobTitle()` |
 | `String` | `username` | `internet.username()` |
 | `String` | `password` | `internet.password()` |
@@ -62,12 +64,16 @@ same.
 A name is also known when its last words are, possibly in the plural: `userEmail` and
 `emails` hold email addresses, `billingCity` a city. `name`, `title` and `address` count only
 as the whole name, so `fileName` and `ipAddress` are just strings. Letters are not compared:
-`county` is not a country.
+`county` is not a country. In the same way `userId` and `ids` hold UUIDs, while `uid` and
+`paid` are just strings.
+
+A UUID is a version 4 one, made only of random digits: the same Seed gives the same ids.
 
 ```dart
 class Customer {
   Customer({
     required this.id, // the Index
+    required this.accountId, // identifier.uuid()
     required this.firstName, // person.firstName()
     required this.billingCity, // location.city()
     required this.emails, // three of internet.email()
@@ -76,6 +82,7 @@ class Customer {
   });
 
   final int id;
+  final String accountId;
   final String firstName;
   final String billingCity;
   final List<String> emails;

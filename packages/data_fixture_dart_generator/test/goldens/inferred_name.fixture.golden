@@ -14,6 +14,8 @@ class _$ContactFixtureFactory extends FixtureFactory<Contact> {
   @override
   FixtureDefinition<Contact> definition() => define(
     (faker) => Contact(
+      id: faker.identifier.uuid(),
+      displayName: faker.person.fullName(),
       email: faker.internet.email(),
       firstName: faker.person.firstName(),
     ),
@@ -26,7 +28,7 @@ extension ContactFixture on Contact {
 
 /// The type of `having` on the Factories of [Contact].
 abstract class ContactHaving<F extends FixtureFactory<Contact>> {
-  F call({String email, String firstName});
+  F call({String id, String displayName, String email, String firstName});
 }
 
 class _$ContactHaving<F extends FixtureFactory<Contact>>
@@ -37,10 +39,16 @@ class _$ContactHaving<F extends FixtureFactory<Contact>>
 
   @override
   F call({
+    Object? id = const _$ContactOmitted(),
+    Object? displayName = const _$ContactOmitted(),
     Object? email = const _$ContactOmitted(),
     Object? firstName = const _$ContactOmitted(),
   }) => _redefine(
     (_$model) => Contact(
+      id: id is _$ContactOmitted ? _$model.id : id as String,
+      displayName: displayName is _$ContactOmitted
+          ? _$model.displayName
+          : displayName as String,
       email: email is _$ContactOmitted ? _$model.email : email as String,
       firstName: firstName is _$ContactOmitted
           ? _$model.firstName

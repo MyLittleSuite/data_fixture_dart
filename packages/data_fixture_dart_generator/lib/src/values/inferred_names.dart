@@ -3,6 +3,8 @@
 /// The names are normalized: lowercase, with no underscore.
 const Map<String, Map<String, String>> _valuesByTypeAndName = {
   'String': {
+    'id': 'faker.identifier.uuid()',
+    'displayname': 'faker.person.fullName()',
     'firstname': 'faker.person.firstName()',
     'middlename': 'faker.person.middleName()',
     'lastname': 'faker.person.lastName()',
