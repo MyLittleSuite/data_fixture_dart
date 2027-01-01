@@ -29,6 +29,18 @@ class FakeAnnotations {
         _field,
         annotations,
         (annotation) => !annotation.getField('probability')!.isNull,
+      ),
+      _except = _single(
+        _parameter,
+        _field,
+        annotations,
+        (annotation) => !annotation.getField('excluded')!.isNull,
+      ),
+      _transform = _single(
+        _parameter,
+        _field,
+        annotations,
+        (annotation) => !annotation.getField('function')!.isNull,
       );
 
   final ModelParameter _parameter;
@@ -43,6 +55,108 @@ class FakeAnnotations {
   final DartObject? _count;
 
   final DartObject? _nullable;
+
+  final DartObject? _except;
+
+  final DartObject? _transform;
+
+  /// The function of `@Fake.transform`, or `null` when not given.
+  ///
+  /// Throws an [InvalidGenerationSourceError] when generated code cannot call
+  /// it with one argument.
+  ExecutableElement? get transform {
+    final annotation = _transform;
+    if (annotation == null) return null;
+
+    final function = annotation.getField('function')!.toFunctionValue()!;
+    final owner = function is MethodElement ? function.enclosingElement : null;
+    final name = function is ConstructorElement
+        ? function.displayName
+        : owner == null
+        ? function.name!
+        : '${owner.displayName}.${function.name}';
+    if (function is ConstructorElement) {
+      fail(
+        annotation,
+        'cannot use $name, which is a constructor. Pass a public function that '
+        'calls it.',
+      );
+    }
+    if (function.isPrivate ||
+        owner != null && (owner.name == null || owner.isPrivate)) {
+      fail(annotation, 'cannot call $name, which is private.');
+    }
+    if (function.typeParameters.isNotEmpty) {
+      fail(annotation, 'cannot use $name, which is generic.');
+    }
+    final parameters = function.formalParameters;
+    final positional = parameters.where((parameter) => parameter.isPositional);
+    if (positional.isEmpty ||
+        positional.skip(1).any((parameter) => parameter.isRequired) ||
+        parameters.any((parameter) => parameter.isRequiredNamed)) {
+      fail(annotation, 'needs a function with one required parameter.');
+    }
+    return function;
+  }
+
+  /// The enum of `@Fake.nameOf`, or `null` when not given.
+  ///
+  /// Throws an [InvalidGenerationSourceError] when it is not a public enum.
+  EnumElement? get nameOfEnum {
+    final annotation = value;
+    final type = annotation?.getField('enumType')!.toTypeValue();
+    if (type == null) return null;
+
+    final element = type.element;
+    if (element is! EnumElement) {
+      fail(annotation!, 'needs an enum, not ${type.getDisplayString()}.');
+    }
+    if (element.isPrivate) {
+      fail(annotation!, 'cannot use ${element.name}, which is private.');
+    }
+    return element;
+  }
+
+  /// The names of the constants that `@Fake.except` leaves out, for a field
+  /// whose value is made from one of [sourceType].
+  ///
+  /// Throws an [InvalidGenerationSourceError] when no constant of an enum is
+  /// generated for the field, or when one of them is of another type.
+  Set<String> excludedFrom(DartType sourceType) {
+    final nameOf = nameOfEnum;
+    final annotation = _except;
+    if (annotation == null) return const {};
+
+    final given = value;
+    if (given != null && !given.getField('values')!.isNull) {
+      fail(
+        annotation,
+        'cannot be combined with @Fake.oneOf, which lists its constants.',
+      );
+    }
+    var type = sourceType;
+    while (isCollection(type)) {
+      type = (type as InterfaceType).typeArguments.single;
+    }
+    final source = nameOf ?? (given == null ? type.element : null);
+    if (source is! EnumElement) {
+      fail(annotation, 'has no enum to leave constants out of.');
+    }
+
+    return {
+      for (final constant in annotation.getField('excluded')!.toListValue()!)
+        if (constant.type!.element case final EnumElement element)
+          if (element == source)
+            element.constants[_enumIndex(constant)].name!
+          else
+            fail(
+              annotation,
+              'has the constant '
+              '${element.name}.${element.constants[_enumIndex(constant)].name}, '
+              'which is not a constant of ${source.name}.',
+            ),
+    };
+  }
 
   /// The number of elements of `@Fake.count`, or `null` when not given.
   ///
@@ -113,44 +227,132 @@ DartObject? _single(
 }
 
 /// The Fake annotations of [parameter] of [model].
-FakeAnnotations readAnnotations(Model model, ModelParameter parameter) =>
-    FakeAnnotations._(
-      parameter,
-      'the field "${parameter.name}" of ${model.name}',
-      {
-        for (final element in [
-          parameter.element,
-          ...parameter.counterparts,
-        ].expand((element) => _annotatedElements(model, element)))
-          ..._fake.annotationsOf(element),
-      },
+FakeAnnotations readAnnotations(Model model, ModelParameter parameter) {
+  final found = {
+    for (final element in [
+      parameter.element,
+      ...parameter.counterparts,
+    ].expand((element) => _annotatedElements(model, element)))
+      ..._fake.annotationsOf(element),
+  };
+  final annotations = FakeAnnotations._(
+    parameter,
+    'the field "${parameter.name}" of ${model.name}',
+    found,
+  );
+  for (final annotation in found.where(_isNever)) {
+    annotations.fail(annotation, 'can only be put on an enum constant.');
+  }
+  return annotations;
+}
+
+bool _isNever(DartObject annotation) =>
+    annotation.getField('isNever')!.toBoolValue()!;
+
+/// Throws an [InvalidGenerationSourceError] when [element], which is not an
+/// enum constant, has `@Fake.never`.
+void rejectNever(Element element) {
+  if (_fake.annotationsOf(element).any(_isNever)) {
+    throw InvalidGenerationSourceError(
+      'The annotation @Fake.never of ${element.name} can only be put on an enum '
+      'constant.',
+      element: element,
     );
+  }
+}
+
+/// The constants of [element] that the generator picks: all but those marked
+/// with `@Fake.never` and those [excluded] by name.
+///
+/// Throws an [InvalidGenerationSourceError] when there is none left for [of].
+Choices enumChoices(
+  EnumElement element, {
+  required String of,
+  Set<String> excluded = const {},
+}) {
+  rejectNever(element);
+  final constants = element.constants;
+  final allowed = [
+    for (final constant in constants)
+      if (!excluded.contains(constant.name) &&
+          !_fake.annotationsOf(constant).any(_isNever))
+        constant,
+  ];
+  final type = typeRef(element);
+  if (allowed.length == constants.length) {
+    return Choices('$type.values', constants.length);
+  }
+
+  // A private constant cannot be written in the Factory.
+  final written = [
+    for (final constant in allowed)
+      if (!constant.isPrivate) '$type.${constant.name}',
+  ];
+  if (written.isEmpty) {
+    throw InvalidGenerationSourceError(
+      'Every constant of ${element.name} is excluded, so there is none for $of.',
+      element: element,
+    );
+  }
+  return Choices('[${written.join(', ')}]', written.length);
+}
 
 /// Whether a field of [type] is filled with elements.
 bool isCollection(DartType type) =>
     type.isDartCoreList || type.isDartCoreIterable || type.isDartCoreSet;
 
-/// The value that the annotation of [annotations] asks for, for a field or an
-/// element of type [type].
+/// The value that the annotation of [annotations] asks for, for a field, an
+/// element or the argument of a function, of type [type].
 ///
 /// Throws an [InvalidGenerationSourceError] when it does not fit [type].
 FixtureValue annotatedValue(
   Model model,
   FakeAnnotations annotations,
-  DartType type,
-) {
+  DartType type, {
+  required Set<String> excluded,
+}) {
   final annotation = annotations.value!;
   Never fail(String reason) => annotations.fail(annotation, reason);
+  final its = annotations.transform == null ? 'its type' : 'the source type';
 
+  final enumType = annotations.nameOfEnum;
+  if (enumType != null) {
+    if (!_accepts(type, 'String')) {
+      fail(
+        'gives a String, which does not fit $its ${type.getDisplayString()}.',
+      );
+    }
+    return _nameOf(enumType, annotations._field, excluded);
+  }
   return annotation.getField('method')!.isNull
-      ? _oneOf(model, type, annotation, fail)
-      : _method(type, annotation, fail);
+      ? _oneOf(model, type, its, annotation, fail)
+      : _method(type, its, annotation, fail);
+}
+
+/// The Dart name of a constant of [element].
+FixtureValue _nameOf(EnumElement element, String field, Set<String> excluded) {
+  final constants = enumChoices(element, of: field, excluded: excluded);
+  // An enum may have a member of its own that hides `EnumName.name`.
+  final hasOwn = element.thisType.lookUpGetter('name', element.library) != null;
+  String nameOf(String constant) =>
+      hasOwn ? 'EnumName($constant).name' : '$constant.name';
+
+  return FixtureValue(
+    nameOf('faker.pick(${constants.code})'),
+    usesFaker: true,
+    imports: [element],
+    choices: Choices(
+      '${constants.code}.map((value) => ${nameOf('value')}).toList()',
+      constants.length,
+    ),
+  );
 }
 
 /// Whether [annotation] says which value a field takes.
 bool _givesValue(DartObject annotation) =>
     !annotation.getField('method')!.isNull ||
-    !annotation.getField('values')!.isNull;
+    !annotation.getField('values')!.isNull ||
+    !annotation.getField('enumType')!.isNull;
 
 /// Where the annotations of [parameter] can be: on the parameter, on its field
 /// or the getter that reads it and, for a `super` parameter, on the parameter
@@ -180,6 +382,7 @@ Iterable<Element> _annotatedElements(
 
 FixtureValue _method(
   DartType type,
+  String its,
   DartObject annotation,
   Never Function(String reason) fail,
 ) {
@@ -187,7 +390,7 @@ FixtureValue _method(
   final returnType = annotation.getField('returnType')!.toStringValue()!;
   if (!_accepts(type, returnType)) {
     fail(
-      'gives a $returnType, which does not fit its type '
+      'gives a $returnType, which does not fit $its '
       '${type.getDisplayString()}.',
     );
   }
@@ -234,6 +437,7 @@ FixtureValue _method(
 FixtureValue _oneOf(
   Model model,
   DartType type,
+  String its,
   DartObject annotation,
   Never Function(String reason) fail,
 ) {
@@ -277,7 +481,7 @@ FixtureValue _oneOf(
               valueType.isDartCoreInt && type.isDartCoreDouble;
     if (!fits) {
       fail(
-        'has the constant $code, which does not fit its type '
+        'has the constant $code, which does not fit $its '
         '${type.getDisplayString()}.',
       );
     }

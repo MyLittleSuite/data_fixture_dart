@@ -19,7 +19,7 @@ A [Fake annotation](/generator/annotations) wins over it.
 | any other `String` | `faker.lorem.word()` |
 | any other `bool` | `faker.boolean()` |
 | any other `DateTime` | `faker.date.past()` |
-| enum | a random constant |
+| enum | a random constant, but those [left out](/generator/annotations#leave-constants-out) |
 | another Model | its Factory, generated when missing |
 | `List`, `Iterable` or `Set` | 3 elements |
 | `Map` | empty |

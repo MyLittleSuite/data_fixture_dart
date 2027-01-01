@@ -2,6 +2,7 @@ import 'package:analyzer/dart/element/element.dart';
 
 import '../imports.dart';
 import '../model.dart';
+import '../values/fake_annotation.dart';
 import '../values/value_resolver.dart';
 import 'helpers_emitter.dart';
 
@@ -88,7 +89,8 @@ String emitSealedFactory(
 }) {
   final enums = [
     for (final element in model.enums)
-      '(faker, index) => faker.pick(${typeRef(element)}.values)',
+      '(faker, index) => '
+          'faker.pick(${enumChoices(element, of: model.name).code})',
   ];
   final picks = [...subtypes, ...model.redirectedCases];
   final all = [...picks.map(_creatorName), ...enums];

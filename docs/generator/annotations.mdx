@@ -50,6 +50,10 @@ class User {
 | `Fake.oneOf(List<Object?> values)` | one of the constants: numbers, strings, booleans, durations, enum constants or `null` |
 | `Fake.count(int length)` | the number of elements of a list or a set, instead of 3 |
 | `Fake.nullable({required double probability})` | `null` with this probability, between 0 and 1 |
+| `Fake.never()` | on an enum constant: it is [never generated](#leave-constants-out) |
+| `Fake.except(List<Enum> constants)` | the constants [left out](#leave-constants-out) of this field |
+| `Fake.nameOf(Type enumType)` | the [name of a constant](#the-name-of-a-constant), in a `String` field |
+| `Fake.transform(Function function)` | the value [passed through a function](#transform-a-value) |
 
 On a list or a set, the annotation that chooses a value applies to each element. `count` and
 `nullable` combine with it.
@@ -74,6 +78,82 @@ class Ticket {
   final String? note;
 }
 ```
+
+## Leave constants out
+
+Put `@Fake.never()` on an enum constant that no Fixture should get by chance, such as the
+`unknown` that a newer server maps to. `@Fake.except` leaves constants out of one field only,
+also those of enums of other packages.
+
+```dart
+enum DeckType { fibonacci, classic, @Fake.never() unknown }
+
+class Session {
+  Session({required this.deck, required this.status});
+
+  final DeckType deck; // fibonacci or classic
+
+  @Fake.except([SessionStatus.closed])
+  final SessionStatus status;
+}
+```
+
+A `never` constant is left out of every generated value: in fields, lists and sets, with
+`nameOf` and `transform`, and when the Factory of a sealed Model picks a constant of an enum
+that implements it. A value you choose yourself, with `@Fake.oneOf` or `having`, may still be
+it.
+
+It is a generator error to leave out every constant, to list in `except` a constant of another
+enum, to use `except` with `oneOf` or on a field that gets no enum constant, and to put
+`never` on anything but an enum constant.
+
+## The name of a constant
+
+`@Fake.nameOf` fills a `String` field with the Dart name of a constant, as `.name` gives it,
+not with its `@JsonValue`. It combines with `except`, `count` and `nullable`.
+
+```dart
+class Room {
+  Room({required this.deck});
+
+  @Fake.nameOf(DeckType)
+  final String deck; // 'fibonacci' or 'classic'
+}
+```
+
+## Transform a value
+
+`@Fake.transform` generates a value and passes it to your function: a public top-level
+function or static method, not generic, with one required parameter.
+
+```dart
+String deckCode(DeckType deck) => 'deck-${deck.name}';
+String userCode(int id) => 'user-$id';
+String initials(String name) => name.split(' ').map((part) => part[0]).join();
+
+class Player {
+  Player({required this.id, required this.code, required this.initials});
+
+  @Fake.transform(userCode)
+  final String id; // userCode(the Index)
+
+  @Fake.transform(deckCode)
+  final String code;
+
+  @Fake.fullName()
+  @Fake.transform(initials)
+  final String initials;
+}
+```
+
+The value passed is the one a field of the parameter's type, with the same name, would get: an
+`int id` takes the Index, an enum honours `never` and `except`, another Model comes from its
+Factory, and another annotation, such as `fullName` or `oneOf`, may choose it.
+
+On a list or a set, a function that returns the type of an element applies to each one, and
+`count` sets how many there are. One that returns the type of the whole field applies once;
+`count` then needs a function that takes a list or a set. With `@Fake.nullable`, a `null` does
+not go through the function. `having` is unchanged: it takes the values of the fields.
 
 ## Unique values
 

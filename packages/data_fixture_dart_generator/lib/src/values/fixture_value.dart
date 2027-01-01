@@ -22,6 +22,7 @@ class FixtureValue {
     this.usesDartFaker = false,
     this.usesSetOf = false,
     this.imports = const [],
+    this.functions = const [],
     this.nestedModels = const [],
     this.whenCut,
     this.choices,
@@ -48,6 +49,9 @@ class FixtureValue {
   /// The declarations that [code] names, which the Factory must import.
   final List<Element> imports;
 
+  /// The functions that [code] calls, which the Factory must import.
+  final List<ExecutableElement> functions;
+
   /// The Models that need a Factory because of this field.
   final List<ClassElement> nestedModels;
 
@@ -63,6 +67,7 @@ class FixtureValue {
     String code, {
     bool usesFaker = false,
     bool usesSetOf = false,
+    List<ExecutableElement> functions = const [],
     String? whenCut,
   }) => FixtureValue(
     code,
@@ -71,6 +76,7 @@ class FixtureValue {
     usesDartFaker: usesDartFaker,
     usesSetOf: this.usesSetOf || usesSetOf,
     imports: imports,
+    functions: [...this.functions, ...functions],
     nestedModels: nestedModels,
     whenCut: whenCut ?? this.whenCut,
   );

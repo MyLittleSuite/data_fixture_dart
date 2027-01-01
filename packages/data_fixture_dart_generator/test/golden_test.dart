@@ -172,6 +172,58 @@ class Parcel {
 Map<String, dynamic> parcelToJson(Parcel parcel) => {'id': parcel.id};
 ''',
   ),
+  'enum_exclusion': (
+    'Table',
+    '''
+$_annotations
+
+enum Deck { fibonacci, classic, @Fake.never() unknown }
+
+enum Phase { open, voting, closed }
+
+class Table {
+  final Deck deck;
+  final Set<Deck> decks;
+
+  @Fake.except([Phase.closed])
+  final Phase phase;
+
+  Table(this.deck, this.decks, this.phase);
+}
+''',
+  ),
+  'transformers': (
+    'Session',
+    r'''
+import 'package:data_fixture_dart_annotations/data_fixture_dart_annotations.dart';
+
+enum Suit { hearts, spades }
+
+class Host {}
+
+String userCode(int id) => 'user-$id';
+
+String suitCode(Suit suit) => suit.name;
+
+String hostCode(Host host) => '$host';
+
+class Session {
+  @Fake.transform(userCode)
+  final String id;
+
+  @Fake.nameOf(Suit)
+  final String suit;
+
+  @Fake.transform(suitCode)
+  final Set<String> suits;
+
+  @Fake.transform(hostCode)
+  final List<String> hosts;
+
+  Session(this.id, this.suit, this.suits, this.hosts);
+}
+''',
+  ),
   'primary_constructor': (
     'Book',
     '''

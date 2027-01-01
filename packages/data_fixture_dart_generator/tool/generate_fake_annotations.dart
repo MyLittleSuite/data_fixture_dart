@@ -42,7 +42,42 @@ const _ignoredGetters = {
 };
 
 /// The names of `Fake` itself, which no annotation can take.
-const _reserved = {'oneOf', 'count', 'nullable'};
+const _reserved = {
+  'oneOf',
+  'count',
+  'nullable',
+  'never',
+  'except',
+  'nameOf',
+  'transform',
+};
+
+/// What every annotation sets, unless it says otherwise.
+const _defaults = {
+  'method': 'null',
+  'returnType': 'null',
+  'arguments': '()',
+  'unique': 'false',
+  'uniqueParameters': 'const []',
+  'values': 'null',
+  'length': 'null',
+  'probability': 'null',
+  'isNever': 'false',
+  'excluded': 'null',
+  'enumType': 'null',
+  'function': 'null',
+};
+
+/// The initializer list of a constructor whose initializing formals are
+/// [formals], and that gives [values] to some of the other fields: the rest
+/// take their [_defaults].
+String _initializers(
+  Set<String> formals, [
+  Map<String, String> values = const {},
+]) => {..._defaults, ...values}.entries
+    .where((entry) => !formals.contains(entry.key))
+    .map((entry) => '${entry.key} = ${entry.value}')
+    .join(',\n        ');
 
 Future<void> main() async {
   final context = AnalysisContextCollection(
@@ -209,11 +244,16 @@ String _write(List<_Annotation> annotations, Map<String, EnumElement> enums) {
 /// [Fake.count] sets how many there are, and [Fake.nullable] makes a nullable
 /// field sometimes `null`: both combine with the one that gives the value.
 ///
-/// Except [Fake.oneOf], [Fake.count] and [Fake.nullable], each annotation is named after the `dart_faker` method
-/// that gives the value, with the module first when the name alone would be
-/// ambiguous, as in `Fake.companyName`. Its parameters are those of the method.
-/// With `unique: true`, the value comes from `faker.unique` and does not
-/// repeat.
+/// [Fake.never] goes on an enum constant, and [Fake.except] on a field: they
+/// leave constants out. [Fake.nameOf] gives the name of a constant, and
+/// [Fake.transform] passes the value through a function.
+///
+/// Except [Fake.oneOf], [Fake.count], [Fake.nullable], [Fake.never],
+/// [Fake.except], [Fake.nameOf] and [Fake.transform], each annotation is named
+/// after the `dart_faker` method that gives the value, with the module first
+/// when the name alone would be ambiguous, as in `Fake.companyName`. Its
+/// parameters are those of the method. With `unique: true`, the value comes
+/// from `faker.unique` and does not repeat.
 class Fake {
   /// The `dart_faker` method, such as `internet.email`.
   final String? method;
@@ -240,36 +280,52 @@ class Fake {
   /// The probability of [Fake.nullable].
   final double? probability;
 
+  /// Whether this is [Fake.never].
+  final bool isNever;
+
+  /// The constants of [Fake.except].
+  final List<Enum>? excluded;
+
+  /// The enum of [Fake.nameOf].
+  final Type? enumType;
+
+  /// The function of [Fake.transform].
+  final Function? function;
+
   /// One of [values], which are constants of the type of the field.
   const Fake.oneOf(List<Object?> this.values)
-      : method = null,
-        returnType = null,
-        arguments = (),
-        unique = false,
-        uniqueParameters = const [],
-        length = null,
-        probability = null;
+      : ${_initializers({'values'})};
 
   /// The list or set has [length] elements, instead of 3.
   const Fake.count(int this.length)
-      : method = null,
-        returnType = null,
-        arguments = (),
-        unique = false,
-        uniqueParameters = const [],
-        values = null,
-        probability = null;
+      : ${_initializers({'length'})};
 
   /// The nullable field is `null` with the given [probability], between 0 and
   /// 1. Without this annotation it is never `null`.
   const Fake.nullable({required double this.probability})
-      : method = null,
-        returnType = null,
-        arguments = (),
-        unique = false,
-        uniqueParameters = const [],
-        values = null,
-        length = null;
+      : ${_initializers({'probability'})};
+
+  /// On an enum constant: the generator never picks it, in any field. A value
+  /// chosen by hand, with [Fake.oneOf] or `having`, may still be it.
+  const Fake.never()
+      : ${_initializers(const {}, {'isNever': 'true'})};
+
+  /// The generator does not pick the constants of [excluded] for this field,
+  /// besides those marked with [Fake.never].
+  const Fake.except(List<Enum> this.excluded)
+      : ${_initializers({'excluded'})};
+
+  /// The Dart name, such as `red` for `Colour.red`, of a constant of the enum
+  /// [enumType].
+  const Fake.nameOf(Type this.enumType)
+      : ${_initializers({'enumType'})};
+
+  /// [function] applied to a value of the type of its first parameter, which is
+  /// generated as for a field of that type with the same name. It is a public
+  /// top-level function or static method, not generic, with one required
+  /// parameter.
+  const Fake.transform(Function this.function)
+      : ${_initializers({'function'})};
 ''');
 
   for (final annotation in annotations) {
@@ -312,20 +368,19 @@ String _constructor(_Annotation annotation, Map<String, EnumElement> enums) {
         "'${parameter.name}'",
   ];
 
-  final initializers = [
-    "method = '${annotation.path}'",
-    "returnType = '${annotation.returnType}'",
-    'arguments = $record',
-    if (annotation.unique == null) 'unique = false',
-    'uniqueParameters = const [${uniqueParameters.join(', ')}]',
-    'values = null',
-    'length = null',
-    'probability = null',
-  ];
+  final initializers = _initializers(
+    {if (annotation.unique != null) 'unique'},
+    {
+      'method': "'${annotation.path}'",
+      'returnType': "'${annotation.returnType}'",
+      'arguments': record,
+      'uniqueParameters': 'const [${uniqueParameters.join(', ')}]',
+    },
+  );
 
   return '${_documentation(annotation)}'
       '  const Fake.${annotation.name}($signature)\n'
-      '      : ${initializers.join(',\n        ')};\n';
+      '      : $initializers;\n';
 }
 
 /// What the method returns, taken from its documentation in `dart_faker`, and

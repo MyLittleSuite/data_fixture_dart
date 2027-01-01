@@ -1,0 +1,125 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
+
+// **************************************************************************
+// FixtureGenerator
+// **************************************************************************
+
+// ignore_for_file: type=lint
+
+import 'package:a/transformers.dart';
+import 'package:data_fixture_dart/data_fixture_dart.dart';
+
+class _$SessionFixtureFactory extends FixtureFactory<Session> {
+  @override
+  FixtureDefinition<Session> definition() => define.indexed(
+    (faker, index) => Session(
+      userCode(index),
+      faker.pick(Suit.values).name,
+      _$setOf(
+        2,
+        (missing) =>
+            List.generate(missing, (_) => suitCode(faker.pick(Suit.values))),
+      ),
+      [
+        for (final source in HostFixture.factory().makeMany(3))
+          hostCode(source),
+      ],
+    ),
+  );
+}
+
+extension SessionFixture on Session {
+  static FixtureFactory<Session> factory() => _$SessionFixtureFactory();
+}
+
+/// The type of `having` on the Factories of [Session].
+abstract class SessionHaving<F extends FixtureFactory<Session>> {
+  F call({String id, String suit, Set<String> suits, List<String> hosts});
+}
+
+class _$SessionHaving<F extends FixtureFactory<Session>>
+    implements SessionHaving<F> {
+  _$SessionHaving(this._redefine);
+
+  final F Function(Session Function(Session model) change) _redefine;
+
+  @override
+  F call({
+    Object? id = const _$SessionOmitted(),
+    Object? suit = const _$SessionOmitted(),
+    Object? suits = const _$SessionOmitted(),
+    Object? hosts = const _$SessionOmitted(),
+  }) => _redefine(
+    (_$model) => Session(
+      id is _$SessionOmitted ? _$model.id : id as String,
+      suit is _$SessionOmitted ? _$model.suit : suit as String,
+      suits is _$SessionOmitted ? _$model.suits : suits as Set<String>,
+      hosts is _$SessionOmitted ? _$model.hosts : hosts as List<String>,
+    ),
+  );
+}
+
+class _$SessionOmitted {
+  const _$SessionOmitted();
+}
+
+extension SessionFixtureHaving on FixtureFactory<Session> {
+  /// A Factory whose Models have the passed values in these fields.
+  SessionHaving<FixtureFactory<Session>> get having =>
+      _$SessionHaving(redefine.call);
+}
+
+extension SessionFixtureHavingJson on JsonFixtureFactory<Session> {
+  /// A Factory whose Models have the passed values in these fields.
+  SessionHaving<JsonFixtureFactory<Session>> get having =>
+      _$SessionHaving(redefine.call);
+}
+
+class _$HostFixtureFactory extends FixtureFactory<Host> {
+  @override
+  FixtureDefinition<Host> definition() => define((_) => Host());
+}
+
+extension HostFixture on Host {
+  static FixtureFactory<Host> factory() => _$HostFixtureFactory();
+}
+
+/// The type of `having` on the Factories of [Host].
+abstract class HostHaving<F extends FixtureFactory<Host>> {
+  F call();
+}
+
+class _$HostHaving<F extends FixtureFactory<Host>> implements HostHaving<F> {
+  _$HostHaving(this._redefine);
+
+  final F Function(Host Function(Host model) change) _redefine;
+
+  @override
+  F call() => _redefine((_$model) => Host());
+}
+
+extension HostFixtureHaving on FixtureFactory<Host> {
+  /// A Factory whose Models have the passed values in these fields.
+  HostHaving<FixtureFactory<Host>> get having => _$HostHaving(redefine.call);
+}
+
+extension HostFixtureHavingJson on JsonFixtureFactory<Host> {
+  /// A Factory whose Models have the passed values in these fields.
+  HostHaving<JsonFixtureFactory<Host>> get having =>
+      _$HostHaving(redefine.call);
+}
+
+Set<E> _$setOf<E>(int length, List<E> Function(int missing) draw) {
+  final set = <E>{};
+  var draws = 0;
+  while (set.length < length) {
+    final before = set.length;
+    set.addAll(draw(length - before));
+    draws = set.length == before ? draws + 1 : 0;
+    if (draws == 1000) {
+      throw StateError('Cannot find $length different elements for a set.');
+    }
+  }
+  return set;
+}

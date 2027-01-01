@@ -27,8 +27,18 @@ FixtureValue resolveValue(Model model, ModelParameter parameter) {
   final annotations = readAnnotations(model, parameter);
   final length = annotations.length;
   final nullProbability = annotations.nullProbability;
+  final transform = annotations.transform;
   final type = parameter.type;
-  final value = _valueOfField(model, parameter, annotations, type, length);
+  final sourceType = transform?.formalParameters.first.type ?? type;
+  final field = _Field(
+    model,
+    parameter,
+    annotations,
+    annotations.excludedFrom(sourceType),
+  );
+  final value = transform == null
+      ? _valueOfField(field, type, length)
+      : _transformed(field, transform, type, length);
 
   if (type.nullabilitySuffix != NullabilitySuffix.question &&
       nullProbability == null) {
@@ -44,79 +54,149 @@ FixtureValue resolveValue(Model model, ModelParameter parameter) {
   );
 }
 
-/// The value of [parameter] of [model] when it is not `null`. A collection has
-/// [length] elements.
-FixtureValue _valueOfField(
-  Model model,
-  ModelParameter parameter,
-  FakeAnnotations annotations,
-  DartType type,
-  int? length,
-) {
-  if (isCollection(type)) {
-    return _collection(model, parameter, annotations, type, length);
-  }
-  if (annotations.value == null &&
+/// The parameter of a Model whose value is being resolved.
+class _Field {
+  const _Field(this.model, this.parameter, this.annotations, this.excluded);
+
+  final Model model;
+  final ModelParameter parameter;
+  final FakeAnnotations annotations;
+
+  /// The names of the enum constants that `@Fake.except` leaves out.
+  final Set<String> excluded;
+}
+
+/// The value of [field] when it is not `null`, taken as one of [type]. A
+/// collection has [length] elements.
+FixtureValue _valueOfField(_Field field, DartType type, int? length) {
+  if (isCollection(type)) return _collection(field, type, length);
+  if (field.annotations.value == null &&
       type.isDartCoreInt &&
-      normalize(parameter.name) == 'id') {
+      normalize(field.parameter.name) == 'id') {
     return const FixtureValue('index', usesIndex: true);
   }
-  return _single(model, parameter, annotations, type);
+  return _single(field, type);
 }
 
-/// The value of [parameter] of [model], or of one of its elements, of a [type]
-/// that is not a collection.
-FixtureValue _single(
-  Model model,
-  ModelParameter parameter,
-  FakeAnnotations annotations,
-  DartType type,
-) {
-  if (annotations.value != null) {
-    return annotatedValue(model, annotations, type);
-  }
-  if (type.isDartCoreMap) return const FixtureValue('{}');
-  return _inferred(model, parameter, type);
-}
-
-/// The value of a list or a set of [type], with [length] elements.
-FixtureValue _collection(
-  Model model,
-  ModelParameter parameter,
-  FakeAnnotations annotations,
+/// The value of [field], of [type], that [transform] makes: it applies to each
+/// element of a collection when it returns one, and to the whole value
+/// otherwise.
+FixtureValue _transformed(
+  _Field field,
+  ExecutableElement transform,
   DartType type,
   int? length,
 ) {
+  final typeSystem = field.model.element.library.typeSystem;
+  final returnType = transform.returnType;
+  bool fits(DartType target) => typeSystem.isSubtypeOf(returnType, target);
+
+  if (isCollection(type) &&
+      fits((type as InterfaceType).typeArguments.single)) {
+    return _collection(field, type, length, transform: transform);
+  }
+  if (!fits(type)) {
+    throw InvalidGenerationSourceError(
+      'The annotation @Fake.transform of the field "${field.parameter.name}" '
+      'of ${field.model.name} returns ${returnType.getDisplayString()}, which '
+      'does not fit its type ${type.getDisplayString()}.',
+      element: field.parameter.element,
+    );
+  }
+
+  final sourceType = transform.formalParameters.first.type;
+  if (length != null && !isCollection(sourceType)) {
+    throw InvalidGenerationSourceError(
+      'The annotation @Fake.count of the field "${field.parameter.name}" of '
+      '${field.model.name} needs a list or a set, but @Fake.transform takes '
+      '${sourceType.getDisplayString()} and returns the whole value.',
+      element: field.parameter.element,
+    );
+  }
+  final source = _valueOfField(field, sourceType, length);
+  // A source that can be `null` can end a recursion.
+  final cut = sourceType.nullabilitySuffix == NullabilitySuffix.question
+      ? 'null'
+      : source.whenCut;
+  final function = functionRef(transform);
+  return source.wrap(
+    '$function(${source.code})',
+    functions: [transform],
+    whenCut: cut == null ? null : '$function($cut)',
+  );
+}
+
+/// The value of [field], or of one of its elements, of a [type] that is not a
+/// collection.
+FixtureValue _single(_Field field, DartType type) {
+  if (field.annotations.value != null) {
+    return annotatedValue(
+      field.model,
+      field.annotations,
+      type,
+      excluded: field.excluded,
+    );
+  }
+  if (type.isDartCoreMap) return const FixtureValue('{}');
+  return _inferred(field, type);
+}
+
+/// The value of a list or a set of [type], with [length] elements, each made by
+/// [transform] when there is one.
+FixtureValue _collection(
+  _Field field,
+  DartType type,
+  int? length, {
+  ExecutableElement? transform,
+}) {
   final empty = type.isDartCoreSet ? '{}' : '[]';
   // With no element there is no value to find.
   if (length == 0) return FixtureValue(empty, whenCut: empty);
 
   // The annotation that chooses a value applies to each element, at any depth.
-  final elementType = (type as InterfaceType).typeArguments.single;
+  final elementType = transform == null
+      ? (type as InterfaceType).typeArguments.single
+      : transform.formalParameters.first.type;
   final element = isCollection(elementType)
-      ? _collection(model, parameter, annotations, elementType, null)
-      : _single(model, parameter, annotations, elementType);
+      ? _collection(field, elementType, null)
+      : _single(field, elementType);
 
+  final functions = [?transform];
+  final function = transform == null ? null : functionRef(transform);
   final nestedModel = _factoryModel(elementType);
-  String batch(Object count) => nestedModel != null
-      ? '${factoryAccess(nestedModel.name!)}.makeMany($count)'
-      : 'List.generate($count, (_) => ${element.code})';
+  String batch(Object count) {
+    if (nestedModel == null) {
+      final code = function == null
+          ? element.code
+          : '$function(${element.code})';
+      return 'List.generate($count, (_) => $code)';
+    }
+    final models = '${factoryAccess(nestedModel.name!)}.makeMany($count)';
+    return function == null
+        ? models
+        : '[for (final source in $models) $function(source)]';
+  }
 
   if (!type.isDartCoreSet) {
-    return element.wrap(batch(length ?? _defaultLength), whenCut: empty);
+    return element.wrap(
+      batch(length ?? _defaultLength),
+      functions: functions,
+      whenCut: empty,
+    );
   }
 
   final choices = element.choices;
-  if (choices != null) {
-    if (length != null && length > choices.length) {
-      throw InvalidGenerationSourceError(
-        'Cannot fill the set of the field "${parameter.name}" of '
-        '${model.name} with $length elements: there are only '
-        '${choices.length} different values.',
-        element: parameter.element,
-      );
-    }
-    final count = length ?? min(_defaultLength, choices.length);
+  if (choices != null && length != null && length > choices.length) {
+    throw InvalidGenerationSourceError(
+      'Cannot fill the set of the field "${field.parameter.name}" of '
+      '${field.model.name} with $length elements: there are only '
+      '${choices.length} different values.',
+      element: field.parameter.element,
+    );
+  }
+  final count =
+      length ?? min(_defaultLength, choices?.length ?? _defaultLength);
+  if (choices != null && transform == null) {
     return element.wrap(
       '{...faker.pickMany(${choices.code}, count: $count)}',
       usesFaker: true,
@@ -124,15 +204,17 @@ FixtureValue _collection(
     );
   }
   return element.wrap(
-    '$setOfName(${length ?? _defaultLength}, (missing) => ${batch('missing')})',
+    '$setOfName($count, (missing) => ${batch('missing')})',
     usesSetOf: true,
+    functions: functions,
     whenCut: empty,
   );
 }
 
-/// The value inferred for [parameter] of [model], or for one of its elements,
-/// of type [type].
-FixtureValue _inferred(Model model, ModelParameter parameter, DartType type) {
+/// The value inferred for [field], or for one of its elements, of type [type].
+FixtureValue _inferred(_Field field, DartType type) {
+  final parameter = field.parameter;
+  final model = field.model;
   final simpleType = _simpleTypeName(type);
   if (simpleType != null) {
     return FixtureValue.fake(
@@ -145,14 +227,16 @@ FixtureValue _inferred(Model model, ModelParameter parameter, DartType type) {
   final element = type.element;
   if (element is EnumElement) {
     if (!element.isPrivate) {
+      final choices = enumChoices(
+        element,
+        of: 'the field "${parameter.name}" of ${model.name}',
+        excluded: field.excluded,
+      );
       return FixtureValue(
-        'faker.pick(${typeRef(element)}.values)',
+        'faker.pick(${choices.code})',
         usesFaker: true,
         imports: [element],
-        choices: Choices(
-          '${typeRef(element)}.values',
-          element.constants.length,
-        ),
+        choices: choices,
       );
     }
     reason = '${element.name} is private';
@@ -169,11 +253,15 @@ FixtureValue _inferred(Model model, ModelParameter parameter, DartType type) {
     reason = 'there is no value for it';
   }
 
+  final transform = field.annotations.transform;
+  final declared = transform?.formalParameters.first.type ?? parameter.type;
+  final what = transform == null
+      ? 'its type ${declared.getDisplayString()}'
+      : 'the source type ${declared.getDisplayString()} of its @Fake.transform';
   throw InvalidGenerationSourceError(
     'Cannot generate a value for the field "${parameter.name}" of '
-    '${model.name}: its type ${parameter.type.getDisplayString()} is not '
-    'supported, $reason.'
-    '${parameter.type.nullabilitySuffix == NullabilitySuffix.question ? ''
+    '${model.name}: $what is not supported, $reason.'
+    '${declared.nullabilitySuffix == NullabilitySuffix.question ? ''
               ' Use @Fake.oneOf([null]) to leave it null.' : ''}',
     element: parameter.element,
   );

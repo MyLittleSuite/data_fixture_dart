@@ -1,0 +1,63 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
+
+// **************************************************************************
+// FixtureGenerator
+// **************************************************************************
+
+// ignore_for_file: type=lint
+
+import 'package:a/enum_exclusion.dart';
+import 'package:data_fixture_dart/data_fixture_dart.dart';
+
+class _$TableFixtureFactory extends FixtureFactory<Table> {
+  @override
+  FixtureDefinition<Table> definition() => define(
+    (faker) => Table(faker.pick([Deck.fibonacci, Deck.classic]), {
+      ...faker.pickMany([Deck.fibonacci, Deck.classic], count: 2),
+    }, faker.pick([Phase.open, Phase.voting])),
+  );
+}
+
+extension TableFixture on Table {
+  static FixtureFactory<Table> factory() => _$TableFixtureFactory();
+}
+
+/// The type of `having` on the Factories of [Table].
+abstract class TableHaving<F extends FixtureFactory<Table>> {
+  F call({Deck deck, Set<Deck> decks, Phase phase});
+}
+
+class _$TableHaving<F extends FixtureFactory<Table>> implements TableHaving<F> {
+  _$TableHaving(this._redefine);
+
+  final F Function(Table Function(Table model) change) _redefine;
+
+  @override
+  F call({
+    Object? deck = const _$TableOmitted(),
+    Object? decks = const _$TableOmitted(),
+    Object? phase = const _$TableOmitted(),
+  }) => _redefine(
+    (_$model) => Table(
+      deck is _$TableOmitted ? _$model.deck : deck as Deck,
+      decks is _$TableOmitted ? _$model.decks : decks as Set<Deck>,
+      phase is _$TableOmitted ? _$model.phase : phase as Phase,
+    ),
+  );
+}
+
+class _$TableOmitted {
+  const _$TableOmitted();
+}
+
+extension TableFixtureHaving on FixtureFactory<Table> {
+  /// A Factory whose Models have the passed values in these fields.
+  TableHaving<FixtureFactory<Table>> get having => _$TableHaving(redefine.call);
+}
+
+extension TableFixtureHavingJson on JsonFixtureFactory<Table> {
+  /// A Factory whose Models have the passed values in these fields.
+  TableHaving<JsonFixtureFactory<Table>> get having =>
+      _$TableHaving(redefine.call);
+}

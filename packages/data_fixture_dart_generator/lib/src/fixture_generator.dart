@@ -13,6 +13,7 @@ import 'imports.dart';
 import 'model.dart';
 import 'model_reader.dart';
 import 'recursion.dart';
+import 'values/fake_annotation.dart';
 import 'values/value_resolver.dart';
 
 const _fixtureFor = TypeChecker.typeNamed(
@@ -63,6 +64,7 @@ class FixtureGenerator extends Generator {
 
     while (pending.isNotEmpty) {
       final model = pending.removeFirst();
+      rejectNever(model.element);
       imports.add(model.element);
       if (model.toJsonFunction case final function?) {
         imports.addFunction(function);

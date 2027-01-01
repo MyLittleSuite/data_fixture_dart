@@ -53,11 +53,16 @@ enum FakeSex {
 /// [Fake.count] sets how many there are, and [Fake.nullable] makes a nullable
 /// field sometimes `null`: both combine with the one that gives the value.
 ///
-/// Except [Fake.oneOf], [Fake.count] and [Fake.nullable], each annotation is named after the `dart_faker` method
-/// that gives the value, with the module first when the name alone would be
-/// ambiguous, as in `Fake.companyName`. Its parameters are those of the method.
-/// With `unique: true`, the value comes from `faker.unique` and does not
-/// repeat.
+/// [Fake.never] goes on an enum constant, and [Fake.except] on a field: they
+/// leave constants out. [Fake.nameOf] gives the name of a constant, and
+/// [Fake.transform] passes the value through a function.
+///
+/// Except [Fake.oneOf], [Fake.count], [Fake.nullable], [Fake.never],
+/// [Fake.except], [Fake.nameOf] and [Fake.transform], each annotation is named
+/// after the `dart_faker` method that gives the value, with the module first
+/// when the name alone would be ambiguous, as in `Fake.companyName`. Its
+/// parameters are those of the method. With `unique: true`, the value comes
+/// from `faker.unique` and does not repeat.
 class Fake {
   /// The `dart_faker` method, such as `internet.email`.
   final String? method;
@@ -84,6 +89,18 @@ class Fake {
   /// The probability of [Fake.nullable].
   final double? probability;
 
+  /// Whether this is [Fake.never].
+  final bool isNever;
+
+  /// The constants of [Fake.except].
+  final List<Enum>? excluded;
+
+  /// The enum of [Fake.nameOf].
+  final Type? enumType;
+
+  /// The function of [Fake.transform].
+  final Function? function;
+
   /// One of [values], which are constants of the type of the field.
   const Fake.oneOf(List<Object?> this.values)
       : method = null,
@@ -92,7 +109,11 @@ class Fake {
         unique = false,
         uniqueParameters = const [],
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// The list or set has [length] elements, instead of 3.
   const Fake.count(int this.length)
@@ -102,7 +123,11 @@ class Fake {
         unique = false,
         uniqueParameters = const [],
         values = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// The nullable field is `null` with the given [probability], between 0 and
   /// 1. Without this annotation it is never `null`.
@@ -113,7 +138,74 @@ class Fake {
         unique = false,
         uniqueParameters = const [],
         values = null,
-        length = null;
+        length = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
+
+  /// On an enum constant: the generator never picks it, in any field. A value
+  /// chosen by hand, with [Fake.oneOf] or `having`, may still be it.
+  const Fake.never()
+      : method = null,
+        returnType = null,
+        arguments = (),
+        unique = false,
+        uniqueParameters = const [],
+        values = null,
+        length = null,
+        probability = null,
+        isNever = true,
+        excluded = null,
+        enumType = null,
+        function = null;
+
+  /// The generator does not pick the constants of [excluded] for this field,
+  /// besides those marked with [Fake.never].
+  const Fake.except(List<Enum> this.excluded)
+      : method = null,
+        returnType = null,
+        arguments = (),
+        unique = false,
+        uniqueParameters = const [],
+        values = null,
+        length = null,
+        probability = null,
+        isNever = false,
+        enumType = null,
+        function = null;
+
+  /// The Dart name, such as `red` for `Colour.red`, of a constant of the enum
+  /// [enumType].
+  const Fake.nameOf(Type this.enumType)
+      : method = null,
+        returnType = null,
+        arguments = (),
+        unique = false,
+        uniqueParameters = const [],
+        values = null,
+        length = null,
+        probability = null,
+        isNever = false,
+        excluded = null,
+        function = null;
+
+  /// [function] applied to a value of the type of its first parameter, which is
+  /// generated as for a field of that type with the same name. It is a public
+  /// top-level function or static method, not generic, with one required
+  /// parameter.
+  const Fake.transform(Function this.function)
+      : method = null,
+        returnType = null,
+        arguments = (),
+        unique = false,
+        uniqueParameters = const [],
+        values = null,
+        length = null,
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null;
 
   /// A `String` from `faker.hacker.abbreviation()`.
   ///
@@ -126,7 +218,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.finance.accountName()`.
   ///
@@ -139,7 +235,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.finance.accountNumber()`.
   ///
@@ -157,7 +257,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.finance.accountType()`.
   ///
@@ -170,7 +274,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.location.address()`.
   ///
@@ -187,7 +295,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.word.adjective()`.
   ///
@@ -200,7 +312,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.word.adverb()`.
   ///
@@ -213,7 +329,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.airline.aircraftType()`.
   ///
@@ -226,7 +346,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.airline.airlineIataCode()`.
   ///
@@ -239,7 +363,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.airline.airlineName()`.
   ///
@@ -252,7 +380,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.airline.airportIataCode()`.
   ///
@@ -265,7 +397,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.airline.airportName()`.
   ///
@@ -279,7 +415,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.music.albumTitle()`.
   ///
@@ -292,7 +432,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.alphabeticString()`.
   ///
@@ -310,7 +454,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.alphanumericString()`.
   ///
@@ -329,7 +477,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.finance.amount()`.
   ///
@@ -354,7 +506,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.animal.type()`.
   ///
@@ -367,7 +523,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.identifier.apiKey()`.
   ///
@@ -382,7 +542,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.software.appName()`.
   ///
@@ -396,7 +560,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.image.avatarUrl()`.
   ///
@@ -417,7 +585,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.finance.bic()`.
   ///
@@ -432,7 +604,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.vehicle.bicycleType()`.
   ///
@@ -445,7 +621,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.binaryString()`.
   ///
@@ -459,7 +639,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.person.bio()`.
   ///
@@ -473,7 +657,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.animal.bird()`.
   ///
@@ -486,7 +674,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `DateTime` from `faker.date.birthdate()`.
   ///
@@ -509,7 +701,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.finance.bitcoinAddress()`.
   ///
@@ -530,7 +726,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.medical.bloodType()`.
   ///
@@ -543,7 +743,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.book.genre()`.
   ///
@@ -556,7 +760,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `bool` from `faker.boolean()`.
   ///
@@ -569,7 +777,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.git.branchName()`.
   ///
@@ -583,7 +795,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.location.buildingNumber()`.
   ///
@@ -596,7 +812,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.company.buzzword()`.
   ///
@@ -610,7 +830,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.animal.cat()`.
   ///
@@ -623,7 +847,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.company.catchPhrase()`.
   ///
@@ -638,7 +866,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.location.city()`.
   ///
@@ -652,7 +884,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.color.cmyk()`.
   ///
@@ -666,7 +902,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.database.collation()`.
   ///
@@ -679,7 +919,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.color.name()`.
   ///
@@ -692,7 +936,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.database.columnName()`.
   ///
@@ -705,7 +953,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.database.columnType()`.
   ///
@@ -718,7 +970,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.commerce.department()`.
   ///
@@ -731,7 +987,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.git.commitEntry()`.
   ///
@@ -747,7 +1007,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.git.commitHash()`.
   ///
@@ -762,7 +1026,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.git.commitMessage()`.
   ///
@@ -776,7 +1044,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.company.department()`.
   ///
@@ -790,7 +1062,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.company.name()`.
   ///
@@ -804,7 +1080,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.company.suffix()`.
   ///
@@ -818,7 +1098,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.company.taxId()`.
   ///
@@ -837,7 +1121,11 @@ class Fake {
         uniqueParameters = const ['valid'],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.medical.condition()`.
   ///
@@ -851,7 +1139,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.word.conjunction()`.
   ///
@@ -864,7 +1156,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.space.constellation()`.
   ///
@@ -877,7 +1173,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.location.country()`.
   ///
@@ -890,7 +1190,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.location.countryCode()`.
   ///
@@ -903,7 +1207,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.hardware.cpu()`.
   ///
@@ -917,7 +1225,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.finance.creditCardCvv()`.
   ///
@@ -934,7 +1246,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.finance.creditCardExpiry()`.
   ///
@@ -948,7 +1264,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.finance.creditCardIssuer()`.
   ///
@@ -962,7 +1282,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.finance.creditCardNumber()`.
   ///
@@ -985,7 +1309,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.system.cronExpression()`.
   ///
@@ -998,7 +1326,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.finance.currencyCode()`.
   ///
@@ -1011,7 +1343,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.finance.currencyName()`.
   ///
@@ -1024,7 +1360,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.finance.currencyNumericCode()`.
   ///
@@ -1038,7 +1378,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.finance.currencySymbol()`.
   ///
@@ -1052,7 +1396,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.image.dataUri()`.
   ///
@@ -1074,7 +1422,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `double` from `faker.decimal()`.
   ///
@@ -1098,7 +1450,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.education.degree()`.
   ///
@@ -1112,7 +1468,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.location.direction()`.
   ///
@@ -1125,7 +1485,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.system.directoryPath()`.
   ///
@@ -1139,7 +1503,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.food.dish()`.
   ///
@@ -1152,7 +1520,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.hardware.display()`.
   ///
@@ -1166,7 +1538,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.internet.displayName()`.
   ///
@@ -1180,7 +1556,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.color.displayP3()`.
   ///
@@ -1195,7 +1575,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.animal.dog()`.
   ///
@@ -1208,7 +1592,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.internet.domain()`.
   ///
@@ -1222,7 +1610,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.internet.domainSuffix()`.
   ///
@@ -1236,7 +1628,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.food.drink()`.
   ///
@@ -1249,7 +1645,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.person.drivingLicenceNumber()`.
   ///
@@ -1267,7 +1667,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `Duration` from `faker.date.duration()`.
   ///
@@ -1288,7 +1692,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.identifier.ean13()`.
   ///
@@ -1305,7 +1713,11 @@ class Fake {
         uniqueParameters = const ['valid'],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.identifier.ean8()`.
   ///
@@ -1320,7 +1732,11 @@ class Fake {
         uniqueParameters = const ['valid'],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.internet.email()`.
   ///
@@ -1334,7 +1750,11 @@ class Fake {
         uniqueParameters = const ['realistic'],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.emoji.animal()`.
   ///
@@ -1347,7 +1767,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.emoji.food()`.
   ///
@@ -1360,7 +1784,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.database.engine()`.
   ///
@@ -1373,7 +1801,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.finance.ethereumAddress()`.
   ///
@@ -1390,7 +1822,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.system.fileExtension()`.
   ///
@@ -1403,7 +1839,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.system.fileName()`.
   ///
@@ -1417,7 +1857,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.system.filePath()`.
   ///
@@ -1431,7 +1875,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.person.firstName()`.
   ///
@@ -1449,7 +1897,11 @@ class Fake {
         uniqueParameters = const ['sex'],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.animal.fish()`.
   ///
@@ -1462,7 +1914,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.airline.flightNumber()`.
   ///
@@ -1477,7 +1933,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.book.format()`.
   ///
@@ -1490,7 +1950,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.food.fruit()`.
   ///
@@ -1503,7 +1967,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.vehicle.fuel()`.
   ///
@@ -1516,7 +1984,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.person.fullName()`.
   ///
@@ -1535,7 +2007,11 @@ class Fake {
         uniqueParameters = const ['sex'],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `DateTime` from `faker.date.future()`.
   ///
@@ -1552,7 +2028,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.person.gender()`.
   ///
@@ -1566,7 +2046,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.hacker.noun()`.
   ///
@@ -1579,7 +2063,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.hacker.verb()`.
   ///
@@ -1592,7 +2080,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.identifier.hash()`.
   ///
@@ -1608,7 +2100,11 @@ class Fake {
         uniqueParameters = const ['algorithm'],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.color.hex()`.
   ///
@@ -1621,7 +2117,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.hexString()`.
   ///
@@ -1639,7 +2139,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.person.hobby()`.
   ///
@@ -1652,7 +2156,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.color.hsl()`.
   ///
@@ -1667,7 +2175,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.color.hsla()`.
   ///
@@ -1681,7 +2193,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.internet.httpMethod()`.
   ///
@@ -1694,7 +2210,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `int` from `faker.internet.httpStatusCode()`.
   ///
@@ -1707,7 +2227,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.color.hwb()`.
   ///
@@ -1722,7 +2246,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.finance.iban()`.
   ///
@@ -1744,7 +2272,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.finance.imei()`.
   ///
@@ -1758,7 +2290,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.company.industry()`.
   ///
@@ -1771,7 +2307,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.food.ingredient()`.
   ///
@@ -1784,7 +2324,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.animal.insect()`.
   ///
@@ -1797,7 +2341,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.education.institution()`.
   ///
@@ -1811,7 +2359,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.music.instrument()`.
   ///
@@ -1824,7 +2376,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `int` from `faker.integer()`.
   ///
@@ -1842,7 +2398,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.word.interjection()`.
   ///
@@ -1855,7 +2415,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.internet.slug()`.
   ///
@@ -1869,7 +2433,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.internet.ipv4()`.
   ///
@@ -1883,7 +2451,11 @@ class Fake {
         uniqueParameters = const ['realistic'],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.internet.ipv6()`.
   ///
@@ -1898,7 +2470,11 @@ class Fake {
         uniqueParameters = const ['realistic'],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.identifier.isbn10()`.
   ///
@@ -1914,7 +2490,11 @@ class Fake {
         uniqueParameters = const ['valid'],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.identifier.isbn13()`.
   ///
@@ -1929,7 +2509,11 @@ class Fake {
         uniqueParameters = const ['valid'],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.identifier.issn()`.
   ///
@@ -1945,7 +2529,11 @@ class Fake {
         uniqueParameters = const ['valid'],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.person.jobArea()`.
   ///
@@ -1958,7 +2546,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.person.jobDescriptor()`.
   ///
@@ -1971,7 +2563,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.person.jobTitle()`.
   ///
@@ -1985,7 +2581,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.person.jobType()`.
   ///
@@ -1998,7 +2598,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.internet.jwt()`.
   ///
@@ -2013,7 +2617,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.color.lab()`.
   ///
@@ -2028,7 +2636,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.location.languageCode()`.
   ///
@@ -2041,7 +2653,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.person.lastName()`.
   ///
@@ -2055,7 +2671,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `double` from `faker.location.latitude()`.
   ///
@@ -2074,7 +2694,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.color.lch()`.
   ///
@@ -2089,7 +2713,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.software.licence()`.
   ///
@@ -2103,7 +2731,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.lorem.lines()`.
   ///
@@ -2119,7 +2751,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.location.localeCode()`.
   ///
@@ -2133,7 +2769,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `double` from `faker.location.longitude()`.
   ///
@@ -2152,7 +2792,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.lorem.slug()`.
   ///
@@ -2169,7 +2813,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.lorem.word()`.
   ///
@@ -2182,7 +2830,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.internet.macAddress()`.
   ///
@@ -2197,7 +2849,11 @@ class Fake {
         uniqueParameters = const ['realistic'],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.vehicle.manufacturer()`.
   ///
@@ -2210,7 +2866,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.measurement.measure()`.
   ///
@@ -2225,7 +2885,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.food.meat()`.
   ///
@@ -2238,7 +2902,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.hardware.memory()`.
   ///
@@ -2252,7 +2920,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.measurement.metricPrefix()`.
   ///
@@ -2266,7 +2938,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.measurement.metricPrefixSymbol()`.
   ///
@@ -2279,7 +2955,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.person.middleName()`.
   ///
@@ -2297,7 +2977,11 @@ class Fake {
         uniqueParameters = const ['sex'],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.system.mimeType()`.
   ///
@@ -2310,7 +2994,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.vehicle.model()`.
   ///
@@ -2325,7 +3013,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.date.monthName()`.
   ///
@@ -2339,7 +3031,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.space.moon()`.
   ///
@@ -2353,7 +3049,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.music.genre()`.
   ///
@@ -2366,7 +3066,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.identifier.nanoid()`.
   ///
@@ -2383,7 +3087,11 @@ class Fake {
         uniqueParameters = const ['length'],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.person.nationalId()`.
   ///
@@ -2398,7 +3106,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.emoji.nature()`.
   ///
@@ -2411,7 +3123,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.system.networkInterface()`.
   ///
@@ -2424,7 +3140,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.phone.number()`.
   ///
@@ -2442,7 +3162,11 @@ class Fake {
         uniqueParameters = const ['realistic'],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.vehicle.numberPlate()`.
   ///
@@ -2456,7 +3180,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.numericString()`.
   ///
@@ -2470,7 +3198,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.database.objectId()`.
   ///
@@ -2484,7 +3216,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.octalString()`.
   ///
@@ -2498,7 +3234,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.color.oklab()`.
   ///
@@ -2512,7 +3252,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.color.oklch()`.
   ///
@@ -2526,7 +3270,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.system.operatingSystem()`.
   ///
@@ -2539,7 +3287,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.lorem.paragraph()`.
   ///
@@ -2556,7 +3308,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.lorem.paragraphs()`.
   ///
@@ -2572,7 +3328,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.person.passportNumber()`.
   ///
@@ -2590,7 +3350,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.internet.password()`.
   ///
@@ -2607,7 +3371,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `DateTime` from `faker.date.past()`.
   ///
@@ -2624,7 +3392,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.pattern()`.
   ///
@@ -2641,7 +3413,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.person.suffix()`.
   ///
@@ -2654,7 +3430,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.person.taxId()`.
   ///
@@ -2673,7 +3453,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.person.personality()`.
   ///
@@ -2687,7 +3471,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.animal.petName()`.
   ///
@@ -2700,7 +3488,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.hacker.phrase()`.
   ///
@@ -2714,7 +3506,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.finance.pin()`.
   ///
@@ -2731,7 +3527,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.image.placeholderUrl()`.
   ///
@@ -2754,7 +3554,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.space.planet()`.
   ///
@@ -2767,7 +3571,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `int` from `faker.internet.port()`.
   ///
@@ -2780,7 +3588,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.location.postalCode()`.
   ///
@@ -2793,7 +3605,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.person.prefix()`.
   ///
@@ -2807,7 +3623,11 @@ class Fake {
         uniqueParameters = const ['sex'],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.word.preposition()`.
   ///
@@ -2820,7 +3640,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `double` from `faker.commerce.price()`.
   ///
@@ -2844,7 +3668,11 @@ class Fake {
         uniqueParameters = const ['min', 'max'],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.commerce.productAdjective()`.
   ///
@@ -2857,7 +3685,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.commerce.productDescription()`.
   ///
@@ -2872,7 +3704,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.commerce.productMaterial()`.
   ///
@@ -2885,7 +3721,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.commerce.productName()`.
   ///
@@ -2899,7 +3739,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.software.programmingLanguage()`.
   ///
@@ -2912,7 +3756,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.book.publisher()`.
   ///
@@ -2925,7 +3773,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.quote.quote()`.
   ///
@@ -2940,7 +3792,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `DateTime` from `faker.date.recent()`.
   ///
@@ -2957,7 +3813,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.airline.recordLocator()`.
   ///
@@ -2972,7 +3832,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.regex()`.
   ///
@@ -2985,7 +3849,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.company.registrationNumber()`.
   ///
@@ -3004,7 +3872,11 @@ class Fake {
         uniqueParameters = const ['valid'],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.color.rgb()`.
   ///
@@ -3018,7 +3890,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.color.rgba()`.
   ///
@@ -3032,7 +3908,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.finance.routingNumber()`.
   ///
@@ -3046,7 +3926,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.education.schoolType()`.
   ///
@@ -3059,7 +3943,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.airline.seat()`.
   ///
@@ -3072,7 +3960,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.location.secondaryAddress()`.
   ///
@@ -3086,7 +3978,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.system.semanticVersion()`.
   ///
@@ -3105,7 +4001,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.lorem.sentence()`.
   ///
@@ -3120,7 +4020,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.lorem.sentences()`.
   ///
@@ -3136,7 +4040,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.commerce.sku()`.
   ///
@@ -3150,7 +4058,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.emoji.smiley()`.
   ///
@@ -3163,7 +4075,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.music.songTitle()`.
   ///
@@ -3176,7 +4092,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `DateTime` from `faker.date.soon()`.
   ///
@@ -3193,7 +4113,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.finance.sortCode()`.
   ///
@@ -3208,7 +4132,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.medical.specialty()`.
   ///
@@ -3221,7 +4149,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.food.spice()`.
   ///
@@ -3234,7 +4166,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.sports.sport()`.
   ///
@@ -3247,7 +4183,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.color.srgb()`.
   ///
@@ -3261,7 +4201,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.space.star()`.
   ///
@@ -3274,7 +4218,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.location.state()`.
   ///
@@ -3288,7 +4236,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.hardware.storage()`.
   ///
@@ -3302,7 +4254,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.location.street()`.
   ///
@@ -3319,7 +4275,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.location.streetAddress()`.
   ///
@@ -3336,7 +4296,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.education.subject()`.
   ///
@@ -3349,7 +4313,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.image.svgPlaceholder()`.
   ///
@@ -3370,7 +4338,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.sports.team()`.
   ///
@@ -3383,7 +4355,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.location.timezone()`.
   ///
@@ -3396,7 +4372,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.book.title()`.
   ///
@@ -3409,7 +4389,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.identifier.token()`.
   ///
@@ -3425,7 +4409,11 @@ class Fake {
         uniqueParameters = const ['length'],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.finance.transactionType()`.
   ///
@@ -3438,7 +4426,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.identifier.ulid()`.
   ///
@@ -3453,7 +4445,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.measurement.unit()`.
   ///
@@ -3468,7 +4464,11 @@ class Fake {
         uniqueParameters = const ['quantity'],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.identifier.upcA()`.
   ///
@@ -3484,7 +4484,11 @@ class Fake {
         uniqueParameters = const ['valid'],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.internet.url()`.
   ///
@@ -3498,7 +4502,11 @@ class Fake {
         uniqueParameters = const ['realistic'],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.internet.userAgent()`.
   ///
@@ -3512,7 +4520,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.internet.username()`.
   ///
@@ -3526,7 +4538,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.identifier.uuid()`.
   ///
@@ -3543,7 +4559,11 @@ class Fake {
         uniqueParameters = const ['version'],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `double` from `faker.measurement.value()`.
   ///
@@ -3559,7 +4579,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.company.vatId()`.
   ///
@@ -3578,7 +4602,11 @@ class Fake {
         uniqueParameters = const ['valid'],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.food.vegetable()`.
   ///
@@ -3591,7 +4619,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.vehicle.color()`.
   ///
@@ -3604,7 +4636,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.vehicle.type()`.
   ///
@@ -3617,7 +4653,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.software.versionString()`.
   ///
@@ -3630,7 +4670,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.vehicle.vin()`.
   ///
@@ -3645,7 +4689,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.date.weekdayName()`.
   ///
@@ -3659,7 +4707,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.word.noun()`.
   ///
@@ -3672,7 +4724,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.word.verb()`.
   ///
@@ -3685,7 +4741,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.lorem.words()`.
   ///
@@ -3702,7 +4762,11 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 
   /// A `String` from `faker.person.zodiacSign()`.
   ///
@@ -3715,5 +4779,9 @@ class Fake {
         uniqueParameters = const [],
         values = null,
         length = null,
-        probability = null;
+        probability = null,
+        isNever = false,
+        excluded = null,
+        enumType = null,
+        function = null;
 }

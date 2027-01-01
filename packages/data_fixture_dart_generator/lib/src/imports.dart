@@ -44,16 +44,20 @@ const coreNames = {
 /// Model of the same name.
 const _typeParameters = {'E', 'F', 'T'};
 
-/// The names that generated classes use for their members and parameters: an
-/// imported declaration would hide an inherited member, and a parameter would
-/// hide an imported function.
+/// The names that generated classes use for their members, parameters and
+/// variables: an imported declaration would hide an inherited member, and a
+/// parameter or a variable would hide an imported function.
 const _memberNames = {
   'define',
   'defineJson',
   'definition',
+  'faker',
+  'index',
   'jsonDefinition',
+  'missing',
   'model',
   'redefine',
+  'source',
 };
 
 /// The top-level declarations of generated code.
@@ -94,6 +98,7 @@ class Imports {
   /// Imports what the code of [value] refers to.
   void addFor(FixtureValue value) {
     value.imports.forEach(add);
+    value.functions.forEach(addFunction);
     _dartFaker = _dartFaker || value.usesDartFaker;
   }
 
@@ -105,7 +110,7 @@ class Imports {
     if (!library.isDartCore) _libraries['${library.uri}'] = library;
   }
 
-  /// Imports the library of [function], which a JSON definition calls with
+  /// Imports the library of [function], which generated code calls with
   /// [functionRef].
   void addFunction(ExecutableElement function) {
     final declaration = _declarationOf(function);
