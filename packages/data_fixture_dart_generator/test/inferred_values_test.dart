@@ -14,6 +14,8 @@ String _argument(Build build, String field) =>
 void main() {
   test('a known name picks the matching value of its type', () async {
     const expected = {
+      'String id': 'faker.identifier.uuid()',
+      'String displayName': 'faker.person.fullName()',
       'String firstName': 'faker.person.firstName()',
       'String middle_name': 'faker.person.middleName()',
       'String lastName': 'faker.person.lastName()',
@@ -88,8 +90,12 @@ class Model {
     const word = 'faker.lorem.word()';
     const phone = 'faker.phone.number()';
     const address = 'faker.location.address()';
+    const uuid = 'faker.identifier.uuid()';
     const cases = {
       'the last words of a longer name': {
+        'String userId': uuid,
+        'String userID': uuid,
+        'String userDisplayName': 'faker.person.fullName()',
         'String userEmail': email,
         'String contact_email': email,
         'String contactEmailAddress': email,
@@ -114,6 +120,8 @@ class Model {
         'DateTime ownerBirthDate': 'faker.date.birthdate()',
       },
       'the plural of a known one': {
+        'List<String> ids': uuid,
+        'List<String> userIds': uuid,
         'List<String> emails': email,
         'List<String> workAddresses': word,
         'List<String> addresses': address,
@@ -126,6 +134,8 @@ class Model {
         'String currencyCode': word,
         'String ipAddress': word,
         'String macAddress': word,
+        'String uid': word,
+        'String paid': word,
         'String county': word,
         'String prince': word,
         'String velocity': word,
@@ -157,6 +167,40 @@ class Model {
         }, expected);
       });
     }
+  });
+
+  test('an int id takes the Index, not a UUID', () async {
+    final build = await _build('''
+class Model {
+  final int id;
+
+  Model(this.id);
+}
+''');
+
+    expect(build.generated, contains('Model(index)'));
+  });
+
+  test('String ids differ between Fixtures and repeat with the Seed', () async {
+    final build = await _build('''
+class Model {
+  final String id;
+
+  Model({required this.id});
+}
+''');
+
+    final printed = await build.run('''
+  List<String> ids() => [
+    for (final model
+        in ModelFixture.factory().using(Faker(seed: 1)).makeMany(1000))
+      model.id,
+  ];
+  print(ids().toSet().length);
+  print(ids().join() == ids().join());
+''');
+
+    expect(printed, '1000\ntrue');
   });
 
   test('a name never makes an id of the elements', () async {

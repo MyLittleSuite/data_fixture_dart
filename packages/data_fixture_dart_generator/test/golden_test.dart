@@ -28,10 +28,17 @@ class Indexed {
     'Contact',
     '''
 class Contact {
+  final String id;
+  final String displayName;
   final String email;
   final String firstName;
 
-  Contact({required this.email, required this.firstName});
+  Contact({
+    required this.id,
+    required this.displayName,
+    required this.email,
+    required this.firstName,
+  });
 }
 ''',
   ),
