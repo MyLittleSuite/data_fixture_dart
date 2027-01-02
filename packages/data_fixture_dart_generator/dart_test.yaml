@@ -1,0 +1,4 @@
+# Many tests build a package, then compile and run the generated code in a new
+# Dart process, and some do it for several cases in a row. Next to the other
+# suites on a CI runner, those exceed the default timeout of 30 seconds.
+timeout: 2m
