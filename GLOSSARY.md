@@ -68,3 +68,15 @@ _Avoid_: Default, guess
 **Fake annotation**:
 A mark on a field of the Model that says which fake value it takes, when the Inferred value is not good enough.
 _Avoid_: Field override, faker type
+
+**Transformer**:
+A function of the user that a Fake annotation names, through which a generated value passes before it fills a field.
+_Avoid_: Converter, mapper, formatter
+
+**Source value**:
+The value generated for the parameter of a Transformer.
+_Avoid_: Input, raw value
+
+**Excluded constant**:
+An enum constant that the generator never picks: everywhere when the constant itself says so, or in one field when the field does.
+_Avoid_: Ignored, blacklisted, skipped value

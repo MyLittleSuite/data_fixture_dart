@@ -179,6 +179,10 @@ void fixtures() {}
 | `const Fake.oneOf(List<Object?> values)` | one of the constants |
 | `const Fake.count(int length)` | the length of a list or a set |
 | `const Fake.nullable({required double probability})` | sometimes `null` |
+| `const Fake.never()` | on an enum constant, never generated |
+| `const Fake.except(List<Enum> excluded)` | constants left out of a field |
+| `const Fake.nameOf(Type enumType)` | the name of a constant |
+| `const Fake.transform(Function function)` | the value passed through a function |
 
 The other constructors choose a `dart_faker` value: all of them, with their parameters, are
 listed in [Annotations](/generator/annotations#values).
@@ -189,7 +193,8 @@ final String contact;
 ```
 
 The generator reads the fields `method`, `returnType`, `arguments`, `unique`,
-`uniqueParameters`, `values`, `length` and `probability` of a `Fake`. The enums for their
+`uniqueParameters`, `values`, `length`, `probability`, `isNever`, `excluded`, `enumType` and
+`function` of a `Fake`. The enums for their
 parameters are `FakeCasing` (`lower`, `upper`, `mixed`), `FakeHashAlgorithm` (`md5`, `sha1`,
 `sha256`, `sha512`), `FakeQuantity` (`length`, `area`, `volume`, `weight`, `speed`,
 `temperature`, `time`, `data`) and `FakeSex` (`female`, `male`).

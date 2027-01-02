@@ -11,7 +11,7 @@ Lists and sets have 3 elements, and maps are empty. `@Fake.count(5)` changes the
 an annotation such as `@Fake.city()` chooses each element.
 
 A set has exactly the asked number of elements, so duplicates are drawn again. When its type
-has only a few values (`bool`, an enum, `@Fake.oneOf`), it takes them all if they are fewer
+has only a few values (`bool`, an enum without its left out constants, `@Fake.oneOf`), it takes them all if they are fewer
 than 3, and asking `@Fake.count` for more is a generator error. Values are compared as Dart
 compares them, so `1` and `1.0` are one, as are `Duration(days: 1)` and `Duration(hours: 24)`. For any other type with too
 few values, such as `@Fake.integer(min: 1, max: 2)`, building the Fixture throws a

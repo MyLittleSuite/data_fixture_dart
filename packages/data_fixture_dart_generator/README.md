@@ -50,7 +50,8 @@ A name is recognised when the whole of it, or its last words, are a known one, p
 
 - Lists and sets have 3 elements. `@Fake.count(5)` changes that, and an annotation such as `@Fake.city()` chooses each element.
 - Maps are empty.
-- Enums get a random constant.
+- Enums get a random constant. `@Fake.never()` on a constant keeps it out of every generated value, and `@Fake.except([...])` leaves constants out of one field.
+- `@Fake.nameOf(DeckType)` fills a `String` with the name of a constant, and `@Fake.transform(function)` passes the generated value of the function's parameter type through it.
 - Nullable fields are filled. `@Fake.nullable(probability: 0.3)` makes one `null` now and then, the same way for the same Seed.
 - A field of a type with no value, such as `Uri`, is an error that names it, also when it is nullable: `@Fake.oneOf([null])` leaves it `null`.
 
