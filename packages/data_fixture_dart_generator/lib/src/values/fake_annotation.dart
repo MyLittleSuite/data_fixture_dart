@@ -283,17 +283,19 @@ Choices enumChoices(
     return Choices('$type.values', constants.length);
   }
 
-  // A private constant cannot be written in the Factory.
-  final written = [
-    for (final constant in allowed)
-      if (!constant.isPrivate) '$type.${constant.name}',
-  ];
-  if (written.isEmpty) {
+  if (allowed.isEmpty) {
     throw InvalidGenerationSourceError(
       'Every constant of ${element.name} is excluded, so there is none for $of.',
       element: element,
     );
   }
+  // A private constant cannot be written by name in the Factory.
+  final written = [
+    for (final constant in allowed)
+      constant.isPrivate
+          ? '$type.values[${constants.indexOf(constant)}]'
+          : '$type.${constant.name}',
+  ];
   return Choices('[${written.join(', ')}]', written.length);
 }
 
@@ -333,7 +335,11 @@ FixtureValue annotatedValue(
 FixtureValue _nameOf(EnumElement element, String field, Set<String> excluded) {
   final constants = enumChoices(element, of: field, excluded: excluded);
   // An enum may have a member of its own that hides `EnumName.name`.
-  final hasOwn = element.thisType.lookUpGetter('name', element.library) != null;
+  final type = element.thisType;
+  final hasOwn =
+      type.lookUpGetter('name', element.library) != null ||
+      type.lookUpSetter('name', element.library) != null ||
+      type.lookUpMethod('name', element.library) != null;
   String nameOf(String constant) =>
       hasOwn ? 'EnumName($constant).name' : '$constant.name';
 

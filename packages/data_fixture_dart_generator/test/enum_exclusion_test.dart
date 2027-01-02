@@ -157,6 +157,46 @@ enum Fixed implements Model { one, @Fake.never() two }
     expect(output, '{Fixed.one}');
   });
 
+  test('a permitted private constant is still generated', () async {
+    final build = await Build.of({
+      'lib/model.dart':
+          '''
+$_annotations
+
+// Named as a class of the core, so the Factory imports it with a prefix.
+enum Define { _valid, open, @Fake.never() unknown }
+
+class Model {
+  final Define status;
+  final Set<Define> statuses;
+
+  @Fake.nameOf(Define)
+  final String name;
+
+  Model(this.status, this.statuses, this.name);
+}
+
+sealed class Parent {}
+
+enum Fixed implements Parent { _one, @Fake.never() two }
+''',
+      'test/fixtures.dart': fixtures(
+        ['model.dart'],
+        ['@FixtureFor(Model)', '@FixtureFor(Parent)'],
+      ),
+    });
+
+    final output = await build.run('''
+  final models = ModelFixture.factory().makeMany(100);
+  print(models.map((m) => m.status.name).toSet().toList()..sort());
+  print(models.map((m) => m.statuses.length).toSet());
+  print(models.map((m) => m.name).toSet().toList()..sort());
+  print(ParentFixture.factory().makeMany(5).toSet());
+''');
+
+    expect(output, '[_valid, open]\n{2}\n[_valid, open]\n{Fixed._one}');
+  });
+
   test('excluding every constant is an error', () async {
     expect(
       await _errors(

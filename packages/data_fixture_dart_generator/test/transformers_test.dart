@@ -297,6 +297,80 @@ class Model {
     expect(output, 'room-0 [code-0, code-1, code-2] root 0');
   });
 
+  test('an annotation that chooses each Model needs no Factory', () async {
+    final build = await _build(r'''
+class Child {
+  Child(this.id);
+
+  final int id;
+}
+
+String label(Child? child) => '$child';
+
+class Model {
+  @Fake.oneOf([null])
+  final Child? one;
+
+  @Fake.oneOf([null])
+  final List<Child?> list;
+
+  @Fake.oneOf([null])
+  final Set<Child?> set;
+
+  @Fake.oneOf([null])
+  @Fake.transform(label)
+  final List<String> labels;
+
+  @Fake.oneOf([null])
+  @Fake.transform(label)
+  final Set<String> labelSet;
+
+  Model(this.one, this.list, this.set, this.labels, this.labelSet);
+}
+''');
+
+    final output = await build.run('''
+  final model = ModelFixture.factory().make();
+  print('\${model.one} \${model.list} \${model.set}');
+  print('\${model.labels} \${model.labelSet}');
+''');
+
+    expect(output, 'null [null, null, null] {null}\n[null, null, null] {null}');
+  });
+
+  test('nameOf gives the Dart name when the enum has a name', () async {
+    final build = await _build('''
+enum Method {
+  first;
+
+  String name() => 'method';
+}
+
+enum Setter {
+  second;
+
+  set name(String value) {}
+}
+
+class Model {
+  @Fake.nameOf(Method)
+  final String method;
+
+  @Fake.nameOf(Setter)
+  final Set<String> setter;
+
+  Model(this.method, this.setter);
+}
+''');
+
+    final output = await build.run('''
+  final model = ModelFixture.factory().make();
+  print('\${model.method} \${model.setter}');
+''');
+
+    expect(output, 'first {second}');
+  });
+
   test('transform errors', () async {
     const field = '@Fake.transform(f) final String value';
     const prefix =

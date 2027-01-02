@@ -129,7 +129,7 @@ function or static method, not generic, with one required parameter.
 ```dart
 String deckCode(DeckType deck) => 'deck-${deck.name}';
 String userCode(int id) => 'user-$id';
-String initials(String name) => name.split(' ').map((part) => part[0]).join();
+String makeInitials(String name) => name.split(' ').map((part) => part[0]).join();
 
 class Player {
   Player({required this.id, required this.code, required this.initials});
@@ -141,7 +141,7 @@ class Player {
   final String code;
 
   @Fake.fullName()
-  @Fake.transform(initials)
+  @Fake.transform(makeInitials)
   final String initials;
 }
 ```

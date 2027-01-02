@@ -163,7 +163,11 @@ FixtureValue _collection(
 
   final functions = [?transform];
   final function = transform == null ? null : functionRef(transform);
-  final nestedModel = _factoryModel(elementType);
+  // The Model whose Factory makes each element: none when an annotation chooses
+  // them. An inner collection is not a Model, though its elements may be.
+  final nestedModel = isCollection(elementType)
+      ? null
+      : element.nestedModels.firstOrNull;
   String batch(Object count) {
     if (nestedModel == null) {
       final code = function == null
@@ -265,18 +269,6 @@ FixtureValue _inferred(_Field field, DartType type) {
               ' Use @Fake.oneOf([null]) to leave it null.' : ''}',
     element: parameter.element,
   );
-}
-
-/// The Model that [type] is, when it is one.
-ClassElement? _factoryModel(DartType type) {
-  final element = type.element;
-  return element is ClassElement &&
-          _simpleTypeName(type) == null &&
-          !isCollection(type) &&
-          !type.isDartCoreMap &&
-          whyNotConstructible(element) == null
-      ? element
-      : null;
 }
 
 /// The value of a field whose name says nothing.
