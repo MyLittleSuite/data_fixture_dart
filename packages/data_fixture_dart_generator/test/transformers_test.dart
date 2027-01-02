@@ -503,7 +503,9 @@ class Model {
 
   test('transform that returns the whole set counts its source', () async {
     final build = await _build('''
-Set<bool> flags(List<int> numbers) => {numbers.length.isEven, true, false};
+Set<bool> flags(List<int> numbers) => numbers.length == 5
+    ? {true, false}
+    : throw StateError('Expected 5 numbers, got \${numbers.length}');
 
 class Model {
   @Fake.count(5)
