@@ -15,7 +15,7 @@ class _$SessionFixtureFactory extends FixtureFactory<Session> {
   FixtureDefinition<Session> definition() => define.indexed(
     (faker, index) => Session(
       userCode(index),
-      faker.pick(Suit.values).name,
+      EnumName(faker.pick(Suit.values)).name,
       _$setOf(
         2,
         (missing) =>

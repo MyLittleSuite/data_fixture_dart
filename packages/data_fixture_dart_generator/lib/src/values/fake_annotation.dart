@@ -334,14 +334,9 @@ FixtureValue annotatedValue(
 /// The Dart name of a constant of [element].
 FixtureValue _nameOf(EnumElement element, String field, Set<String> excluded) {
   final constants = enumChoices(element, of: field, excluded: excluded);
-  // An enum may have a member of its own that hides `EnumName.name`.
-  final type = element.thisType;
-  final hasOwn =
-      type.lookUpGetter('name', element.library) != null ||
-      type.lookUpSetter('name', element.library) != null ||
-      type.lookUpMethod('name', element.library) != null;
-  String nameOf(String constant) =>
-      hasOwn ? 'EnumName($constant).name' : '$constant.name';
+  // `constant.name` would read a `name` that the enum or an extension on it
+  // declares.
+  String nameOf(String constant) => 'EnumName($constant).name';
 
   return FixtureValue(
     nameOf('faker.pick(${constants.code})'),

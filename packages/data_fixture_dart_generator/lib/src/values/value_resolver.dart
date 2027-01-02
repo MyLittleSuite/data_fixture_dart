@@ -190,16 +190,20 @@ FixtureValue _collection(
   }
 
   final choices = element.choices;
-  if (choices != null && length != null && length > choices.length) {
+  // A function may give any value of what it returns, whatever its source.
+  final results = transform == null ? null : _valueCount(transform.returnType);
+  final limit = choices == null
+      ? results
+      : min(choices.length, results ?? choices.length);
+  if (limit != null && length != null && length > limit) {
     throw InvalidGenerationSourceError(
       'Cannot fill the set of the field "${field.parameter.name}" of '
       '${field.model.name} with $length elements: there are only '
-      '${choices.length} different values.',
+      '$limit different values.',
       element: field.parameter.element,
     );
   }
-  final count =
-      length ?? min(_defaultLength, choices?.length ?? _defaultLength);
+  final count = length ?? min(_defaultLength, limit ?? _defaultLength);
   if (choices != null && transform == null) {
     return element.wrap(
       '{...faker.pickMany(${choices.code}, count: $count)}',
@@ -213,6 +217,20 @@ FixtureValue _collection(
     functions: functions,
     whenCut: empty,
   );
+}
+
+/// How many values [type] has, or `null` when they are not few.
+int? _valueCount(DartType type) {
+  final element = type.element;
+  final count = type.isDartCoreBool
+      ? booleanChoices.length
+      : element is EnumElement
+      ? element.constants.length
+      : null;
+  if (count == null) return null;
+  return type.nullabilitySuffix == NullabilitySuffix.question
+      ? count + 1
+      : count;
 }
 
 /// The value inferred for [field], or for one of its elements, of type [type].

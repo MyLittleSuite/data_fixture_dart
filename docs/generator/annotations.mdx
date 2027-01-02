@@ -109,8 +109,8 @@ enum, to use `except` with `oneOf` or on a field that gets no enum constant, and
 
 ## The name of a constant
 
-`@Fake.nameOf` fills a `String` field with the Dart name of a constant, as `.name` gives it,
-not with its `@JsonValue`. It combines with `except`, `count` and `nullable`.
+`@Fake.nameOf` fills a `String` field with the Dart name of a constant, not with its
+`@JsonValue`, and not with a `name` that the enum or an extension on it declares. It combines with `except`, `count` and `nullable`.
 
 ```dart
 class Room {
@@ -154,6 +154,10 @@ On a list or a set, a function that returns the type of an element applies to ea
 `count` sets how many there are. One that returns the type of the whole field applies once;
 `count` then needs a function that takes a list or a set. With `@Fake.nullable`, a `null` does
 not go through the function. `having` is unchanged: it takes the values of the fields.
+
+A set that a function fills element by element may give any value of the returned type. When
+that type is `bool` or an enum, with `null` if it is nullable, the default size is at most the
+number of its values, all constants included, and a larger `count` is a generator error.
 
 ## Unique values
 

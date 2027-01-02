@@ -371,6 +371,155 @@ class Model {
     expect(output, 'first {second}');
   });
 
+  test('nameOf is not changed by an extension with a name getter', () async {
+    final build = await _build('''
+enum Labelled { open }
+
+extension Labels on Labelled {
+  String get name => 'label';
+}
+
+class Model {
+  @Fake.nameOf(Labelled)
+  final String value;
+
+  @Fake.nameOf(Labelled)
+  final Set<String> values;
+
+  Model(this.value, this.values);
+}
+''');
+
+    final output = await build.run('''
+  final model = ModelFixture.factory().make();
+  print('\${model.value} \${model.values}');
+''');
+
+    expect(output, 'open {open}');
+  });
+
+  test('nameOf compiles beside a Model named EnumName', () async {
+    final build = await Build.of({
+      'lib/other.dart': '''
+class EnumName {
+  final int id;
+
+  EnumName(this.id);
+}
+''',
+      'lib/model.dart':
+          '''
+$_annotations
+import 'other.dart';
+
+enum Kind { first }
+
+class Model {
+  final EnumName other;
+
+  @Fake.nameOf(Kind)
+  final String value;
+
+  @Fake.nameOf(Kind)
+  final Set<String> values;
+
+  Model(this.other, this.value, this.values);
+}
+''',
+      'test/fixtures.dart': fixtures(['model.dart'], ['@FixtureFor(Model)']),
+    });
+
+    final output = await build.run('''
+  final model = ModelFixture.factory().make();
+  print('\${model.other.id} \${model.value} \${model.values}');
+''');
+
+    expect(output, '0 first {first}');
+  });
+
+  test('transform of a set counts the values of its elements', () async {
+    final build = await _build('''
+enum Light { red, green, @Fake.never() off }
+
+bool flag(int number) => number.isEven;
+
+bool? maybeFlag(int number) => [true, false, null][number % 3];
+
+Light light(int number) => Light.values[number % 3];
+
+class Model {
+  @Fake.transform(flag)
+  final Set<bool> flags;
+
+  @Fake.transform(flag)
+  final Set<bool?> nullableFlags;
+
+  @Fake.transform(maybeFlag)
+  final Set<bool?> maybeFlags;
+
+  @Fake.transform(light)
+  final Set<Light> lights;
+
+  @Fake.count(3)
+  @Fake.transform(light)
+  final Set<Light> allLights;
+
+  @Fake.transform(flag)
+  final Set<Object> objects;
+
+  Model({
+    required this.flags,
+    required this.nullableFlags,
+    required this.maybeFlags,
+    required this.lights,
+    required this.allLights,
+    required this.objects,
+  });
+}
+''');
+
+    final output = await build.run('''
+  final m = ModelFixture.factory().make();
+  print([m.flags, m.nullableFlags, m.maybeFlags, m.lights, m.allLights, m.objects]
+      .map((set) => set.length)
+      .toList());
+''');
+
+    expect(output, '[2, 2, 3, 3, 3, 2]');
+    for (final (field, function) in [
+      ('Set<bool> value', 'bool f(int x) => true;'),
+      ('Set<E> value', 'enum E { a, b } E f(int x) => E.a;'),
+    ]) {
+      expect(
+        await _errors(
+          '@Fake.count(3) @Fake.transform(f) final $field',
+          function,
+        ),
+        contains('there are only 2 different values'),
+        reason: field,
+      );
+    }
+  });
+
+  test('transform that returns the whole set counts its source', () async {
+    final build = await _build('''
+Set<bool> flags(List<int> numbers) => {numbers.length.isEven, true, false};
+
+class Model {
+  @Fake.count(5)
+  @Fake.transform(flags)
+  final Set<bool> value;
+
+  Model(this.value);
+}
+''');
+
+    expect(
+      await build.run('  print(ModelFixture.factory().make().value.length);'),
+      '2',
+    );
+  });
+
   test('transform errors', () async {
     const field = '@Fake.transform(f) final String value';
     const prefix =
